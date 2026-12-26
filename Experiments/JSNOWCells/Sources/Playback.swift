@@ -199,7 +199,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -581,6 +581,10 @@ final class Playback {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel;          // (outside its own square only what covers wholly: two pieces side by side must not lay the same thin pixel on twice)
         if (e < 0.9h && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
+        #if !defined(BEACH_OLD) && !defined(EDGE_WATER)
+        // (a square on the sea's level with a blade or a leaf's edge in it comes after the live beach, and laid the pictures' old water over the new sand again: pale blue patches between the poles, on two fifths of what was water there. 26 December, 06:50. The blade stays)
+        if (in.wet > 0.5h && u.up.w > 0.0) { half l = dot(c.rgb, half3(0.3h, 0.6h, 0.1h)); e *= 1.0h - smoothstep(0.26h, 0.38h, l) * smoothstep(-0.04h, 0.0h, c.b - c.r); if (e < 0.03h) discard_fragment(); }
+        #endif
         if (pf_soft) {
             float2 r = pf_wide(in.uv, u); half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw));
             if (p.a < c.a * 0.6h) p = c; if (q.a < c.a * 0.6h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
@@ -1220,11 +1224,19 @@ final class Playback {
         return float4(clamp(c, 0.0, 1.0), zone); }
     // is it the pictures' own sand? (warm, never green; a shadow on it is still sand, a stone's dark side or a stalk is not)
     static inline float co_sandy(float3 c) { const float l = dot(c, float3(0.3, 0.6, 0.1)); return smoothstep(-0.030, 0.005, c.r - c.b) * smoothstep(-0.035, -0.005, c.r - c.g) * (1.0 - smoothstep(0.13, 0.20, c.r - c.g)) * smoothstep(0.21, 0.30, l); }
+    // (old foam, too grey for water and too cold for sand: it stayed half there over both. No leaf, no warm stone)
+    static inline float co_foam(float3 c) {
+        #if defined(EDGE_WATER)
+        return 0.0;
+        #else
+        return smoothstep(0.36, 0.50, dot(c, float3(0.3, 0.6, 0.1))) * (1.0 - smoothstep(0.02, 0.06, c.r - c.b)) * (1.0 - smoothstep(0.05, 0.10, c.g - max(c.r, c.b)));
+        #endif
+    }
     static inline float co_sun(float3 c) { return smoothstep(0.36, 0.60, dot(c, float3(0.3, 0.6, 0.1))); }
     // looking round: over what the pictures left. sea: the water they show and how much of the pixel it is; mean: what stands before it (by its own part), its trust; near: one over how far that is
     static inline float4 co_round(float3 v, float2 dx, float2 dy, float4 sea, float4 mean, float near, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
         const bool open = mean.w <= 0.0 || mean.w < u.live.z; const float part = sea.w; const float3 seen = mean.xyz / max(1.0 - part, 0.05); const float z = u.eye.z + v.z / max(near, 1e-5);
-        float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.065 && z < 5.2) k = max(z < 1.2 ? 0.0 : co_sandy(seen) * (1.0 - smoothstep(0.050, 0.065, near)) * co_slab(u.eye.xy + v.xy / max(near, 1e-5), z, coast), pb_wet(seen) * (1.0 - smoothstep(0.8, 1.3, z)) * (1.0 - smoothstep(0.029, 0.034, near)));
+        float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.065 && z < 5.2) k = max(z < 1.2 ? 0.0 : co_sandy(seen) * (1.0 - smoothstep(0.050, 0.065, near)) * co_slab(u.eye.xy + v.xy / max(near, 1e-5), z, coast), max(pb_wet(seen), co_foam(seen)) * (1.0 - smoothstep(0.8, 1.3, z)) * (1.0 - smoothstep(0.029, 0.034, near)));
         // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water; the rail, which mirrors the sky, is less so: 0.039 at most)
         if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.042, 0.10, blue) * smoothstep(0.22, 0.32, dot(seen, float3(0.3, 0.6, 0.1)))); const float low = 1.0 - smoothstep(-2.4, -2.1, z - u.eye.z); k = max(k, max(smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near)), low * smoothstep(-0.035, 0.015, seen.z - seen.x) * smoothstep(-0.03, 0.02, seen.z - seen.y + 0.02) * smoothstep(0.32, 0.46, dot(seen, float3(0.3, 0.6, 0.1))))); }
         if (near < 0.0115 && near > 0.0055) k = max(k, 1.0 - smoothstep(2.0, 2.6, z));          // (what floated where the sand is now)
@@ -1233,7 +1245,7 @@ final class Playback {
         const float3 was = mean.xyz + sea.xyz * part, now = mean.xyz * (1.0 - k) + r.xyz * a; return float4(mix(was, now, mean.w <= 0.0 ? 1.0 : r.w), mean.w > 0.0 ? mean.w : 1.0); }
     // at speed: over the pictures' own shore, told by its colour alone (what stands before it, by the depth test). other: how much of the second view shows it too
     static inline float4 co_over(float3 v, float2 dx, float2 dy, float3 seen, float other, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
-        const float along = u.eye.y + v.y * ((u.eye.z - 3.0) / max(-v.z, 1e-5)), sand = along > 3990.0 ? 0.0 : co_sandy(seen) * smoothstep(0.0, 0.03, seen.x - seen.z), wet = pb_wet(seen), k = max(sand, wet) * other * u.live.x; if (k <= 0.004) return float4(0.0);
+        const float along = u.eye.y + v.y * ((u.eye.z - 3.0) / max(-v.z, 1e-5)), sand = along > 3990.0 ? 0.0 : co_sandy(seen) * smoothstep(0.0, 0.03, seen.x - seen.z), wet = max(pb_wet(seen), co_foam(seen)), k = max(sand, wet) * other * u.live.x; if (k <= 0.004) return float4(0.0);
         const float4 c = co_shore(v, dx, dy, mix(1.0, co_sun(seen), sand * (1.0 - wet)), seen, u, map, waves, coast, grit); return float4(c.xyz, c.w * k); }
     // (:coast)
     fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
@@ -1272,7 +1284,7 @@ final class Playback {
     fragment PFM ws_over(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 was [[color(0)]], half4 b [[color(1)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o; float3 seen = float3(was.rgb), other = float3(b.rgb), off = abs(seen - other);
-        const float both = b.a < 0.1h ? 1.0 : (u.live.w > 15.5 ? max(pb_wet(other), co_sandy(other)) : pb_wet(other)) * (1.0 - smoothstep(0.12, 0.24, max(off.x, max(off.y, off.z)))); if (both <= 0.004) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), both, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
+        const float both = b.a < 0.1h ? 1.0 : (u.live.w > 15.5 ? max(max(pb_wet(other), co_foam(other)), co_sandy(other)) : pb_wet(other)) * (1.0 - smoothstep(0.12, 0.24, max(off.x, max(off.y, off.z)))); if (both <= 0.004) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), both, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float is = both * pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct PFB { half4 colour [[color(1)]]; };          // (the same into the view ahead's colour)

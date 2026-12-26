@@ -8,7 +8,8 @@ import os, sys, struct, numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, zoom
 from scipy.spatial import cKDTree
 EDGE = [78, 78, 78, 78, 79, 83, 88, 92, 96, 100, 103, 106, 109, 112, 113, 115, 116, 116, 115, 114, 112, 110, 107, 105, 101, 98, 94, 90, 87, 83, 79, 76, 72, 69, 67, 65, 63, 62, 62, 63, 64, 67, 70, 73, 77, 82, 87, 92, 98, 104, 110, 117, 124, 130, 130, 130, 130]
-LINE = [-64, -64, -64, -63, -61, -58, -54, -50, -46, -43, -39, -36, -34, -32, -30, -29, -28, -28, -29, -30, -32, -34, -37, -40, -43, -46, -50, -54, -58, -63, -67, -71, -75, -79, -83, -87, -91, -95, -98, -101, -102, -101, -98, -95, -91, -87, -82, -76, -71, -65, -58, -51, -45, -41, -39, -39, -39]
+FAR = [-64, -64, -64, -63, -61, -58, -54, -50, -46, -43, -39, -36, -34, -32, -30, -29, -28, -28, -29, -30, -32, -34, -37, -40, -43, -46, -50, -54, -58, -63, -67, -71, -75, -79, -83, -87, -91, -95, -98, -101, -102, -101, -98, -95, -91, -87, -82, -76, -71, -65, -58, -51, -45, -41, -39, -39, -39]          # (-> LINE until 26 December, 07:00: 110 to 190 m of bare sand, and the sea a thin strip behind it: Andrew, 'so dead, not even alive')
+LINE = [-27, -30, -30, -29, -28, -25, -21, -15, -7, 3, 11, 14, 15, 14, 12, 14, 14, 12, 7, 2, -1, 0, 3, 6, 5, 4, 1, 0, 1, 0, -4, -12, -22, -29, -31, -30, -28, -28, -28, -26, -22, -14, -8, -4, -4, -5, -4, -1, 5, 12, 16, 21, 28, 37, 43, 49, 52]          # (77 to 112 m of sand below the bank, a third of it seen from the road: the breakers run in where one sees them)
 def lines():
     y = np.arange(3280, 4721, 0.5); at = np.arange(len(LINE)) * 20.0 + 3440; l = gaussian_filter1d(np.interp(y, at, LINE), 28); e = gaussian_filter1d(np.interp(y, at, EDGE), 16)
     l += 1.5 * np.sin(y * 0.155 + 1.1 * np.sin(y * 0.041)) + 1.0 * np.sin(y * 0.29 + 1.7 * np.sin(y * 0.067) + 1.0); return y, l, np.maximum(e, l + 6.0)          # (a beach's cusps, 20 to 40 m from horn to horn)
