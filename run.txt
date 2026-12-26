@@ -1,0 +1,392 @@
++Experiments/JSNOWCells/check/sim/run.sh:3> HERE=/Users/runner/work/game/game/Experiments/JSNOWCells/check/sim 
++Experiments/JSNOWCells/check/sim/run.sh:3> CELLS=/Users/runner/work/game/game/Experiments/JSNOWCells 
++Experiments/JSNOWCells/check/sim/run.sh:3> A=/tmp/JSNOWCells.app 
++Experiments/JSNOWCells/check/sim/run.sh:3> O=/Users/runner/out 
++Experiments/JSNOWCells/check/sim/run.sh:3> mkdir -p /Users/runner/out
++Experiments/JSNOWCells/check/sim/run.sh:3> B=dev.saltline.sim 
++Experiments/JSNOWCells/check/sim/run.sh:3> S=/Users/runner/level/saltline047c416.stream 
++Experiments/JSNOWCells/check/sim/run.sh:3> URL=https://github.com/Thanush77/game.git 
++Experiments/JSNOWCells/check/sim/run.sh:4> SHA=047c416d09d73730f74a2d3260d53266566ffd5d 
++Experiments/JSNOWCells/check/sim/run.sh:4> RAW=https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream 
++Experiments/JSNOWCells/check/sim/run.sh:4> KM=+Experiments/JSNOWCells/check/sim/run.sh:4> sed -n 1p /Users/runner/work/game/game/Experiments/JSNOWCells/check/sim/PACKS
++Experiments/JSNOWCells/check/sim/run.sh:4> KM=51405502225514847302612 
++Experiments/JSNOWCells/check/sim/run.sh:4> RINGS=+Experiments/JSNOWCells/check/sim/run.sh:4> sed -n 2p /Users/runner/work/game/game/Experiments/JSNOWCells/check/sim/PACKS
++Experiments/JSNOWCells/check/sim/run.sh:4> RINGS='2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266 2412267 2412268 2412269' 
++Experiments/JSNOWCells/check/sim/run.sh:4> PB=/Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback 
++Experiments/JSNOWCells/check/sim/run.sh:5> mkdir -p /Users/runner/level/saltline047c416.stream/car /Users/runner/level/saltline047c416.stream/playback-ring /Users/runner/level/saltline047c416.stream/playback-car /tmp/kt
++Experiments/JSNOWCells/check/sim/run.sh:6> f=manifest.json
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw -o /Users/runner/level/saltline047c416.stream/base.jsnw
++Experiments/JSNOWCells/check/sim/run.sh:10> git clone -q --depth 1 -b saltline-car-files-20261225 https://github.com/Thanush77/game.git /tmp/carfiles
++Experiments/JSNOWCells/check/sim/run.sh:11> KM_TMP=/tmp/kt python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/km.py join https://github.com/Thanush77/game.git 51405502225514847302612 /Users/runner/level/saltline047c416.stream/playback
++Experiments/JSNOWCells/check/sim/run.sh:12> cd /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/manifest.json -o /Users/runner/level/saltline047c416.stream/manifest.json
++Experiments/JSNOWCells/check/sim/run.sh:12> python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/waves.py
++Experiments/JSNOWCells/check/sim/run.sh:13> KM_TMP=/tmp/saltline-ring python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/ring.py join https://github.com/Thanush77/game.git '2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266 2412267 2412268 2412269' /Users/runner/level/saltline047c416.stream/playback-ring
++Experiments/JSNOWCells/check/sim/run.sh:12> tail -2
++Experiments/JSNOWCells/check/sim/run.sh:13> tail -4
++Experiments/JSNOWCells/check/sim/run.sh:11> tail -3
+curl: (56) The requested URL returned error: 404
++Experiments/JSNOWCells/check/sim/run.sh:8> rm -f /Users/runner/level/saltline047c416.stream/base.jsnw
++Experiments/JSNOWCells/check/sim/run.sh:8> k=0 
++Experiments/JSNOWCells/check/sim/run.sh:8> printf %03d 0
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw.part000 -o /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:6> f=openworld-poses.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/openworld-poses.json -o /Users/runner/level/saltline047c416.stream/openworld-poses.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=openworld-extras.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/openworld-extras.json -o /Users/runner/level/saltline047c416.stream/openworld-extras.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=openworld.rules
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/openworld.rules -o /Users/runner/level/saltline047c416.stream/openworld.rules
++Experiments/JSNOWCells/check/sim/run.sh:6> f=prefetch-order.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/prefetch-order.json -o /Users/runner/level/saltline047c416.stream/prefetch-order.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=sky.jpg
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/sky.jpg -o /Users/runner/level/saltline047c416.stream/sky.jpg
++Experiments/JSNOWCells/check/sim/run.sh:6> f=sky.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/sky.json -o /Users/runner/level/saltline047c416.stream/sky.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=car/car.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car.json -o /Users/runner/level/saltline047c416.stream/car/car.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=car/car.bin
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car.bin -o /Users/runner/level/saltline047c416.stream/car/car.bin
++Experiments/JSNOWCells/check/sim/run.sh:7> python3 -c 'import json,sys;j=json.load(open(sys.argv[1]));print('\'' '\''.join(sorted({m['\''texture'\''] for m in j['\''materials'\''] if m.get('\''texture'\'')})))' /Users/runner/level/saltline047c416.stream/car/car.json
++Experiments/JSNOWCells/check/sim/run.sh:7> t=car_tex32.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car_tex32.jpg -o /Users/runner/level/saltline047c416.stream/car/car_tex32.jpg
++Experiments/JSNOWCells/check/sim/run.sh:8> cat /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:8> k=1 
++Experiments/JSNOWCells/check/sim/run.sh:8> printf %03d 1
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw.part001 -o /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:7> t=car_tex35.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car_tex35.jpg -o /Users/runner/level/saltline047c416.stream/car/car_tex35.jpg
+slope spread x,y 0.90176666 0.43222326 most 6.3686786 height skew 0.067962855
+1398100
+Experiments/JSNOWCells/check/sim/run.sh:12: no matches found: wv*.png
++Experiments/JSNOWCells/check/sim/run.sh:7> t=car_tex40.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car_tex40.jpg -o /Users/runner/level/saltline047c416.stream/car/car_tex40.jpg
++Experiments/JSNOWCells/check/sim/run.sh:8> cat /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:8> k=2 
++Experiments/JSNOWCells/check/sim/run.sh:8> printf %03d 2
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw.part002 -o /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run list -R Thanush77/game --workflow saltline-simdata.yml -L 5 --json databaseId -q '.[].databaseId'
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51761496663
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51761496663 -R Thanush77/game -n sim-asphalt -D /tmp/asphalt
++Experiments/JSNOWCells/check/sim/run.sh:10> break
+60 packs there
+334 views 0.0 to 999.0 widest gap 3.0 jobs missing [] 1146 MB
+216 packs there
+333 whole places, 0 not whole yet; widest gap 3.0
+1837 views from the far lane
+4501 views 72 pictures of the car 5321 MB
+( KM_TMP=/tmp/saltline-ring python3 $PB/ring.py join $URL "$RINGS"  | tail -4)  109.47s user 43.30s system 44% cpu 5:43.35 total
++Experiments/JSNOWCells/check/sim/run.sh:14> wait
++Experiments/JSNOWCells/check/sim/run.sh:14> cp /tmp/carfiles/playback-car/asphalt.bin /tmp/carfiles/playback-car/car-near.bin /tmp/carfiles/playback-car/car-world.bin /tmp/carfiles/playback-car/car3.bin /tmp/carfiles/playback-car/car3.json /tmp/carfiles/playback-car/car4.bin /tmp/carfiles/playback-car/car4.json /tmp/carfiles/playback-car/coast.bin /tmp/carfiles/playback-car/e543600.rze /tmp/carfiles/playback-car/e544200.rze /tmp/carfiles/playback-car/e544800.rze /tmp/carfiles/playback-car/e545400.rze /tmp/carfiles/playback-car/e546000.rze /tmp/carfiles/playback-car/e546600.rze /tmp/carfiles/playback-car/e547200.rze /tmp/carfiles/playback-car/e547800.rze /tmp/carfiles/playback-car/e548400.rze /tmp/carfiles/playback-car/e549000.rze /tmp/carfiles/playback-car/e549600.rze /tmp/carfiles/playback-car/e550200.rze /tmp/carfiles/playback-car/e550800.rze /tmp/carfiles/playback-car/e551400.rze /tmp/carfiles/playback-car/e552000.rze /tmp/carfiles/playback-car/e552600.rze /tmp/carfiles/playback-car/e553200.rze /tmp/carfiles/playback-car/e553800.rze /tmp/carfiles/playback-car/e554400.rze /tmp/carfiles/playback-car/e555000.rze /tmp/carfiles/playback-car/e555600.rze /tmp/carfiles/playback-car/e556200.rze /tmp/carfiles/playback-car/e556800.rze /tmp/carfiles/playback-car/e557400.rze /tmp/carfiles/playback-car/e558000.rze /tmp/carfiles/playback-car/e558600.rze /tmp/carfiles/playback-car/e559200.rze /tmp/carfiles/playback-car/e559800.rze /tmp/carfiles/playback-car/e560400.rze /tmp/carfiles/playback-car/e561000.rze /tmp/carfiles/playback-car/e561600.rze /tmp/carfiles/playback-car/e562200.rze /tmp/carfiles/playback-car/e562800.rze /tmp/carfiles/playback-car/e563400.rze /tmp/carfiles/playback-car/e564000.rze /tmp/carfiles/playback-car/e564600.rze /tmp/carfiles/playback-car/e565200.rze /tmp/carfiles/playback-car/e565800.rze /tmp/carfiles/playback-car/e566400.rze /tmp/carfiles/playback-car/e567000.rze /tmp/carfiles/playback-car/e567600.rze /tmp/carfiles/playback-car/e568200.rze /tmp/carfiles/playback-car/e568800.rze /tmp/carfiles/playback-car/e569400.rze /tmp/carfiles/playback-car/e570000.rze /tmp/carfiles/playback-car/e570600.rze /tmp/carfiles/playback-car/e571200.rze /tmp/carfiles/playback-car/e571800.rze /tmp/carfiles/playback-car/e572400.rze /tmp/carfiles/playback-car/e573000.rze /tmp/carfiles/playback-car/e573600.rze /tmp/carfiles/playback-car/e574200.rze /tmp/carfiles/playback-car/e574800.rze /tmp/carfiles/playback-car/e575400.rze /tmp/carfiles/playback-car/e576000.rze /tmp/carfiles/playback-car/e576600.rze /tmp/carfiles/playback-car/e577200.rze /tmp/carfiles/playback-car/e577800.rze /tmp/carfiles/playback-car/e578400.rze /tmp/carfiles/playback-car/e579000.rze /tmp/carfiles/playback-car/e579600.rze /tmp/carfiles/playback-car/e580200.rze /tmp/carfiles/playback-car/e580800.rze /tmp/carfiles/playback-car/e581400.rze /tmp/carfiles/playback-car/e582000.rze /tmp/carfiles/playback-car/e582600.rze /tmp/carfiles/playback-car/e583200.rze /tmp/carfiles/playback-car/e583800.rze /tmp/carfiles/playback-car/e584400.rze /tmp/carfiles/playback-car/e585000.rze /tmp/carfiles/playback-car/e585600.rze /tmp/carfiles/playback-car/e586200.rze /tmp/carfiles/playback-car/e586800.rze /tmp/carfiles/playback-car/e587400.rze /tmp/carfiles/playback-car/e588000.rze /tmp/carfiles/playback-car/e588600.rze /tmp/carfiles/playback-car/e589200.rze /tmp/carfiles/playback-car/e589800.rze /tmp/carfiles/playback-car/e590400.rze /tmp/carfiles/playback-car/e591000.rze /tmp/carfiles/playback-car/e591600.rze /tmp/carfiles/playback-car/e592200.rze /tmp/carfiles/playback-car/e592800.rze /tmp/carfiles/playback-car/e593400.rze /tmp/carfiles/playback-car/e594000.rze /tmp/carfiles/playback-car/e594600.rze /tmp/carfiles/playback-car/e595200.rze /tmp/carfiles/playback-car/e595800.rze /tmp/carfiles/playback-car/e596400.rze /tmp/carfiles/playback-car/e597000.rze /tmp/carfiles/playback-car/e597600.rze /tmp/carfiles/playback-car/e598200.rze /tmp/carfiles/playback-car/e598800.rze /tmp/carfiles/playback-car/e599400.rze /tmp/carfiles/playback-car/e600000.rze /tmp/carfiles/playback-car/e600600.rze /tmp/carfiles/playback-car/e601200.rze /tmp/carfiles/playback-car/e601800.rze /tmp/carfiles/playback-car/e602400.rze /tmp/carfiles/playback-car/e603000.rze /tmp/carfiles/playback-car/e603600.rze /tmp/carfiles/playback-car/e604200.rze /tmp/carfiles/playback-car/e604800.rze /tmp/carfiles/playback-car/e605400.rze /tmp/carfiles/playback-car/e606000.rze /tmp/carfiles/playback-car/e606600.rze /tmp/carfiles/playback-car/e607200.rze /tmp/carfiles/playback-car/e607800.rze /tmp/carfiles/playback-car/e608400.rze /tmp/carfiles/playback-car/e609000.rze /tmp/carfiles/playback-car/e609600.rze /tmp/carfiles/playback-car/e610200.rze /tmp/carfiles/playback-car/e610800.rze /tmp/carfiles/playback-car/e611400.rze /tmp/carfiles/playback-car/e612000.rze /tmp/carfiles/playback-car/e612600.rze /tmp/carfiles/playback-car/e613200.rze /tmp/carfiles/playback-car/e613800.rze /tmp/carfiles/playback-car/e614400.rze /tmp/carfiles/playback-car/e615000.rze /tmp/carfiles/playback-car/e615600.rze /tmp/carfiles/playback-car/e616200.rze /tmp/carfiles/playback-car/e616800.rze /tmp/carfiles/playback-car/e617400.rze /tmp/carfiles/playback-car/e618000.rze /tmp/carfiles/playback-car/e618600.rze /tmp/carfiles/playback-car/e619200.rze /tmp/carfiles/playback-car/e619800.rze /tmp/carfiles/playback-car/e620400.rze /tmp/carfiles/playback-car/e621000.rze /tmp/carfiles/playback-car/e621600.rze /tmp/carfiles/playback-car/e622200.rze /tmp/carfiles/playback-car/e622800.rze /tmp/carfiles/playback-car/e623400.rze /tmp/carfiles/playback-car/e624000.rze /tmp/carfiles/playback-car/e624600.rze /tmp/carfiles/playback-car/e625200.rze /tmp/carfiles/playback-car/e625800.rze /tmp/carfiles/playback-car/e626400.rze /tmp/carfiles/playback-car/e627000.rze /tmp/carfiles/playback-car/e627600.rze /tmp/carfiles/playback-car/e628200.rze /tmp/carfiles/playback-car/e628800.rze /tmp/carfiles/playback-car/e629400.rze /tmp/carfiles/playback-car/e630000.rze /tmp/carfiles/playback-car/e630600.rze /tmp/carfiles/playback-car/e631200.rze /tmp/carfiles/playback-car/e631800.rze /tmp/carfiles/playback-car/e632400.rze /tmp/carfiles/playback-car/e633000.rze /tmp/carfiles/playback-car/e633600.rze /tmp/carfiles/playback-car/e634200.rze /tmp/carfiles/playback-car/e634800.rze /tmp/carfiles/playback-car/e635400.rze /tmp/carfiles/playback-car/e636000.rze /tmp/carfiles/playback-car/e636600.rze /tmp/carfiles/playback-car/e637200.rze /tmp/carfiles/playback-car/e637800.rze /tmp/carfiles/playback-car/e638400.rze /tmp/carfiles/playback-car/e639000.rze /tmp/carfiles/playback-car/e639600.rze /tmp/carfiles/playback-car/e640200.rze /tmp/carfiles/playback-car/e640800.rze /tmp/carfiles/playback-car/e641400.rze /tmp/carfiles/playback-car/e642000.rze /tmp/carfiles/playback-car/e642600.rze /tmp/carfiles/playback-car/e643200.rze /tmp/carfiles/playback-car/envs.json /tmp/carfiles/playback-car/less.bin /tmp/carfiles/playback-car/less.json /tmp/carfiles/playback-car/less4.bin /tmp/carfiles/playback-car/less4.json /tmp/carfiles/playback-car/plate.rgba /tmp/carfiles/playback-car/road-1.bin /tmp/carfiles/playback-car/road-2.bin /tmp/carfiles/playback-car/road-3.bin /tmp/carfiles/playback-car/road-4.bin /tmp/carfiles/playback-car/road.bin /tmp/carfiles/playback-car/road.json /tmp/carfiles/playback-car/sea.bin /tmp/carfiles/playback-car/sea.json /tmp/carfiles/playback-car/sound.bin /tmp/carfiles/playback-car/tags-1.bin /tmp/carfiles/playback-car/tags-1.json /tmp/carfiles/playback-car/tags-2.bin /tmp/carfiles/playback-car/tags-2.json /tmp/carfiles/playback-car/tags-3.bin /tmp/carfiles/playback-car/tags-3.json /tmp/carfiles/playback-car/tags-4.bin /tmp/carfiles/playback-car/tags-4.json /tmp/carfiles/playback-car/tags-5.bin /tmp/carfiles/playback-car/tags-5.json /tmp/carfiles/playback-car/tags-6.bin /tmp/carfiles/playback-car/tags-6.json /tmp/carfiles/playback-car/tags-7.bin /tmp/carfiles/playback-car/tags-7.json /tmp/carfiles/playback-car/tags-8.bin /tmp/carfiles/playback-car/tags-8.json /tmp/carfiles/playback-car/tags.bin /tmp/carfiles/playback-car/tags.json /tmp/carfiles/playback-car/waves.bin /tmp/asphalt/asphalt.bin /Users/runner/level/saltline047c416.stream/playback-car/
++Experiments/JSNOWCells/check/sim/run.sh:14> cp /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/car-near.bin /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/car-world.bin /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/car4.bin /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/car4.json /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/less4.bin /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/less4.json /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/coast.bin /Users/runner/level/saltline047c416.stream/playback-car/
++Experiments/JSNOWCells/check/sim/run.sh:14> cp /tmp/carfiles/playback/index.json /tmp/carfiles/playback/k540000-c.astc /tmp/carfiles/playback/k540000.m /tmp/carfiles/playback/k540900-c.astc /tmp/carfiles/playback/k540900.m /tmp/carfiles/playback/k541800-c.astc /tmp/carfiles/playback/k541800.m /tmp/carfiles/playback/k542700-c.astc /tmp/carfiles/playback/k542700.m /tmp/carfiles/playback/k543600-c.astc /tmp/carfiles/playback/k543600.m /tmp/carfiles/playback/k544500-c.astc /tmp/carfiles/playback/k544500.m /tmp/carfiles/playback/k545400-c.astc /tmp/carfiles/playback/k545400.m /tmp/carfiles/playback/k546300-c.astc /tmp/carfiles/playback/k546300.m /tmp/carfiles/playback/k547200-c.astc /tmp/carfiles/playback/k547200.m /tmp/carfiles/playback/k548100-c.astc /tmp/carfiles/playback/k548100.m /tmp/carfiles/playback/k549000-c.astc /tmp/carfiles/playback/k549000.m /tmp/carfiles/playback/k549900-c.astc /tmp/carfiles/playback/k549900.m /tmp/carfiles/playback/k550200-c.astc /tmp/carfiles/playback/k550200.m /tmp/carfiles/playback/k551100-c.astc /tmp/carfiles/playback/k551100.m /tmp/carfiles/playback/k552000-c.astc /tmp/carfiles/playback/k552000.m /tmp/carfiles/playback/k552900-c.astc /tmp/carfiles/playback/k552900.m /tmp/carfiles/playback/k553800-c.astc /tmp/carfiles/playback/k553800.m /tmp/carfiles/playback/k554700-c.astc /tmp/carfiles/playback/k554700.m /tmp/carfiles/playback/k555600-c.astc /tmp/carfiles/playback/k555600.m /tmp/carfiles/playback/k556500-c.astc /tmp/carfiles/playback/k556500.m /tmp/carfiles/playback/k557400-c.astc /tmp/carfiles/playback/k557400.m /tmp/carfiles/playback/k558300-c.astc /tmp/carfiles/playback/k558300.m /tmp/carfiles/playback/k559200-c.astc /tmp/carfiles/playback/k559200.m /tmp/carfiles/playback/k560100-c.astc /tmp/carfiles/playback/k560100.m /tmp/carfiles/playback/k561000-c.astc /tmp/carfiles/playback/k561000.m /tmp/carfiles/playback/k561900-c.astc /tmp/carfiles/playback/k561900.m /tmp/carfiles/playback/k562800-c.astc /tmp/carfiles/playback/k562800.m /tmp/carfiles/playback/k563700-c.astc /tmp/carfiles/playback/k563700.m /tmp/carfiles/playback/k564600-c.astc /tmp/carfiles/playback/k564600.m /tmp/carfiles/playback/k565500-c.astc /tmp/carfiles/playback/k565500.m /tmp/carfiles/playback/k566400-c.astc /tmp/carfiles/playback/k566400.m /tmp/carfiles/playback/k567300-c.astc /tmp/carfiles/playback/k567300.m /tmp/carfiles/playback/k568200-c.astc /tmp/carfiles/playback/k568200.m /tmp/carfiles/playback/k569100-c.astc /tmp/carfiles/playback/k569100.m /tmp/carfiles/playback/k570000-c.astc /tmp/carfiles/playback/k570000.m /tmp/carfiles/playback/k570900-c.astc /tmp/carfiles/playback/k570900.m /tmp/carfiles/playback/k571800-c.astc /tmp/carfiles/playback/k571800.m /tmp/carfiles/playback/k572700-c.astc /tmp/carfiles/playback/k572700.m /tmp/carfiles/playback/k573600-c.astc /tmp/carfiles/playback/k573600.m /tmp/carfiles/playback/k574500-c.astc /tmp/carfiles/playback/k574500.m /tmp/carfiles/playback/k575400-c.astc /tmp/carfiles/playback/k575400.m /tmp/carfiles/playback/k576300-c.astc /tmp/carfiles/playback/k576300.m /tmp/carfiles/playback/k577200-c.astc /tmp/carfiles/playback/k577200.m /tmp/carfiles/playback/k578100-c.astc /tmp/carfiles/playback/k578100.m /tmp/carfiles/playback/k579000-c.astc /tmp/carfiles/playback/k579000.m /tmp/carfiles/playback/k579900-c.astc /tmp/carfiles/playback/k579900.m /tmp/carfiles/playback/k580200-c.astc /tmp/carfiles/playback/k580200.m /tmp/carfiles/playback/k581100-c.astc /tmp/carfiles/playback/k581100.m /tmp/carfiles/playback/k582000-c.astc /tmp/carfiles/playback/k582000.m /tmp/carfiles/playback/k582900-c.astc /tmp/carfiles/playback/k582900.m /tmp/carfiles/playback/k583800-c.astc /tmp/carfiles/playback/k583800.m /tmp/carfiles/playback/k584700-c.astc /tmp/carfiles/playback/k584700.m /tmp/carfiles/playback/k585600-c.astc /tmp/carfiles/playback/k585600.m /tmp/carfiles/playback/k586500-c.astc /tmp/carfiles/playback/k586500.m /tmp/carfiles/playback/k587400-c.astc /tmp/carfiles/playback/k587400.m /tmp/carfiles/playback/k588300-c.astc /tmp/carfiles/playback/k588300.m /tmp/carfiles/playback/k589200-c.astc /tmp/carfiles/playback/k589200.m /tmp/carfiles/playback/k590100-c.astc /tmp/carfiles/playback/k590100.m /tmp/carfiles/playback/k591000-c.astc /tmp/carfiles/playback/k591000.m /tmp/carfiles/playback/k591900-c.astc /tmp/carfiles/playback/k591900.m /tmp/carfiles/playback/k592800-c.astc /tmp/carfiles/playback/k592800.m /tmp/carfiles/playback/k593700-c.astc /tmp/carfiles/playback/k593700.m /tmp/carfiles/playback/k594600-c.astc /tmp/carfiles/playback/k594600.m /tmp/carfiles/playback/k595500-c.astc /tmp/carfiles/playback/k595500.m /tmp/carfiles/playback/k596400-c.astc /tmp/carfiles/playback/k596400.m /tmp/carfiles/playback/k597300-c.astc /tmp/carfiles/playback/k597300.m /tmp/carfiles/playback/k598200-c.astc /tmp/carfiles/playback/k598200.m /tmp/carfiles/playback/k599100-c.astc /tmp/carfiles/playback/k599100.m /tmp/carfiles/playback/k600000-c.astc /tmp/carfiles/playback/k600000.m /tmp/carfiles/playback/k600900-c.astc /tmp/carfiles/playback/k600900.m /tmp/carfiles/playback/k601800-c.astc /tmp/carfiles/playback/k601800.m /tmp/carfiles/playback/k602700-c.astc /tmp/carfiles/playback/k602700.m /tmp/carfiles/playback/k603600-c.astc /tmp/carfiles/playback/k603600.m /tmp/carfiles/playback/k604500-c.astc /tmp/carfiles/playback/k604500.m /tmp/carfiles/playback/k605400-c.astc /tmp/carfiles/playback/k605400.m /tmp/carfiles/playback/k606300-c.astc /tmp/carfiles/playback/k606300.m /tmp/carfiles/playback/k607200-c.astc /tmp/carfiles/playback/k607200.m /tmp/carfiles/playback/k608100-c.astc /tmp/carfiles/playback/k608100.m /tmp/carfiles/playback/k609000-c.astc /tmp/carfiles/playback/k609000.m /tmp/carfiles/playback/k609900-c.astc /tmp/carfiles/playback/k609900.m /tmp/carfiles/playback/k610200-c.astc /tmp/carfiles/playback/k610200.m /tmp/carfiles/playback/k611100-c.astc /tmp/carfiles/playback/k611100.m /tmp/carfiles/playback/k612000-c.astc /tmp/carfiles/playback/k612000.m /tmp/carfiles/playback/k612900-c.astc /tmp/carfiles/playback/k612900.m /tmp/carfiles/playback/k613800-c.astc /tmp/carfiles/playback/k613800.m /tmp/carfiles/playback/k614700-c.astc /tmp/carfiles/playback/k614700.m /tmp/carfiles/playback/k615600-c.astc /tmp/carfiles/playback/k615600.m /tmp/carfiles/playback/k616500-c.astc /tmp/carfiles/playback/k616500.m /tmp/carfiles/playback/k617400-c.astc /tmp/carfiles/playback/k617400.m /tmp/carfiles/playback/k618300-c.astc /tmp/carfiles/playback/k618300.m /tmp/carfiles/playback/k619200-c.astc /tmp/carfiles/playback/k619200.m /tmp/carfiles/playback/k620100-c.astc /tmp/carfiles/playback/k620100.m /tmp/carfiles/playback/k621000-c.astc /tmp/carfiles/playback/k621000.m /tmp/carfiles/playback/k621900-c.astc /tmp/carfiles/playback/k621900.m /tmp/carfiles/playback/k622800-c.astc /tmp/carfiles/playback/k622800.m /tmp/carfiles/playback/k623700-c.astc /tmp/carfiles/playback/k623700.m /tmp/carfiles/playback/k624600-c.astc /tmp/carfiles/playback/k624600.m /tmp/carfiles/playback/k625500-c.astc /tmp/carfiles/playback/k625500.m /tmp/carfiles/playback/k626400-c.astc /tmp/carfiles/playback/k626400.m /tmp/carfiles/playback/k627300-c.astc /tmp/carfiles/playback/k627300.m /tmp/carfiles/playback/k628200-c.astc /tmp/carfiles/playback/k628200.m /tmp/carfiles/playback/k629100-c.astc /tmp/carfiles/playback/k629100.m /tmp/carfiles/playback/k630000-c.astc /tmp/carfiles/playback/k630000.m /tmp/carfiles/playback/k630900-c.astc /tmp/carfiles/playback/k630900.m /tmp/carfiles/playback/k631800-c.astc /tmp/carfiles/playback/k631800.m /tmp/carfiles/playback/k632700-c.astc /tmp/carfiles/playback/k632700.m /tmp/carfiles/playback/k632700.q /tmp/carfiles/playback/k633600-c.astc /tmp/carfiles/playback/k633600.m /tmp/carfiles/playback/k633600.q /tmp/carfiles/playback/k634500-c.astc /tmp/carfiles/playback/k634500.m /tmp/carfiles/playback/k634500.q /tmp/carfiles/playback/k635400-c.astc /tmp/carfiles/playback/k635400.m /tmp/carfiles/playback/k635400.q /tmp/carfiles/playback/k636300-c.astc /tmp/carfiles/playback/k636300.m /tmp/carfiles/playback/k636300.q /tmp/carfiles/playback/k637200-c.astc /tmp/carfiles/playback/k637200.m /tmp/carfiles/playback/k637200.q /tmp/carfiles/playback/k638100-c.astc /tmp/carfiles/playback/k638100.m /tmp/carfiles/playback/k638100.q /tmp/carfiles/playback/k639000-c.astc /tmp/carfiles/playback/k639000.m /tmp/carfiles/playback/k639000.q /tmp/carfiles/playback/k639900-c.astc /tmp/carfiles/playback/k639900.m /tmp/carfiles/playback/k639900.q /Users/runner/level/saltline047c416.stream/playback/
++Experiments/JSNOWCells/check/sim/run.sh:14> rm -rf /tmp/carfiles
++Experiments/JSNOWCells/check/sim/run.sh:14> du -sh /Users/runner/level/saltline047c416.stream/base.jsnw /Users/runner/level/saltline047c416.stream/car /Users/runner/level/saltline047c416.stream/manifest.json /Users/runner/level/saltline047c416.stream/openworld-extras.json /Users/runner/level/saltline047c416.stream/openworld-poses.json /Users/runner/level/saltline047c416.stream/openworld.rules /Users/runner/level/saltline047c416.stream/playback /Users/runner/level/saltline047c416.stream/playback-car /Users/runner/level/saltline047c416.stream/playback-ring /Users/runner/level/saltline047c416.stream/prefetch-order.json /Users/runner/level/saltline047c416.stream/sky.jpg /Users/runner/level/saltline047c416.stream/sky.json
+133M	/Users/runner/level/saltline047c416.stream/base.jsnw
+8.1M	/Users/runner/level/saltline047c416.stream/car
+ 88K	/Users/runner/level/saltline047c416.stream/manifest.json
+4.0K	/Users/runner/level/saltline047c416.stream/openworld-extras.json
+ 76K	/Users/runner/level/saltline047c416.stream/openworld-poses.json
+128K	/Users/runner/level/saltline047c416.stream/openworld.rules
+1.2G	/Users/runner/level/saltline047c416.stream/playback
+472M	/Users/runner/level/saltline047c416.stream/playback-car
+5.0G	/Users/runner/level/saltline047c416.stream/playback-ring
+ 80K	/Users/runner/level/saltline047c416.stream/prefetch-order.json
+1.5M	/Users/runner/level/saltline047c416.stream/sky.jpg
+4.0K	/Users/runner/level/saltline047c416.stream/sky.json
++Experiments/JSNOWCells/check/sim/run.sh:14> ls /Users/runner/level/saltline047c416.stream/playback-car
+asphalt.bin
+car-near.bin
+car-world.bin
+car3.bin
+car3.json
+car4.bin
+car4.json
+coast.bin
+e543600.rze
+e544200.rze
+e544800.rze
+e545400.rze
+e546000.rze
+e546600.rze
+e547200.rze
+e547800.rze
+e548400.rze
+e549000.rze
+e549600.rze
+e550200.rze
+e550800.rze
+e551400.rze
+e552000.rze
+e552600.rze
+e553200.rze
+e553800.rze
+e554400.rze
+e555000.rze
+e555600.rze
+e556200.rze
+e556800.rze
+e557400.rze
+e558000.rze
+e558600.rze
+e559200.rze
+e559800.rze
+e560400.rze
+e561000.rze
+e561600.rze
+e562200.rze
+e562800.rze
+e563400.rze
+e564000.rze
+e564600.rze
+e565200.rze
+e565800.rze
+e566400.rze
+e567000.rze
+e567600.rze
+e568200.rze
+e568800.rze
+e569400.rze
+e570000.rze
+e570600.rze
+e571200.rze
+e571800.rze
+e572400.rze
+e573000.rze
+e573600.rze
+e574200.rze
+e574800.rze
+e575400.rze
+e576000.rze
+e576600.rze
+e577200.rze
+e577800.rze
+e578400.rze
+e579000.rze
+e579600.rze
+e580200.rze
+e580800.rze
+e581400.rze
+e582000.rze
+e582600.rze
+e583200.rze
+e583800.rze
+e584400.rze
+e585000.rze
+e585600.rze
+e586200.rze
+e586800.rze
+e587400.rze
+e588000.rze
+e588600.rze
+e589200.rze
+e589800.rze
+e590400.rze
+e591000.rze
+e591600.rze
+e592200.rze
+e592800.rze
+e593400.rze
+e594000.rze
+e594600.rze
+e595200.rze
+e595800.rze
+e596400.rze
+e597000.rze
+e597600.rze
+e598200.rze
+e598800.rze
+e599400.rze
+e600000.rze
+e600600.rze
+e601200.rze
+e601800.rze
+e602400.rze
+e603000.rze
+e603600.rze
+e604200.rze
+e604800.rze
+e605400.rze
+e606000.rze
+e606600.rze
+e607200.rze
+e607800.rze
+e608400.rze
+e609000.rze
+e609600.rze
+e610200.rze
+e610800.rze
+e611400.rze
+e612000.rze
+e612600.rze
+e613200.rze
+e613800.rze
+e614400.rze
+e615000.rze
+e615600.rze
+e616200.rze
+e616800.rze
+e617400.rze
+e618000.rze
+e618600.rze
+e619200.rze
+e619800.rze
+e620400.rze
+e621000.rze
+e621600.rze
+e622200.rze
+e622800.rze
+e623400.rze
+e624000.rze
+e624600.rze
+e625200.rze
+e625800.rze
+e626400.rze
+e627000.rze
+e627600.rze
+e628200.rze
+e628800.rze
+e629400.rze
+e630000.rze
+e630600.rze
+e631200.rze
+e631800.rze
+e632400.rze
+e633000.rze
+e633600.rze
+e634200.rze
+e634800.rze
+e635400.rze
+e636000.rze
+e636600.rze
+e637200.rze
+e637800.rze
+e638400.rze
+e639000.rze
+e639600.rze
+e640200.rze
+e640800.rze
+e641400.rze
+e642000.rze
+e642600.rze
+e643200.rze
+envs.json
+less.bin
+less.json
+less4.bin
+less4.json
+plate.rgba
+road-1.bin
+road-2.bin
+road-3.bin
+road-4.bin
+road.bin
+road.json
+sea.bin
+sea.json
+sound.bin
+tags-1.bin
+tags-1.json
+tags-2.bin
+tags-2.json
+tags-3.bin
+tags-3.json
+tags-4.bin
+tags-4.json
+tags-5.bin
+tags-5.json
+tags-6.bin
+tags-6.json
+tags-7.bin
+tags-7.json
+tags-8.bin
+tags-8.json
+tags.bin
+tags.json
+waves.bin
+waves.png
+wv.jpg
++Experiments/JSNOWCells/check/sim/run.sh:14> df -h /
++Experiments/JSNOWCells/check/sim/run.sh:14> tail -1
+/dev/disk2s1s1   320Gi    12Gi    88Gi    12%    459k  926M    0%   /
++Experiments/JSNOWCells/check/sim/run.sh:15> R=/tmp/JSNOWCells.app 
++Experiments/JSNOWCells/check/sim/run.sh:15> [[ mac == mac ]]
++Experiments/JSNOWCells/check/sim/run.sh:15> R=/tmp/JSNOWCells.app/Contents/Resources 
++Experiments/JSNOWCells/check/sim/run.sh:15> mkdir -p /tmp/JSNOWCells.app/Contents/Resources/Data/games/art /tmp/JSNOWCells.app/Contents/Resources/Data/brutal.stream
++Experiments/JSNOWCells/check/sim/run.sh:15> cp /Users/runner/work/game/game/Experiments/JSNOWCells/Art/title.jpg /Users/runner/work/game/game/Experiments/JSNOWCells/Art/title-front.png /tmp/JSNOWCells.app/Contents/Resources/Data/games/art/
++Experiments/JSNOWCells/check/sim/run.sh:15> cp /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/ground-047c416.sgr /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/shade.sls /tmp/JSNOWCells.app/Contents/Resources/Data/games/
++Experiments/JSNOWCells/check/sim/run.sh:15> print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>'
++Experiments/JSNOWCells/check/sim/run.sh:16> cat
++Experiments/JSNOWCells/check/sim/run.sh:19> codesign -fs - /tmp/JSNOWCells.app
+/tmp/JSNOWCells.app: replacing existing signature
++Experiments/JSNOWCells/check/sim/run.sh:19> export CFFIXED_USER_HOME=/tmp/home
++Experiments/JSNOWCells/check/sim/run.sh:19> D=/tmp/home/Documents 
++Experiments/JSNOWCells/check/sim/run.sh:19> mkdir -p /tmp/home/Documents/games /tmp/home/Library/Caches
++Experiments/JSNOWCells/check/sim/run.sh:19> ln -s /Users/runner/level/saltline047c416.stream /tmp/home/Documents/games/saltline047c416.stream
++Experiments/JSNOWCells/check/sim/run.sh:19> n=0 
++Experiments/JSNOWCells/check/sim/run.sh:20> read -r line
++Experiments/JSNOWCells/check/sim/run.sh:21> [[ -z '-crawl 250 -film 1 -film-at 950:0:0' || '-crawl 250 -film 1 -film-at 950:0:0' == \#* ]]
++Experiments/JSNOWCells/check/sim/run.sh:21> print -r -- '=== 0: -crawl 250 -film 1 -film-at 950:0:0'
+=== 0: -crawl 250 -film 1 -film-at 950:0:0
++Experiments/JSNOWCells/check/sim/run.sh:21> rm -f /tmp/home/Documents/error.txt
++Experiments/JSNOWCells/check/sim/run.sh:21> mkdir -p /Users/runner/out/0
++Experiments/JSNOWCells/check/sim/run.sh:21> print -r -- '-crawl 250 -film 1 -film-at 950:0:0'
++Experiments/JSNOWCells/check/sim/run.sh:23> P=17427 
++Experiments/JSNOWCells/check/sim/run.sh:22> /tmp/JSNOWCells.app/Contents/MacOS/JSNOWCells -drive -pack saltline047c416-streamed -only -link 400 -cache-mb 9000 -http https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream -playback -crawl 250 -film 1 -film-at 950:0:0 -autodrive
++Experiments/JSNOWCells/check/sim/run.sh:23> set +x
++Experiments/JSNOWCells/check/sim/run.sh:24> sleep 5
++Experiments/JSNOWCells/check/sim/run.sh:24> screencapture -x -t jpg /Users/runner/out/0/end.jpg
++Experiments/JSNOWCells/check/sim/run.sh:24> kill 17427
++Experiments/JSNOWCells/check/sim/run.sh:24> sleep 1
++Experiments/JSNOWCells/check/sim/run.sh:24> tail -60
++Experiments/JSNOWCells/check/sim/run.sh:24> grep CELLS /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:24> tail -c 6000 /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:24> cp /tmp/home/Documents/film-0.json /tmp/home/Documents/film-0.mov /tmp/home/Documents/film-done.txt /tmp/home/Documents/drive-status.json /Users/runner/out/0/
++Experiments/JSNOWCells/check/sim/run.sh:24> ls -la /Users/runner/out/0
+total 11864
+drwxr-xr-x  10 runner  staff      320 Dec 26 00:57 .
+drwxr-xr-x   7 runner  staff      224 Dec 26 00:56 ..
+-rw-r--r--   1 runner  staff       36 Dec 26 00:56 args.txt
+-rw-r--r--   1 runner  staff     5433 Dec 26 00:57 drive-status.json
+-rw-r--r--@  1 runner  staff   234468 Dec 26 00:57 end.jpg
+-rw-r--r--   1 runner  staff    38759 Dec 26 00:57 film-0.json
+-rw-r--r--   1 runner  staff  5771023 Dec 26 00:57 film-0.mov
+-rw-r--r--@  1 runner  staff        1 Dec 26 00:57 film-done.txt
+-rw-r--r--   1 runner  staff     2856 Dec 26 00:57 log.txt
+-rw-r--r--   1 runner  staff     2913 Dec 26 00:57 tail.txt
++Experiments/JSNOWCells/check/sim/run.sh:24> n=1 
++Experiments/JSNOWCells/check/sim/run.sh:20> read -r line
++Experiments/JSNOWCells/check/sim/run.sh:21> [[ -z '-crawl 250 -film 1 -film-at 975:0:0' || '-crawl 250 -film 1 -film-at 975:0:0' == \#* ]]
++Experiments/JSNOWCells/check/sim/run.sh:21> print -r -- '=== 1: -crawl 250 -film 1 -film-at 975:0:0'
+=== 1: -crawl 250 -film 1 -film-at 975:0:0
++Experiments/JSNOWCells/check/sim/run.sh:21> rm -f /tmp/home/Documents/film-0.json /tmp/home/Documents/film-0.mov /tmp/home/Documents/film-done.txt /tmp/home/Documents/drive-shot-0.png /tmp/home/Documents/drive-status.json /tmp/home/Documents/error.txt
++Experiments/JSNOWCells/check/sim/run.sh:21> mkdir -p /Users/runner/out/1
++Experiments/JSNOWCells/check/sim/run.sh:21> print -r -- '-crawl 250 -film 1 -film-at 975:0:0'
++Experiments/JSNOWCells/check/sim/run.sh:23> P=18723 
++Experiments/JSNOWCells/check/sim/run.sh:23> set +x
++Experiments/JSNOWCells/check/sim/run.sh:22> /tmp/JSNOWCells.app/Contents/MacOS/JSNOWCells -drive -pack saltline047c416-streamed -only -link 400 -cache-mb 9000 -http https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream -playback -crawl 250 -film 1 -film-at 975:0:0 -autodrive
++Experiments/JSNOWCells/check/sim/run.sh:24> sleep 5
++Experiments/JSNOWCells/check/sim/run.sh:24> screencapture -x -t jpg /Users/runner/out/1/end.jpg
++Experiments/JSNOWCells/check/sim/run.sh:24> kill 18723
++Experiments/JSNOWCells/check/sim/run.sh:24> sleep 1
++Experiments/JSNOWCells/check/sim/run.sh:24> grep CELLS /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:24> tail -60
++Experiments/JSNOWCells/check/sim/run.sh:24> tail -c 6000 /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:24> cp /tmp/home/Documents/film-0.json /tmp/home/Documents/film-0.mov /tmp/home/Documents/film-done.txt /tmp/home/Documents/drive-status.json /Users/runner/out/1/
++Experiments/JSNOWCells/check/sim/run.sh:24> ls -la /Users/runner/out/1
+total 11912
+drwxr-xr-x  10 runner  staff      320 Dec 26 00:57 .
+drwxr-xr-x   8 runner  staff      256 Dec 26 00:57 ..
+-rw-r--r--   1 runner  staff       36 Dec 26 00:57 args.txt
+-rw-r--r--   1 runner  staff     5496 Dec 26 00:57 drive-status.json
+-rw-r--r--@  1 runner  staff   254135 Dec 26 00:57 end.jpg
+-rw-r--r--   1 runner  staff    38763 Dec 26 00:57 film-0.json
+-rw-r--r--   1 runner  staff  5774155 Dec 26 00:57 film-0.mov
+-rw-r--r--@  1 runner  staff        1 Dec 26 00:57 film-done.txt
+-rw-r--r--   1 runner  staff     2981 Dec 26 00:57 log.txt
+-rw-r--r--   1 runner  staff     3038 Dec 26 00:57 tail.txt
++Experiments/JSNOWCells/check/sim/run.sh:24> n=2 
++Experiments/JSNOWCells/check/sim/run.sh:20> read -r line
++Experiments/JSNOWCells/check/sim/run.sh:26> cp /Users/runner/out/
+usage: cp [-R [-H | -L | -P]] [-fi | -n] [-aclpSsvXx] source_file target_file
+       cp [-R [-H | -L | -P]] [-fi | -n] [-aclpSsvXx] source_file ... target_directory
++Experiments/JSNOWCells/check/sim/run.sh:26> true
