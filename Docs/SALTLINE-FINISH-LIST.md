@@ -1,5 +1,8 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 05:55. PLACES EVERY 1.5 m, measured in the CPU renderer with the first pictures (film metres 5 to 40, four looks, 20 handovers before, 24 now): of the frame 11.0 % changes at a handover at 3 m, 6.3 % at 1.5 m (twice as many handovers); leaves keep their shape. Run 51858264627 is faster than thought: a job takes 1.5 h, all about 10:30.
+Phone files so far: pack 2412270 (180 pictures, 30 places). When the run is through: RINGPACK with a NEW number (2412271), SKIP=2412270 added, ONLY=50, then PACKS line 2 + " 2412270 2412271", the vote (clean/**), and so on as below.
+
 STATE 26 December, 04:15. ON THE IPHONE since 03:57: v34 (commit d67c594d) with all pictures, the new car (car4), beach round three, tags-8 second round. The iPhone is reachable but LOCKED: the game has not run on it since 00:02, no film, no number of tonight's work from the phone. The three helpers are finished (Docs/helpers-20261225-evening/n26-*.md).
 TELEGRAM: 14,409 files, 7.30 GB, 111 packs in Saved Messages, all there with their sizes, one fetched back the same (04:01).
 HALLOW: the card is ready ("look" 04:00: same version, rights fit); "install" needs the iPhone unlocked (it checks that HALLOW stays open, else puts the old one back).
