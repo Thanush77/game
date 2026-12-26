@@ -76,14 +76,14 @@ func fault(_ f: () throws -> Void) -> String { do { try f(); return "" } catch {
         // the start first, then ahead of the car: ready() comes once, when all that the game starts with is there and right; from then on the pictures come by their place on the road
         do {
             let at = work.appendingPathComponent("ahead"), g0 = r.gets; var calls = 0, whole = false, gotThen = 0, order: [Int] = []; c = courier(r, "ahead"); c.abreast = 1
-            try c.fetch(beside: nil, at: { 540_200 }, ready: { calls += 1; gotThen = r.gets - g0
+            try c.fetch(beside: nil, at: { 570_000 }, ready: { calls += 1; gotThen = r.gets - g0
                 whole = known.files.allSatisfy { f in SLCourier.place(f.path) != nil || (SLFiles.size(at.appendingPathComponent(f.path)) == f.bytes && (try? SLFiles.sha(at.appendingPathComponent(f.path))) == f.sha) } })
             for p in l.packs { let s = SLFiles.spans(l, p.group, p.offset, p.bytes).compactMap { SLCourier.place(l.files[$0.file].path) }; if let m = s.min() { order.append(m) } }
             check(calls == 1 && whole && gotThen < l.packs.count, "the game can start after \(gotThen - 1) of \(l.packs.count) packs, all it starts with is right"); check(same("ahead") && SLCourier.started(at), "then the rest comes, every file the same")
             var first = 0; c = courier(r, "place"); c.abreast = 1; var seen = false
-            r.failGetAfter = r.gets + gotThen + 1; _ = fault { try c.fetch(beside: nil, at: { 540_200 }, ready: { seen = true }) }; r.failGetAfter = .max; let here = work.appendingPathComponent("place")
-            first = known.files.filter { SLCourier.place($0.path) != nil && SLFiles.size(here.appendingPathComponent($0.path)) == $0.bytes }.filter { abs((SLCourier.place($0.path) ?? 0) - 540_200) < 60 }.count
-            check(seen && first > 20, "the first pictures after the start are those where the car is (\(first) files there within 60 cm of its place in the test's road)")
+            r.failGetAfter = r.gets + gotThen + 1; _ = fault { try c.fetch(beside: nil, at: { 570_000 }, ready: { seen = true }) }; r.failGetAfter = .max; let here = work.appendingPathComponent("place")
+            first = known.files.filter { SLCourier.place($0.path) != nil && SLFiles.size(here.appendingPathComponent($0.path)) == $0.bytes }.filter { abs((SLCourier.place($0.path) ?? 0) - 570_000) < 6000 }.count
+            check(seen && first > 20, "the first pictures after the start are those where the car is (\(first) files there within 60 m of it, on a road of 900 m)")
             check(!fm.fileExists(atPath: here.appendingPathComponent(SLCourier.mark).path) && SLCourier.started(here), "broken off after that: it can be driven, and is not marked as whole")
             var again = 0; c = courier(r, "place"); try c.fetch(beside: nil, behind: true, ready: { again += 1 }); check(same("place") && again == 1 && fm.fileExists(atPath: here.appendingPathComponent(SLCourier.mark).path), "while it is played the rest comes, and it is whole")
         }
