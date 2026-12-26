@@ -1,0 +1,81 @@
+ok       Python's list and the app's own are the same (990 files, 25602206 bytes, order and sha256)
+ok       sending broken off after 5 packs says so
+ok       no list while packs are missing
+ok       nothing to fetch before the list is there
+        packs 27 sent now 22
+ok       the second try sends only what was missing
+ok       a third time sends nothing at all
+ok       a wrong file on the phone: nothing is sent
+ok       everything fetched, every file the same
+ok       fetched again: nothing is loaded
+ok       all files on the phone already: nothing is loaded
+ok       four files missing: only their packs are loaded (1 of 27)
+ok       fetching broken off says so
+ok       a half fetched game is not marked as whole
+ok       it goes on from there: 6 before, 21 after
+ok       marked as whole, no half files left
+ok       two packs damaged on the way: fetched again
+ok       a changed file: only its group is sent again from there on (4 packs)
+ok       the new version is fetched, the other files stay
+ok       stopping stops
+ok       the Mac's list is found among 32 messages: 27 packs
+ok       all 27 packs the Mac sent are taken, every file the same by sha256
+ok       the phone sending the same game sends nothing: names, cuts and the list are the same to the byte
+ok       a later version from the phone goes on top (4 packs)
+ok       not one of the game's files: ../x
+ok       not one of the game's files: playback/../../x
+ok       not one of the game's files: car/a/b
+ok       not one of the game's files: Library/x
+ok       not one of the game's files: playback/k540000.astc
+ok       not one of the game's files: playback-ring/got-1.json
+STORE TEST OK
+--- the Mac's sender
+ok       plan: 27 packs, 25602206 bytes; Telegram was not touched
+ok       one bit wrong in one file: it stops, Telegram not touched
+ok       a missing file: the same
+ok       not signed in: it says so and ends
+ok       another one is running: this one ends
+ok       TG_CHECK as before
+telegram signed in: False
+ok       the line goes for good after 5 packs: it gives up and says so; both kinds of flood waits kept, a lost part sent again, a lost answer makes no second message
+ok       no list while packs are missing
+ok       a number in an error is not printed
+ok       TG_STOP: it stops cleanly (9 packs there)
+ok       the time is up: it stops
+ok       the next run sends only the 18 missing packs and the list
+ok       one list, and it went last
+ok       at most 2 parts under way at once
+ok       its own check: every pack there, one fetched back is the same
+ok       a second run sends nothing at all
+ok       what else lies there is as it was
+ok       check with all 27 packs fetched back: all the same
+ok       a damaged pack is found
+ok       the next sending replaces that one pack and nothing else
+ok       a missing pack is found
+ok       and sent
+ok       a pack spoilt on its way there: found by the check and sent again in the same run
+ok       packs over 10 MB: 5, three parts under way at once, all fetched back the same
+ok       run_saltline.sh, an empty TG_SEND, stopped: TG_SEND.part
+about 0 min left
+00:52:22 pack 3 of 27 (small): 1.0 MB in 0 s, 183.1 MB/s; 0.00 of 0.03 GB there, about 0 min left
+00:52:22 pack 4 of 27 (small): 1.0 MB in 0 s, 177.9 MB/s; 0.00 of 0.03 GB there, about 0 min left
+00:52:22 stopped by TG_STOP; the next run goes on from here
+telegram send ended with 3
+
+ok       TG_SEND with "beside": the lane is free at once
+ok       it goes on by itself to the end: TG_SEND.done
+ok       two packs fetched back as asked, 1 list
+ 27 (ring): 1.0 MB in 0 s, 151.4 MB/s; 0.02 of 0.03 GB there, about 0 min left
+00:52:22 pack 23 of 27 (ring): 1.0 MB in 0 s, 159.8 MB/s; 0.02 of 0.03 GB there, about 0 min left
+00:52:22 pack 24 of 27 (ring): 1.0 MB in 0 s, 158.0 MB/s; 0.02 of 0.03 GB there, about 0 min left
+00:52:22 pack 25 of 27 (ring): 1.0 MB in 0 s, 155.5 MB/s; 0.02 of 0.03 GB there, about 0 min left
+00:52:22 pack 26 of 27 (ring): 1.0 MB in 0 s, 157.3 MB/s; 0.03 of 0.03 GB there, about 0 min left
+00:52:22 pack 27 of 27 (ring): 0.3 MB in 0 s, 94.4 MB/s; 0.03 of 0.03 GB there, about 0 min left
+00:52:22 the list is in Saved Messages
+00:52:22 the newest list names 990 files and 27 packs, all there with their sizes; it is the list on the Mac
+00:52:22 pack 3 fetched back, 1.0 MB at 954.2 MB/s: the same by sha256
+00:52:22 pack 14 fetched back, 0.7 MB at 664.5 MB/s: the same by sha256
+00:52:22 DONE
+telegram send ended with 0
+
+SENDER TEST OK
