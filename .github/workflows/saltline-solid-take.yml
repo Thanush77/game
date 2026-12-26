@@ -1,0 +1,31 @@
+# The stretches of a "trunks and poles" run that did finish, laid into the marks there are (tags-9). Trigger: git push -f origin HEAD:refs/heads/solidtake/<run number>. Answer: branch saltline-solid-tags
+name: SALTLINE trunks and poles, what is done
+on:
+  push:
+    branches: ['solidtake/**']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: saltline-solid-tags, path: old }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, run-id: '51914163803', github-token: '${{ github.token }}' }
+      - run: |
+          find parts -type f | xargs ls -la
+          python3 - <<'P'
+          import json, glob
+          w = json.load(open('old/tags-9.json')); b = bytearray(open('old/tags-9.bin', 'rb').read()); n = 0
+          for j in glob.glob('parts/**/part-*.json', recursive=True):
+              B = open(j[:-5] + '.bin', 'rb').read()
+              for k, (a, c) in json.load(open(j)).items():
+                  assert w[k][1] == c, k
+                  b[w[k][0]:w[k][0] + c] = B[a:a + c]; n += 1
+          open('old/tags-9.bin', 'wb').write(b); print(n, 'pictures renewed')
+          P
+      - run: |
+          cd old && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qam "three stretches renewed"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/saltline-solid-tags
