@@ -239,10 +239,11 @@ final class SLCourier {
     func fetch(beside: URL?, behind: Bool = false, at: @escaping () -> Int = { 0 }, ready: @escaping () -> Void = {}) throws {
         try? FileManager.default.removeItem(at: tmp)          // (packs of a run that iOS ended)
         say("Looking in Telegram", 0); guard let l = try newest() else { throw SLStoreError("SALTLINE's files are not in this Telegram account yet") }
-        let fm = FileManager.default; try fm.createDirectory(at: root, withIntermediateDirectories: true); try? fm.removeItem(at: root.appendingPathComponent(SLCourier.mark))
+        let fm = FileManager.default; try fm.createDirectory(at: root, withIntermediateDirectories: true)
         // (a file under its own name was checked before it got it: its size is enough. A half file belongs to the list it was begun with)
         let id = SLFiles.hex(SHA256.hash(data: try SLFiles.write(l))), stateAt = root.appendingPathComponent(".laid.json"); var laid: Set<String> = []
         if behind, !SLCourier.started(root, id) { throw SLStoreError("There is a newer SALTLINE in your Telegram. Close the game, open it again and touch FETCH to get it.") }
+        try? fm.removeItem(at: root.appendingPathComponent(SLCourier.mark))
         if !SLCourier.started(root, id) { try? fm.removeItem(at: root.appendingPathComponent(SLCourier.startMark)) }
         if let d = try? Data(contentsOf: stateAt), let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], j["list"] as? String == id { laid = Set(j["packs"] as? [String] ?? []) }
         else { for f in l.files { try? fm.removeItem(at: SLFiles.half(root, f)); let u = root.appendingPathComponent(f.path); if fm.fileExists(atPath: u.path), SLFiles.size(u) != f.bytes || (try? SLFiles.sha(u)) != f.sha { try? fm.removeItem(at: u) } } }

@@ -218,6 +218,16 @@ driving games on phones and consoles have. Ranked by how much a player notices. 
 State: open / code (written, not run on a phone) / done (seen on the phone).
 
 
+## State of 26 December, 09:15 (deadline today 17:30; free machines only, no paid ones)
+
+PHONE, 08:50 (v43, films 20261226-085032): car standing turned 135 degrees at 325, 250, 690 m. The camera now stays between the rails (2.8 m to the side of the car, 4.2 m from it; before: up to 8.8 m off the road's middle, over the rail): rail, verge and flowers are whole.
+STILL WRONG THERE: a palm without a trunk at 325 m, black bars in the water at 250 m. Cause: the nearest picture was taken where a pole hides the trunk, says "sea" for certain and outvotes the two beside it that see the trunk (drawn here with r1576000 to r2576300).
+v44 (NOT YET ON THE PHONE): sn_* in Playback.swift: what any picture surely sees a ninth nearer than the frame shows stands before it (-no-front: before). Drawn in the container at 4 places x 4 looks: trunks back, no ghosts seen. Cost on the phone not measured.
+TELEGRAM (NOT YET TESTED ANYWHERE): the game starts after the first 2.2 GB of 7.1 GB; the pictures round the car then come in the order of the road from where the car is, while it is driven. Store.swift, StoreScreen.swift, Playback.swift (ringAbsent); test: check/store_test.swift on swift-try/store.
+  To play from Telegram: Andrew signs in himself (Settings, Files, TELEGRAM). Newer files must be sent once more after the new driving pictures are in.
+CLOUD: KM run 51889670094 makes the 208 missing driving pictures (126 are on the branches of 51875743879). Then Experiments/SaltlineBake/KMPACK: first line 51875743879, PACK=3, MORERUN=51889670094, the 40 jobs of the first run.
+MAC AND PHONE: off since 09:10, Andrew on his way to the office; the compile of v44 begun at 09:00 was probably cut off: start it again.
+
 ## State, 26 December, 07:10 (read first)
 Andrew, 06:24: still sees assets loading, images swapping, "a lot of glitches" on the left, the rail and the beach "really bad", "so dead". He gave the whole day. No helpers (he stopped them).
 - **Cause of the jumps at speed (measured):** since the car was brought to the middle (25 December, evening) the camera stands 0.72 m right of the line the 334 driving pictures were taken from, 4.5 cm higher, turned 2.1 degrees. At each change of pictures (every 3 m) 4 to 5 % of the frame jumps; with the eye on the line 2.6 % at most, and one picture alone (nothing can change) gives 2 to 2.5 (CPU, two places, /tmp/hold: seq.py, hold.c jump()). Two earlier measures of the same night were wrong: they counted movement and rewarded blur.
