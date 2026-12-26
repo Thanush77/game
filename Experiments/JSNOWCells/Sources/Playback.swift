@@ -1327,8 +1327,8 @@ final class Playback {
     // beside it, which see the whole trunk, were outvoted. sh_seen asks only whether a thing was in a picture's frame, not whether something stood before it there. So at the very end, against the finished frame's own depth: whatever any of the
     // pictures sees for certain a ninth nearer than what is shown stands before it. No picture can see THROUGH a thing. -no-front: as before
     struct SHN { half4 colour [[color(0)]]; };
-    // (not what is drawn out over more than four of the screen's points: a pale slab stood beside the pole)
-    static inline bool sn_long(float2 uv, constant PBU &u) { const float2 dx = dfdx(uv) * u.size.xy, dy = dfdy(uv) * u.size.xy; const float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q); return (m - sqrt(max(m * m - (p * q - c * c), 0.0))) * 4.84 < 0.25; }
+    // (not what is drawn out over more than four of the screen's points: nor what a square on the picture's rim has beyond it, its last row drawn out: a pale slab stood beside the pole)
+    static inline bool sn_long(float2 uv, constant PBU &u) { if (any(uv < 0.003) || any(uv > 0.997)) return true; const float2 dx = dfdx(uv) * u.size.xy, dy = dfdy(uv) * u.size.xy; const float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q); return (m - sqrt(max(m * m - (p * q - c * c), 0.0))) * 4.84 < 0.25; }
     fragment SHN sn_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         if (sn_long(in.uv, u) || in.gain < -0.5h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), 1.0h); return o; }
     fragment SHN sn_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
