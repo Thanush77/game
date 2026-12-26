@@ -1323,6 +1323,16 @@ final class Playback {
         return mix(a.sample(s, uv, level(0.0)).rgb, b.sample(s, uv, level(0.0)).rgb, half(hole.w)); }
     fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant float4 &hole [[buffer(3)]], texture2d<half> pa [[texture(1)]], texture2d<half> pb [[texture(2)]], sampler ps [[sampler(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         SHE o; if (mean.a > 0.0h) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(w.x) * 0.3048), 0.0, 1.0); } else { o.colour = half4(sh_hole(in.position.xy, d, hole, pa, pb, ps), 1.0h); o.depth = 1.0; } return o; }
+    // What stands before it counts (26 December, 09:00). A palm hung in the air beside a pole, its trunk gone: the nearest picture was taken where the pole hides the trunk, so it says "sea" there, for certain and with all the weight; the two
+    // beside it, which see the whole trunk, were outvoted. sh_seen asks only whether a thing was in a picture's frame, not whether something stood before it there. So at the very end, against the finished frame's own depth: whatever any of the
+    // pictures sees for certain a ninth nearer than what is shown stands before it. No picture can see THROUGH a thing. -no-front: as before
+    struct SHN { half4 colour [[color(0)]]; };
+    fragment SHN sn_plain_f(PF0 in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        if (in.gain < -0.5h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), 1.0h); return o; }
+    fragment SHN sn_cut_f(PF2 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        const half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if (in.wet > 0.5h || (c.a - half(g.y)) * in.side < 0.0h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(c.rgb, in.gain), in.cloud), 1.0h); return o; }
+    fragment SHN sn_edge_f(PF2 in [[stage_in]], half4 was [[color(0)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        const half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); const half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (in.wet > 0.5h || e < 0.8h) discard_fragment(); SHN o; o.colour = half4(mix(was.rgb, cl_on(rg_road(c.rgb, in.gain), in.cloud), smoothstep(0.6h, 1.0h, e)), 1.0h); return o; }
     // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
     // (rad) on the left and on the right, how far they turn while a frame stands (rad)
     constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
@@ -2189,6 +2199,8 @@ final class Playback {
     /// Where one of the two views sees a thing and the other what lies behind it, the thing counts. -no-nearer: the mean of both
     private static let nearer1: Bool = !LaunchArgs.all.contains("-no-nearer")
     private static let thirdKey = 32768, nearKey = 32800
+    /// -no-front: while the camera is swung, what a picture sees nearer than the frame shows does not count (sn_*)
+    private static let noFront: Bool = LaunchArgs.all.contains("-no-front"), frontKey = 40
     private static let fillKey = 4096, keepKey = 1024, joinKey = 8192, nextKey = 16384, keepers: [String: String] = ["pf_plain_f": "pk_plain_f", "pf_cut_f": "pk_cut_f", "pf_edge_f": "pk_edge_f"]
     /// The road goes on where the kilometre begins again. -no-join: the last frame dissolves into the first within 0.4 s, as before 26 December
     static let joins: Bool = !LaunchArgs.all.contains("-no-join")
@@ -3701,6 +3713,7 @@ final class Playback {
             for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 3]) } }
             made[16] = try build("sh_all", "sh_lay", rim: false, writes: [0, 1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0]); made[18] = try build("rd_vert", "rd_frag", rim: false, writes: [1, 3]); made[19] = try build("sh_all", "wt_frag", rim: false, writes: [1])
             for rim in [false, true] { made[rim ? 21 : 20] = try build("pf_farback", "sh_far_f", rim: rim, writes: [2, 3]) }
+            if !Playback.noFront { for (k, vert, frag) in [(0, "pf_still", "sn_plain_f"), (1, "pf_wind", "sn_plain_f"), (3, "pf_cut", "sn_cut_f"), (4, "pf_cutwind", "sn_cut_f"), (6, "pf_cut", "sn_edge_f"), (7, "pf_cutwind", "sn_edge_f")] { for rim in [false, true] { made[Playback.frontKey + k * 2 + (rim ? 1 : 0)] = try build(vert, frag, rim: rim, writes: [0]) } } }
         } catch {
             NSLog("CELLS PLAYBACK ring shots: %@", "\(error)"); lock.lock(); why = "ring shots: \(error)"; ringErrors += 1; lock.unlock(); return
         }
@@ -3771,7 +3784,23 @@ final class Playback {
         enc.setFragmentBytes(&ways, length: 48, index: 2)
         var hole = SIMD4<Float>(0, 0, 0, -1), pa: MTLTexture? = blank, pb: MTLTexture? = blank; if let r = real, let (a, b, t) = r.around(SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z)) { let at: SIMD3<Float> = r.stands; hole = SIMD4<Float>(eyeNow.x - at.x, eyeNow.y - at.y, eyeNow.z - at.z - 0.75, t); pa = a; pb = b; enc.setFragmentSamplerState(r.wrap, index: 1) } else { enc.setFragmentSamplerState(sm, index: 1) }
         enc.setFragmentBytes(&hole, length: 16, index: 3); enc.setFragmentTexture(pa, index: 1); enc.setFragmentTexture(pb, index: 2)
-        enc.setDepthStencilState(free); enc.setRenderPipelineState(end); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
+        enc.setDepthStencilState(free); enc.setRenderPipelineState(end); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        if !Playback.noFront, !lean, shotsNow.count > 1 {          // (what stands before it: sn_*)
+            enc.setDepthStencilState(dw)
+            for q in shotsNow {
+                var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 0.89); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1
+                let frame = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)); var g = SIMD4<Float>(0, 0.02, 0, 0)
+                enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2); enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setFragmentTexture(q.h.picture, index: 0)
+                for kind0 in [0, 1, 3, 4, 6, 7] { for rim in 0..<2 {
+                    let lo: Int = q.h.starts[kind0 * 2 + rim], hi: Int = q.h.starts[kind0 * 2 + rim + 1]; if lo == hi { continue }; let kind: Int = calm ? (kind0 == 1 ? 0 : (kind0 == 4 ? 3 : (kind0 == 7 ? 6 : kind0))) : kind0
+                    guard let p = pipes2[Playback.frontKey + kind * 2 + rim] else { continue }; var run = -1, runEnd = 0, begun = false
+                    func send() { if run < 0 { return }; if !begun { begun = true; enc.setRenderPipelineState(p) }; drawPieces(enc, ib, run, runEnd - run) }
+                    for k in lo..<hi { let part: Part = q.h.parts[k]; if part.h1 <= 0.012 || !frame.shows(part) { continue }; if run >= 0 && part.first == runEnd { runEnd += part.count; continue }; send(); run = part.first; runEnd = part.first + part.count }
+                    send()
+                } }
+            }
+        }
+        enc.endEncoding(); return true
     }
     private static func ringKey(_ kind: Int, _ rim: Bool, _ second: Bool) -> Int { return kind * 4 + (rim ? 2 : 0) + (second ? 1 : 0) }
     private func warmRing(_ format: MTLPixelFormat) {
