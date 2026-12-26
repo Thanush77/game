@@ -5,7 +5,7 @@ ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the 
 PACK kmp-<run and pack>: the driving pictures (saltline-kmp-*), which vote among themselves; their marks for wind and sea are made here too"""
 import sys, os, json, glob, subprocess, ctypes, time, collections, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); f, i32 = ctypes.c_float, ctypes.c_int
-QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 9 if os.environ.get('SOLID') else 8)]          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
+QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 9 if os.environ.get('SOLID') else 8)] + (['tags-10'] if os.environ.get('KM') else [])          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
 class Pic(ctypes.Structure): _fields_ = [('pos', f * 3), ('F', f * 3), ('R', f * 3), ('U', f * 3), ('tx', f), ('ty', f), ('W', i32), ('H', i32), ('w', i32), ('h', i32), ('near', ctypes.c_void_p), ('far', ctypes.c_void_p), ('rgb', ctypes.c_void_p)]
 def lib():
     so = '/tmp/clean-%d.so' % os.getpid(); subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', HERE + '/clean.c', '-o', so, '-lm'], check=True); return ctypes.CDLL(so)
@@ -93,10 +93,10 @@ def of(folder, views, marks, names, out, i, before=None):
                 D_ = cv2.dilate(D_, np.ones((21, 21), np.uint8))[cy, cx]; made[(D_ > 0) & (np.abs(q['w0'] / np.maximum(D_, 1e-6) - 1) < .15) & (np.arange(len(q)) < v['front']) & (q['s'] <= 32)] = 4
             veils += int((made == 4).sum())
             if os.environ.get('SOLID'):          # (SOLID=1: the marks as they were, and the trunks and poles)
-                rest = lambda u: [x for x, w in views.items() if x != u and w['forward'][2] > -.6 and abs(w['s'] - views[u]['s']) <= MARGIN and x[1] != '9' and os.path.exists(folder + '/' + x + '.q')]; made = (q['flag'] >> 3).astype(np.uint8); S.solids = getattr(S, 'solids', {})
+                rest = lambda u: [x for x, w in views.items() if x != u and w['forward'][2] > -.6 and abs(w['s'] - views[u]['s']) <= MARGIN and x[1] != '9' and os.path.exists(folder + '/' + x + '.q')]; made = made if os.environ.get('KM') else (q['flag'] >> 3).astype(np.uint8); S.solids = getattr(S, 'solids', {})          # (KM=1: the driving pictures, which nothing has cleaned yet: the vote and the trunks in one)
                 for u in [n] + [u for u in near if abs(views[u]['s'] - v['s']) <= 6.1]:
                     if u not in S.solids: S.solids[u] = solid(S, u, near if u == n else rest(u))
-                made[S.solids[n]] |= 8; made[misplaced(S, n, near, S.solids)] = 3
+                made[S.solids[n] & (made < 2)] |= 8; made[misplaced(S, n, near, S.solids)] = 3
             g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
             if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), 'given back', given, 'veils', veils, '%.0f s' % (time.time() - t), flush=True)
     json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
@@ -125,7 +125,7 @@ def part(i, N, out, url, car, packs):
             if e and e[1] == c: m = T[s][0][e[0]:e[0] + c]
         if m is None and '-kmp-' in V[n]['branch']: import tags; m = tags.one((D + '/' + n + '.q', V[n], *V[n]['size'], *V[n]['tan']))[1]          # (new pictures: what the wind moves, what is sea)
         return m
-    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i, lambda n, c: marks(n, c, 7))
+    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i, lambda n, c: marks(n, c, 7))          # (before: without the signs' marks)
 def join(out, k, d):
     os.makedirs(out, exist_ok=True); at, where = 0, {}
     with open('%s/tags-%s.bin' % (out, k), 'wb') as g:
