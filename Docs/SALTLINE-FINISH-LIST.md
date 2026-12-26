@@ -1,5 +1,13 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 17:20 (graphics only, by Andrew's order of 16:07 and 16:57). ON THE IPHONE: v60 (143f8f65), started with -look 0. BUILDING: v61 (eb1ece30).
+- Taken out (Andrew, 16:43 and 16:57: "remove the new dark green", "before 25 dec everything was nice"): the darker leaves (LEAF_DARK 0; -leaves 0.3) and the film curve of 25 December (-look, now 0; -look 1).
+- Sea: deeper blue far out, clearer turquoise, more of each wave breaks, higher waves near the sand; sand without the long smears. Seen in the local renderer (/tmp/sv/sv.py) and in the film 20261226-170910.
+- 360 degrees, standing at 128 m, whole circle filmed on the phone (20261226-170910): whole plants at all fifteen angles looked at. Left: a road sign's grey back without its post at (135.2, 3645.6), a dark board beside the hut at 72 degrees.
+- WHY IT LOOKED LIKE LATE LOADING (log 20261226-164206, his own drive): from 1.2 m to the left of the lane's middle the far row's older, smaller pictures took over at 58 % sharpness and went again (0 % of frames up to 0.4 m, 82 % at 1.2, 100 % at 1.4). v61: from 2.3 m on at speed (-beside-old: before); standing or slow from 1.0 to 1.3 m (-apart 0.4: before).
+- v61, parked: the camera rests exactly where a picture was taken (DriveMode.snapEye, Playback.spot; -no-snap).
+- With the camera turned at 180 to 260 km/h the sharpness still falls to 0.46: the picture must be put together from more views than the chip can draw 120 times a second.
+
 STATE 26 December, 15:20. ON THE IPHONE: v56 (commit dcf0d94f) with the NEW DRIVING PICTURES (pack 518757438793, 334 pictures from the camera's own place), their guesses voted on (tags-10: 1,033,324 of 16 million pieces gone, 386,450 marked as wood), trunk marks renewed for 687 to 1000 m (tags-9), the nearer shoreline and live sea to the horizon (coast.bin 2bd92f2a), the pale blue rims off leaves and signs (pf_dry, -old-fringe).
 SEEN ON THE PHONE at full size (films of 13:31 to 15:09): straight ahead at 128, 325, 690 m and at 38, 60, 110 km/h far better than the pack of 24 December; the palm at 691 m whole from every side to about 80 degrees; at 110 km/h no change of picture stands out in 711 frames (every outlier is a late frame).
 IN TELEGRAM since 14:55: the whole new game, 14,413 files, 113 packs, 7.40 GB, checked.
