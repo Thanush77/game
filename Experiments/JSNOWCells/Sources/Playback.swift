@@ -1561,9 +1561,11 @@ final class Playback {
     private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
     /// (tags.json with tags.bin, and tags-1 to tags-9, each with what came later)
     private var tagsMissing = 0          // pictures loaded without marks of their own
+    /// -no-tags tags-8,tags-9: these sets of marks are not read (which of them took pieces out of the plants).
+    private static let tagsLeft: [String] = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-no-tags"), k + 1 < a.count else { return [] }; return a[k + 1].components(separatedBy: ",") }()
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
-        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6", "tags-7", "tags-8", "tags-9", "tags-10"] {
+        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6", "tags-7", "tags-8", "tags-9", "tags-10"] where !Playback.tagsLeft.contains(name) {
             guard let j = try? Data(contentsOf: folder.appendingPathComponent(name + ".json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent(name + ".bin"), options: .alwaysMapped) else { continue }
             lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }
