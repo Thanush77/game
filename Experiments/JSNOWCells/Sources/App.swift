@@ -1507,6 +1507,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             liveLock.lock(); let g = live.suffix(120); let p = liveShown.suffix(120).filter { $0 > 0 }; liveLock.unlock()
             let ms = g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000; let fps = p.count > 1 ? Double(p.count - 1) / (p.last! - p.first!) : 60 / max(now - hudMark, 0.001)
             hudMark = now
+            if let proof = SLProof.shared, let d = drive {
+                var lateN: Int = 0; if p.count > 1 { let q = Array(p); for i in 1..<q.count where q[i] - q[i - 1] > 0.0095 { lateN += 1 } }
+                proof.note(over: view, fps: fps, ms: ms, late: p.count > 1 ? Double(lateN) * 100 / Double(p.count - 1) : 0, kmh: Double(d.car.speedKmh), metres: Double(d.filmMetres))
+            }
             let saltline = "SALTLINE: left thumb steers, GAS and BRAKE on the right, swipe the empty screen to look round the car"
             let otherLabel: String = inspectingSurface ? "SCENE INSPECTION ONLY: move/look; GTA rules are not running" : playerControlledWorld ? "Shared test world: left thumb moves, right thumb aims; buttons control actions" : stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
             let label = drive != nil ? saltline : otherLabel

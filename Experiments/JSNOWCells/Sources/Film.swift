@@ -193,3 +193,26 @@ final class SLHitch {
     func end(total: Double, screen: Double) { lock.lock(); before = total; waited = screen; lock.unlock() }
     var status: [String: Any] { lock.lock(); defer { lock.unlock() }; return ["count": count, "last": list] }
 }
+
+// ---- The box, for the video (26 December 2026, evening): what the game measures, once a second, on the screen and in Documents/proof.csv. -proof: both; -proof-quiet: the file alone.
+// frames: as they were shown (presentedTime); late: the share of them that came more than 9.5 ms after the one before; chip: the graphics chip's own time for a frame times the frames, as a share of the second (its clock may be low then: a cool phone
+// gives the same work more milliseconds, so this is never too small a number); heat: iOS's own word, 0 to 3; battery: in steps of 1 or 5 per cent, as iOS gives it.
+final class SLProof {
+    static let on: Bool = LaunchArgs.all.contains("-proof") || LaunchArgs.all.contains("-proof-quiet"), quiet: Bool = LaunchArgs.all.contains("-proof-quiet")
+    static let shared: SLProof? = on ? SLProof() : nil
+    private let began = CACurrentMediaTime(); private var file: FileHandle?; private weak var label: UILabel?; private var rows = 0, worst = 0, sumFps = 0.0, sumChip = 0.0; private let first: Float = UIDevice.current.batteryLevel
+    init() {
+        let u = documents.appendingPathComponent("proof.csv"); try? "seconds,frames,gpu_ms,gpu_percent,late_percent,heat,battery,kmh,metres\n".write(to: u, atomically: true, encoding: .utf8)
+        file = try? FileHandle(forWritingTo: u); _ = try? file?.seekToEnd()
+    }
+    func note(over view: UIView?, fps: Double, ms: Double, late: Double, kmh: Double, metres: Double) {
+        let t: Double = CACurrentMediaTime() - began, heat: Int = ProcessInfo.processInfo.thermalState.rawValue, chip: Double = min(100, ms * fps / 10), battery: Float = UIDevice.current.batteryLevel
+        rows += 1; sumFps += fps; sumChip += chip; worst = max(worst, heat)
+        if let d = String(format: "%.0f,%.1f,%.2f,%.1f,%.1f,%d,%.2f,%.0f,%.0f\n", t, fps, ms, chip, late, heat, battery, kmh, metres).data(using: .utf8) { try? file?.write(contentsOf: d) }
+        guard !SLProof.quiet, let v = view else { return }
+        let l: UILabel = label ?? { let l = UILabel(); l.numberOfLines = 0; l.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold); l.textColor = .white; l.backgroundColor = UIColor(white: 0, alpha: 0.45); l.isUserInteractionEnabled = false; l.textAlignment = .left; v.addSubview(l); label = l; return l }()
+        let word: String = ["cool", "warm", "hot", "critical"][max(0, min(3, heat))], n = Double(rows)
+        l.text = String(format: "  %.0f frames/s   chip %.0f %%   %@  \n  since start %02d:%02d   mean %.0f   chip %.0f %%  \n  battery %.0f %% (began %.0f %%)  ", fps, chip, word, Int(t) / 60, Int(t) % 60, sumFps / n, sumChip / n, Double(battery) * 100, Double(first) * 100)
+        l.sizeToFit(); l.frame.origin = CGPoint(x: max(12, v.safeAreaInsets.left + 8), y: v.bounds.height * 0.42)
+    }
+}
