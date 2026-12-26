@@ -87,9 +87,10 @@
 //   -pb-no-even          the mix of two pictures is softer in its middle than at its ends (dull)
 //   -shots-near          swung round below some 65 km/h, whatever was taken nearest to the camera leads, as before 25 December, 20:00 (now: the pictures taken round the car's nearest place, wherever the camera looks: chooseShots)
 //   -shots-mixed         two pictures that disagree how far off a thing is are mixed there all the same, as before (now: the one that counts more alone: sh_lay)
-// NOT FIT FOR USE, off unless asked for (26 December, 14:00). Both looked better in 17 views drawn off the phone, but filmed with these shaders palms and hills were cut away in squares in the first quarter of a second after a jump (691 and 372 m); why is not known:
-//   -sky-map             standing, slow or swung round: one sky for all pictures instead of each picture's own with its scraps of leaves (sky.bin, playback/sky.py, sh_sky)
-//   -rim-cut             ... and a picture's last row and column, drawn out beyond its own frame, count only where nothing else is (sh_plain)
+// Off unless asked for (26 December, 14:05):
+//   -sky-map             NOT FIT FOR USE: standing, slow or swung round one sky for all pictures instead of each picture's own with its scraps of leaves (sky.bin, playback/sky.py, sh_sky). Better in 17 views drawn off the phone, but filmed with
+//                        these shaders fronds and hills were cut away in the first quarter of a second after a jump (372 and 691 m); by this one alone, and why is not known
+//   -rim-cut             ... and a picture's last row and column, drawn out beyond its own frame, count only where nothing else is (sh_plain). Filmed at 372 and 691 m: nothing torn, hardly a difference; not yet seen on the phone
 //   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
 //   -old-load            pictures are read, sorted and put on the GPU as before 25 December, 20:10 (files mapped, keys compared, new buffers, the GPU's list renewed for each); -check-load: each is sorted both ways and compared (playback.loading.unlike)
 //   -car-pictures        the car's own pictures along the road are read though the car is lit live (they were a quarter of the road's bytes, for nothing); without them the whole road stays in memory again
