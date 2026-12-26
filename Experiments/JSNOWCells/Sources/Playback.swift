@@ -95,6 +95,7 @@
 //   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
 //   -sea-before          the live water as on 25 December, 20:00 (hard stripes before the horizon, far waves along the wind); -sea-apart-only: at speed not laid over the open sea (ws_over)
 //   -beach-old           the shore as the pictures have it, in blocks, and the sea before it (now: a beach of its own, live: coast.bin, co_*)
+//   -sea-short           down the coast the live sea ends where coast.bin's map ends (y = 4700), and behind it the pictures' own pale, still sea stands, with a straight edge: as until 26 December, noon
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
 //   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
@@ -199,7 +200,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-sea-short") ? "#define SEA_SHORT\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -1173,7 +1174,13 @@ final class Playback {
     // metres high that hid the water's edge; in blocks at that where they are rough. So its shape is laid anew: sand that runs down to a line (coast: how far seaward of it, how much of the shore the road sees there), a shelf with a bar under
     // the water, a swell whose crests rise, break here and not there, and run up the sand as thin sheets with a rim of lace; the sand they leave is dark and mirrors the sky until it dries. All of it is worked out in the world, at the place
     // where the look meets it, so it stands still while the camera turns. What stands before it stays the pictures'. -beach-old: as before
-    static inline float2 co_map(float2 p, texture2d<float> coast) { constexpr sampler cs(filter::linear, address::clamp_to_edge); float2 m = coast.sample(cs, (p - float2(-210.0, 3300.0)) * float2(0.0026315789, 0.00051020408), level(0.0)).rg; return float2(m.x * 320.0 - 64.0, m.y); }
+    static inline float2 co_map(float2 p, texture2d<float> coast) { constexpr sampler cs(filter::linear, address::clamp_to_edge); 
+        #if defined(SEA_SHORT)
+        float2 m = coast.sample(cs, (p - float2(-210.0, 3300.0)) * float2(0.0026315789, 0.00051020408), level(0.0)).rg; return float2(m.x * 320.0 - 64.0, m.y); }
+        #else
+        const float y = clamp(p.y, 3300.5, 4699.5); const float2 m = coast.sample(cs, float2(p.x + 210.0, y - 3300.0) * float2(0.0026315789, 0.00051020408), level(0.0)).rg; const float s = m.x * 320.0 - 64.0;
+        return float2(s, m.y * (1.0 - clamp(abs(p.y - y) * 0.025, 0.0, 1.0) * (1.0 - smoothstep(110.0, 170.0, s)))); }          // (beyond the map's ends: the open sea goes on, a shore does not. Until 26 December the slab's picture under the map was read there: no sea; so from some 900 m on the pictures' own still, pale sea stood below the horizon, with a hard edge)
+        #endif
     // the pictures' own slab of sand: is what they show at p, z high, that sand? (a stone on it is not: it stays)
     static inline float co_slab(float2 p, float z, texture2d<float> coast) { if (p.y < 3441.0 || p.y > 3999.0 || z > 5.2) return 0.0; constexpr sampler cs(filter::linear, address::clamp_to_edge); const float2 h = coast.sample(cs, (p - float2(-210.0, 2040.0)) * float2(0.0026315789, 0.00051020408), level(0.0)).rg; return h.y * (1.0 - smoothstep(0.30, 0.55, z - 8.0 * h.x)); }
     static inline float co_land(float s) { return 0.1 + 3.2 * (1.0 - exp(0.0115 * min(s, 0.0))); }
