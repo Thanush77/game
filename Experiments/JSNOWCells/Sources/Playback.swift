@@ -1300,6 +1300,11 @@ final class Playback {
         const float both = b.a < 0.1h ? 1.0 : (u.live.w > 15.5 ? max(max(pb_wet(other), co_foam(other)), co_sandy(other)) : pb_wet(other)) * (1.0 - smoothstep(0.12, 0.24, max(off.x, max(off.y, off.z)))); if (both <= 0.004) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), both, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float is = both * pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
+    // Where neither view sees anything for certain and the look goes out to the shore, there is the shore: the sea and the beach themselves, whatever was guessed (thin black scraps stood in the water beside every pole: 26 December, 07:22, on the phone)
+    fragment PFO ws_guess(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 da [[color(0)]], half4 db [[color(1)]]) {
+        float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p);
+        if (da.a > 0.3h || db.a > 0.3h || v.z > -1.2e-3 || u.live.w < 15.5) discard_fragment();
+        const float4 c = co_shore(v, dx, dy, 1.0, float3(0.3, 0.5, 0.6), u, map, waves, coast, grit); const half k = half(c.w * u.live.x); if (k < 0.5h) discard_fragment(); PFO o; o.a = half4(half3(c.xyz), 0.6h); o.b = o.a; return o; }
     struct PFB { half4 colour [[color(1)]]; };          // (the same into the view ahead's colour)
     fragment PFB ws_other(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 was [[color(1)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
@@ -2143,7 +2148,7 @@ final class Playback {
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = lib.makeFunction(name: frag)
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
         let other: Bool = frag == "ws_other" || frag.hasPrefix("pbb") || frag == "pm_b" || frag == "rk_b" || frag == "pm_copy"
-        if other { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
+        if other { d.colorAttachments[0].writeMask = [] } else if frag != "ws_guess" { d.colorAttachments[1].writeMask = [] }          // (ws_guess: into both)
         if blend > 0, let a = d.colorAttachments[other ? 1 : 0] {
             a.isBlendingEnabled = true; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
             if blend == 1 { a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha } else { a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .sourceColor }
@@ -2155,7 +2160,7 @@ final class Playback {
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.smearWarm(format)
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("ws_vert", "ws_over"), ("ws_next", "ws_frag"), ("ws_next", "ws_other"), ("ws_next", "ws_over"), ("pb_full", "lk_frag")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("ws_vert", "ws_guess"), ("ws_vert", "ws_over"), ("ws_next", "ws_frag"), ("ws_next", "ws_other"), ("ws_next", "ws_over"), ("pb_full", "lk_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -2622,8 +2627,9 @@ final class Playback {
             func askThirds() {
                 guard Playback.thirds, let always = depthFar else { return }
                 var asked: [(Held, U)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { asked.append((h, scene(views[j], 1))) } }
-                if asked.isEmpty { return }; enc.setDepthStencilState(always)
+                enc.setDepthStencilState(always)
                 for (lo, hi) in [(Float(0.012), Float(0.045)), (0.003, 0.012), (-1, 0.003)] { for (h, u0) in asked { var u: U = u0; say(&u); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi } } }
+                if laid, let s = seaSheet, let p = pipe("ws_vert", "ws_guess", format) { s.lay(enc, p, always, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
                 enc.setDepthStencilState(dw)
             }
             if let n = next, let x = depthFar, farthest(format) != nil { _ = x; joining = (n.0, Frame(vp, vp), vp) }
