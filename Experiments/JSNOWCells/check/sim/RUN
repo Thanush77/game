@@ -1,3 +1,2 @@
--crawl 60 -film 2.6 -film-at 972:0:120,972:0:-120
--no-shot-join -crawl 60 -film 2.6 -film-at 972:0:120,972:0:-120
--crawl 138 -film 1.6 -film-at 965:0:240,965:0:-160
+-crawl 0 -film 3 -film-at 250:0:240,690:0:240,877:0:240,300:3.6:240
+-crawl 200 -film 3 -film-at 520:0:0,640:0:90
