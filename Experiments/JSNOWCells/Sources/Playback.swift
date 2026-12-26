@@ -2116,7 +2116,9 @@ final class Playback {
         }
         // (slow or standing the frame is always put together from single pictures, for there the live sea can be laid in: Sea.swift; -shots-always: at every speed, -no-sea-sheet: the pictures' own sea)
         // (25 December: the live sea is laid into the frames of the road's own two views too, at every speed: SeaSheet.lay. -sea-slow-only: only into the others, as before; then it fades out before they give way, and does not stop in one frame)
-        if seaSheet != nil { seaFirst = Playback.shotsAlways || speed < (seaFirst ? 11 : 8) } else { seaFirst = false }
+        // (26 December, 10:45, Andrew's picture of palms in rags, standing: slow or standing, looking down the road, he was shown the pictures taken round the car, 1434 points wide, drawn twice as large, though the road's own, 3264 wide, were there.
+        // The live sea lies in those too since yesterday, so they are shown at every speed; the others only when the camera is turned. -slow-ring: as before)
+        if seaSheet != nil { seaFirst = Playback.shotsAlways || ((!seaFast || Playback.slowRing) && speed < (seaFirst ? 11 : 8)) } else { seaFirst = false }
         let others: Bool = seaFirst || ringWanted(eye: p, forward: f, fov: fov, near: best), leaving: Bool = !others && !seaFast && seaIn > 0
         if others || leaving, round() { seaIn = max(0, min(1, seaIn + Float(dt) * (leaving ? -2.5 : 2))); return }; seaIn = seaFast && seaSheet != nil ? min(1, seaIn + Float(dt) * 2) : 0
         guard let (a, b, t) = stand(p, views, near: best) else {              // just before the first view or just past the last: nothing to stand between
@@ -2201,8 +2203,8 @@ final class Playback {
     /// Where one of the two views sees a thing and the other what lies behind it, the thing counts. -no-nearer: the mean of both
     private static let nearer1: Bool = !LaunchArgs.all.contains("-no-nearer")
     private static let thirdKey = 32768, nearKey = 32800
-    /// -no-front: while the camera is swung, what a picture sees nearer than the frame shows does not count (sn_*)
-    private static let noFront: Bool = LaunchArgs.all.contains("-no-front"), frontKey = 40
+    /// -front: while the camera is swung, what a picture sees nearer than the frame shows comes over it (sn_*). Off since 26 December, 10:45: trunks were whole with it, but every crown full of holes and white scraps at the phone's full size
+    private static let noFront: Bool = !LaunchArgs.all.contains("-front"), frontKey = 40, slowRing: Bool = LaunchArgs.all.contains("-slow-ring")
     private static let fillKey = 4096, keepKey = 1024, joinKey = 8192, nextKey = 16384, keepers: [String: String] = ["pf_plain_f": "pk_plain_f", "pf_cut_f": "pk_cut_f", "pf_edge_f": "pk_edge_f"]
     /// The road goes on where the kilometre begins again. -no-join: the last frame dissolves into the first within 0.4 s, as before 26 December
     static let joins: Bool = !LaunchArgs.all.contains("-no-join")
@@ -2944,7 +2946,8 @@ final class Playback {
         let byLate: Bool = speed > 8 && !Playback.swipeSoft; easeOver = (byLate ? behindBy > 0.15 || ms > 12 : ms > 7.6) ? easeOver + dt : 0; easeUnder = (byLate ? behindBy < 0.03 && ms < 9.5 : ms < 6.3) ? easeUnder + dt : 0
         if easeNow >= 4, !(ms > 10 && behindBy > 0.15) { easeOver = 0 }
         if easeOver > (easeNow >= 4 ? 1 : 0.35), easeNow < Playback.eases.count - 1 { easeBad[easeNow] = now; easeNow += 1; easeOver = -0.3 }
-        else if easeUnder > 3, easeNow > 0, now - easeBad[easeNow - 1] > 30 { easeNow -= 1; easeUnder = 0 }
+        else if easeUnder > (speed < 3 ? 0.8 : 3), easeNow > 0, now - easeBad[easeNow - 1] > (speed < 3 ? 4 : 30) {          // (standing, one quick turn of the camera left him with half the sharpness for half a minute)
+            easeNow -= 1; easeUnder = 0 }
     }
     private func shotRoom(_ target: MTLTexture) -> Bool {
         ease()
