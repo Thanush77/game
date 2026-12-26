@@ -603,6 +603,19 @@ final class Playback {
     fragment PFO pk_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PFO o = pf_plain_c(in, u, pic, s); o.b = pk_keep(db, in.position, in.uv, u, frame); return o; }
     fragment PFO pk_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PFO o = pf_cut_c(in, u, pic, s); o.b = pk_keep(db, in.position, in.uv, u, frame); return o; }
     fragment PFO pk_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half e; PFO o = pf_edge_c(in, u, da, db, pic, s, e); half4 k = pk_keep(db, in.position, in.uv, u, frame); o.b = half4(db.rgb, mix(db.a, k.a, e)); return o; }
+    // Two pictures do not see everything: 9 % of the frame's upper left was a guess in both (behind poles and trunks: leaves' tips hung there in the air, Andrew, 26 December: "in the left side I can see a lot of glitches, glitchy images, like trees").
+    // The picture before them and the one after them see two thirds of that. Where both only guess, what those two see for certain far off goes in (above the horizon: below it lies the live sea). -no-third: as before
+    static inline PFO pt_put(PF2 in, constant PBU &u, half3 c) { PFO o; o.a = half4(cl_on(c, in.cloud), 0.6h); o.b = o.a; return o; }
+    static inline bool pt_not(PF2 in, constant PBU &u, half4 da, half4 db) { return da.a > 0.3h || db.a > 0.3h || (pf_rim && pb_rim(in.uv) < 0.3) || u.forward.z + u.right.z * ((in.uv.x * 2.0 - 1.0) * u.size.z) - u.up.z * ((in.uv.y * 2.0 - 1.0) * u.size.w) < -0.004; }
+    fragment PFO pt_plain_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (pt_not(in, u, da, db)) discard_fragment(); return pt_put(in, u, pic.sample(s, in.uv).rgb); }
+    fragment PFO pt_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (pt_not(in, u, da, db)) discard_fragment();
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(u.q.x)) * in.side < 0.0h) discard_fragment(); return pt_put(in, u, c.rgb); }
+    // One picture sees a trunk, the other the sky past it, and both are right: from where that one was taken a pole stood before the trunk. The mean of the two was a trunk of glass. The world stands still, so what is clearly nearer is there: the other picture's
+    // say is brought down there (its alpha), over the first or last third of the way between the two. m.x: how much; m.y: 1: the view ahead gives way, 0: the view behind. -no-nearer: as before
+    static inline PFO pn_put(half4 da, half4 db, half e, float2 uv, constant float2 &m) { half k = half(m.x) * e; if (pf_rim) k *= half(smoothstep(0.0, 0.5, pb_rim(uv))); const half most = mix(1.0h, 0.12h, k); PFO o; o.a = da; o.b = db; if (m.y > 0.5) { if (db.a > 0.3h) o.b.a = min(db.a, most); } else if (da.a > 0.3h) o.a.a = min(da.a, most); return o; }
+    fragment PFO pn_plain_f(PF2 in [[stage_in]], constant float2 &m [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]]) { return pn_put(da, db, 1.0h, in.uv, m); }
+    fragment PFO pn_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float2 &m [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { const half c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)).a; if ((c - half(u.q.x)) * in.side < 0.0h) discard_fragment(); return pn_put(da, db, 1.0h, in.uv, m); }
+    fragment PFO pn_edge_f(PF2 in [[stage_in]], constant float2 &m [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { const half e = clamp((pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)).a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.25h) discard_fragment(); return pn_put(da, db, e, in.uv, m); }
     // Where the kilometre begins again (26 December). Until then the whole country changed within four tenths of a second, every twelve seconds at 294 km/h: a shelter, palms and a beach came out of nothing beside the road.
     // Now the road goes on: the first picture, set down at the last one's place (Playback.beyond), is there beyond the end from 170 m before it. pj_far: what the last pictures show inside the frame of that one steps back behind all it shows
     // (26 December, 06:00: frame[1]: this picture's own sky, turned as the sky of the first picture is as it stands there. The road runs eight degrees otherwise at the two ends, and every gap behind a palm of the first picture showed other clouds, in blocks and white rims)
@@ -2162,6 +2175,11 @@ final class Playback {
     /// ... and once more over the mix, where both views show the sea (ws_over). -sea-apart-only: not
     private static let seaTwice: Bool = !LaunchArgs.all.contains("-sea-apart-only")
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
+    /// Where both of the road's two views only guess, the one before and the one after them are asked. -no-third: not
+    private static let thirds: Bool = !LaunchArgs.all.contains("-no-third")
+    /// Where one of the two views sees a thing and the other what lies behind it, the thing counts. -no-nearer: the mean of both
+    private static let nearer1: Bool = !LaunchArgs.all.contains("-no-nearer")
+    private static let thirdKey = 32768, nearKey = 32800
     private static let fillKey = 4096, keepKey = 1024, joinKey = 8192, nextKey = 16384, keepers: [String: String] = ["pf_plain_f": "pk_plain_f", "pf_cut_f": "pk_cut_f", "pf_edge_f": "pk_edge_f"]
     /// The road goes on where the kilometre begins again. -no-join: the last frame dissolves into the first within 0.4 s, as before 26 December
     static let joins: Bool = !LaunchArgs.all.contains("-no-join")
@@ -2232,6 +2250,15 @@ final class Playback {
                                 if to == 3, let own: String = Playback.keepers[frag] { made[key + Playback.keepKey] = try make(name, own, wish(false, soft), true, true) }
                             } }
                             do { made[Playback.fastKey(kind, rimNo == 1, 0, false) + Playback.nextKey] = try make(kind == 5 ? (Playback.joinSky ? "pj_backlast" : "pj_backfar") : Playback.kinds[kind].0, frag.replacingOccurrences(of: "pf_", with: "pj_"), wish(false, kind != 2), true, true) }
+                        } }
+                    }
+                    if !deep16 {          // (thirdKey: what a third picture sees; nearKey: the nearer thing counts. By kind and rim)
+                        for (kind, vert, third, near) in [(0, "pf_cut", "pt_plain_f", "pn_plain_f"), (1, "pf_cutwind", "pt_plain_f", "pn_plain_f"), (3, "pf_cut", "pt_cut_f", "pn_cut_f"), (4, "pf_cutwind", "pt_cut_f", "pn_cut_f"), (6, "pf_cut", "", "pn_edge_f"), (7, "pf_cutwind", "", "pn_edge_f")] { for rimNo in 0..<2 {
+                            var rim: Bool = rimNo == 1, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&rim, type: .bool, index: 0); for i in 1..<4 { cv.setConstantValue(&no, type: .bool, index: i) }
+                            for (key, frag) in [(Playback.thirdKey, third), (Playback.nearKey, near)] where !frag.isEmpty {
+                                let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = try lib.makeFunction(name: frag, constantValues: cv)
+                                d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep; made[key + kind * 2 + rimNo] = try device.makeRenderPipelineState(descriptor: d)
+                            }
                         } }
                     }
                     let m = MTLRenderPipelineDescriptor(); m.vertexFunction = lib.makeFunction(name: "pb_full"); m.fragmentFunction = lib.makeFunction(name: "pf_mix")
@@ -2575,6 +2602,30 @@ final class Playback {
                 guard let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", to == 1 ? "ws_other" : "ws_frag", format) else { return }
                 s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22); enc.setDepthStencilState(dw)
             }
+            /// Of a view's things: runs of its pieces that the frame can show and that `wish` asks for, with the pipelines from `key` on.
+            func runs(_ h: Held, _ u: U, _ key: Int, _ kinds: [Int], _ wish: (Part) -> Bool) {
+                let shown = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)); enc.setVertexBuffer(h.pieces, offset: 0, index: 0); enc.setFragmentTexture(h.picture, index: 0)
+                for kind in kinds { for rim in 0..<2 {
+                    let g: Int = kind * 2 + rim, lo: Int = h.starts[g], hi: Int = h.starts[g + 1]; if lo == hi { continue }; guard let p = quick[key + g] else { continue }; var bound = false, run = -1, runEnd = 0
+                    func send() { if run < 0 { return }; if !bound { bound = true; enc.setRenderPipelineState(p) }; pieces(run, runEnd - run) }
+                    for k in lo..<hi { let q: Part = h.parts[k]; if !wish(q) || !shown.shows(q) { continue }; if run >= 0 && q.first == runEnd { runEnd += q.count; continue }; send(); run = q.first; runEnd = q.first + q.count }
+                    send()
+                } }
+            }
+            /// What this view has clearly nearer (a ninth) than the depth in the tile says the other one has: that one gives way there. On the sea's side of the road, where one looks past the things into the distance.
+            func nearerCounts(_ h: Held?, _ v: View, _ much: Float, aheadGivesWay: Bool, _ state: MTLDepthStencilState?) {
+                guard Playback.nearer1, much > 0.02, let h = h, h.starts.count == 17, let look = state else { return }
+                var u: U = scene(v, 0.89); say(&u); var m = SIMD2<Float>(much, aheadGivesWay ? 1 : 0); enc.setFragmentBytes(&m, length: 8, index: 2); enc.setDepthStencilState(look); let right: Float = Float(size.0) * 0.04
+                runs(h, u, Playback.nearKey, [0, 1, 3, 4, 6, 7]) { (q: Part) -> Bool in return q.h1 > 0.012 && q.x0 < right }; enc.setDepthStencilState(dw)
+            }
+            /// What the view before the two and the one after them see for certain, more than some 22 m away, where both of these only guess: the nearer things first.
+            func askThirds() {
+                guard Playback.thirds, let always = depthFar else { return }
+                var asked: [(Held, U)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { asked.append((h, scene(views[j], 1))) } }
+                if asked.isEmpty { return }; enc.setDepthStencilState(always)
+                for (lo, hi) in [(Float(0.012), Float(0.045)), (0.003, 0.012), (-1, 0.003)] { for (h, u0) in asked { var u: U = u0; say(&u); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi } } }
+                enc.setDepthStencilState(dw)
+            }
             if let n = next, let x = depthFar, farthest(format) != nil { _ = x; joining = (n.0, Frame(vp, vp), vp) }
             if softPack && new {
                 if one && w <= 0.0005 { whole1 = 0.9; whole(ha, va, 1, 0, 0, behind: true, rimsAt: 0.8036); whole(hb, vb, 0.9, 2, 1, behind: true) }
@@ -2587,9 +2638,11 @@ final class Playback {
                 else if Playback.handOver, !way.depth16, ha != nil, hb != nil, let f = farthest(format), let far = depthFar {
                     // (Andrew, 25 December: trees and plants blink at speed. Both views shared one depth: a leaf of the one before the sky of the other hid that sky, so it stood there whole however little its view counted, and was gone in one
                     // frame as the pair changed: at 300 km/h 28 times a second. Now each view is drawn by itself, whole, the depth emptied between them, and the one goes over into the other. -hand-hard: as before)
-                    let wet: Bool = laid && Playback.seaApart; seaDone = wet; whole(hb, vb, 1, 2, 1, behind: true, wet: wet)
+                    let wet: Bool = laid && Playback.seaApart; seaDone = wet; whole(hb, vb, 1, 2, 1, behind: true, wet: wet); let ramp: (Float) -> Float = { (x: Float) -> Float in let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
+                    if next == nil { nearerCounts(ha, va, 1 - ramp((w - 0.7) / 0.3), aheadGivesWay: true, depthLook) }
                     enc.setRenderPipelineState(f); enc.setDepthStencilState(far); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.setDepthStencilState(dw)
                     whole(ha, va, 1, 2, 3, behind: true, wet: wet, guess: !nearOld)
+                    if next == nil { let much: Float = ramp(w / 0.3); nearerCounts(hb, vb, much, aheadGivesWay: false, much > 0.5 ? dw : depthLook); askThirds() }
                 }
                 else { whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 2, 1, behind: true) }
                 fill()          // (what lies behind is only a guess there: it gives way)
