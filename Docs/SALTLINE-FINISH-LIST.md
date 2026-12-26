@@ -1,5 +1,13 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 15:20. ON THE IPHONE: v56 (commit dcf0d94f) with the NEW DRIVING PICTURES (pack 518757438793, 334 pictures from the camera's own place), their guesses voted on (tags-10: 1,033,324 of 16 million pieces gone, 386,450 marked as wood), trunk marks renewed for 687 to 1000 m (tags-9), the nearer shoreline and live sea to the horizon (coast.bin 2bd92f2a), the pale blue rims off leaves and signs (pf_dry, -old-fringe).
+SEEN ON THE PHONE at full size (films of 13:31 to 15:09): straight ahead at 128, 325, 690 m and at 38, 60, 110 km/h far better than the pack of 24 December; the palm at 691 m whole from every side to about 80 degrees; at 110 km/h no change of picture stands out in 711 frames (every outlier is a late frame).
+IN TELEGRAM since 14:55: the whole new game, 14,413 files, 113 packs, 7.40 GB, checked.
+NOT GOOD YET: (1) after 30 s of filming at 118 km/h the phone was warm (heat 1), 12 ms, about half the frames later than 9.5 ms; to be measured without filming. (2) the last 10 m before the line where the kilometre begins again: torn scraps of a palm at the left, straight ahead; with the camera turned the old dissolve (two cars for 0.4 s; -shot-join is in the code, off, not proven). (3) looking back past about 100 degrees: scraps beside palms, softer jungle. (4) small specks in the sky.
+NOT TESTED: start from Telegram with this list on the phone (faster start). Helper "plants" (one sky for all): tears palms on the real shaders, NOT merged.
+RUNNING: solid/c (run 51924260237, 32 stretches) -> new tags-9 for the whole kilometre.
+STORE LIST: the Mac's 55 changed files of the car's places are now on the car-files branch; saltline_store.py names pack 2412269 too.
+
 STATE 26 December, 05:55. PLACES EVERY 1.5 m, measured in the CPU renderer with the first pictures (film metres 5 to 40, four looks, 20 handovers before, 24 now): of the frame 11.0 % changes at a handover at 3 m, 6.3 % at 1.5 m (twice as many handovers); leaves keep their shape. Run 51858264627 is faster than thought: a job takes 1.5 h, all about 10:30.
 Phone files so far: pack 2412270 (180 pictures, 30 places). When the run is through: RINGPACK with a NEW number (2412271), SKIP=2412270 added, ONLY=50, then PACKS line 2 + " 2412270 2412271", the vote (clean/**), and so on as below.
 
