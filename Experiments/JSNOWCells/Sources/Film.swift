@@ -65,8 +65,8 @@ final class SLFilm {
             }
         case .rolling:
             left -= Double(dt); let s: Float = shots[number].swipe, tip: Float = shots[number].tip
-            if s != 0 || tip != 0 { drive.freeLook(dx: s * dt, dy: tip * dt) }
-            if left <= 0 { reel?.end(); reel = nil; state = .idle }
+            if s != 0 || tip != 0 { drive.looking = true; drive.freeLook(dx: s * dt, dy: tip * dt) }          // (a finger that lies on the screen: DriveMode's resting places do not pull it back)
+            if left <= 0 { if s != 0 || tip != 0 { drive.looking = false }; reel?.end(); reel = nil; state = .idle }
         case .done: return
         }
     }
