@@ -278,6 +278,7 @@ if [[ -f $VAR ]]; then
     xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-log.csv --destination $OUT/drive-log-v$n.csv >> $OUT/copy.log 2>&1 || true
     xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-shot-3.png --destination $OUT/drive-shot-3-v$n.png >> $OUT/copy.log 2>&1 || true
     print -r -- "$line" > $OUT/variant-$n.txt
+    if [[ "$line" == *-film-at* ]]; then for i in {0..5}; do for e in mov json; do xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/film-$i.$e --destination $OUT/v$n-film-$i.$e >> $OUT/copy.log 2>&1 || true; done; [[ -s $OUT/v$n-film-$i.mov ]] || break; done; fi          # (a variant with films of its own: they are kept too)
     python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print('  fps %.1f  gpu %.1f%%  %.2f ms  drawable %s' % (j.get('framesPerSecond',0), j.get('gpuBusyPercent',0), j.get('gpuMs',0), j.get('drawable')))" $OUT/drive-status-v$n.json 2>/dev/null || echo "  no status"
   done
 fi
