@@ -218,6 +218,14 @@ driving games on phones and consoles have. Ranked by how much a player notices. 
 State: open / code (written, not run on a phone) / done (seen on the phone).
 
 
+## State of 26 December, 12:15 (deadline 17:30)
+
+ON THE PHONE since 12:03: v52. Black bars in the water gone; the rule sn_* of the morning (holes and white scraps in every crown) off; slow driving shows the ring again where the driving pictures stand beside the camera (they do until the new pack is in); trunks behind poles (sh_who); Telegram order; old levels leave the phone.
+TELEGRAM: the whole game (7.30 GB) came from Andrew's Saved Messages to the phone, 11:02 to 11:29; drivable from 11:14 (one of the first packs waited behind later ones: mended in Store.swift, tested in the cloud, not yet on the phone).
+ANDREW'S PALM, 12:04 (metre 691, picture r1612900 has part of the trunk at the leaf's distance): v53, compiling since 12:12, needs tags-9.bin/.json from branch saltline-solid-tags (workflow saltline-solid.yml, run 51910526987): put them into playback-car (car-files branch, store list, Mac), then film 690:0:120 at -film-scale 1 and compare with -no-front.
+NEXT: KM run 51889670094 done -> KMPACK (Docs/KMPACK-20261226.txt) -> `tags.py pack kmp-518757438793 OUT 10` (tags-10) -> store VIEWS, PLAYBACK_KM -> compare at full size, standing and slow, with the pack of 24 December -> Telegram send. Then footage and numbers for the video.
+HELPERS plants, beach, load: stopped at 12:04 by the Stop button. Commit 2fd8b6b6 (h-load: lap line with the camera turned) is not looked at yet.
+
 ## State of 26 December, 09:15 (deadline today 17:30; free machines only, no paid ones)
 
 PHONE, 08:50 (v43, films 20261226-085032): car standing turned 135 degrees at 325, 250, 690 m. The camera now stays between the rails (2.8 m to the side of the car, 4.2 m from it; before: up to 8.8 m off the road's middle, over the rail): rail, verge and flowers are whole.
