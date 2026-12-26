@@ -244,7 +244,7 @@ final class RealCar {
     /// What the car keeps the sun from, seen from the sun: its body, its cabin and driver, its wheels (its glass lets it through).
     func shadow(_ cb: MTLCommandBuffer, _ u: inout U, body: CarBody) {
         let rp = MTLRenderPassDescriptor(); rp.depthAttachment.texture = shade; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
-        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return }; shaded = u; enc.label = "car, from the sun"; enc.setDepthStencilState(body.nearer); enc.setCullMode(.none)
+        PassClock.mark(cb, rp, "car, from the sun"); guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return }; shaded = u; enc.label = "car, from the sun"; enc.setDepthStencilState(body.nearer); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1)
         enc.setRenderPipelineState(sunDepth); enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBuffer(arms, offset: 0, index: 2); sunMaps += 1
         if useLess, let l = less, let q = l.sunList(u.sun) { sunTriangles = q.count / 3; enc.drawIndexedPrimitives(type: .triangle, indexCount: q.count, indexType: .uint32, indexBuffer: q.buffer, indexBufferOffset: 0) }
