@@ -1,5 +1,9 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 19:35. The Mac is off until Andrew is home. RUNNING IN THE CLOUD: ring run 51956774857 (68 jobs, 18 at once; approved by him at 19:19): six more ways half way between the six, 2000 pictures at most: jobs 0 to 33 every six metres (1002, about 4.5 hours), 34 to 67 the places between.
+NEXT: (1) pack: RINGPACK first line 2412271, second line 51956774857, ONLY=01, PB_SOFT=1, PB_CLUMP as before (branches saltline-ringp-2412271-*); marks (tags.py pack ... 11: then tags-11 must be added to the app's list in openTags). (2) try them in the cloud's simulator (saltline-sim.yml, check/sim/PACKS) before the phone. (3) On the Mac: LOOK360_KM + 2412271, v65 (twelve ways, 5f090639), sky_layer.py again (now only toward the sea: a hole with clouds stood in the jungle), disk: about 1.5 GB more is needed. (4) Whole circles filmed at eight places and more, not two. (5) saltline_store.py RINGS, Telegram.
+THEN, by his word of 19:19: THE BOX (120 pictures a second, under 20 % of the graphics chip, little heat), with a comparison and proof for the video.
+
 STATE 26 December, 19:15. ON THE IPHONE: v64 with tags-9 md5 14f95672 (films 20261226-190901: whole circles at 690 and 128 m).
 - THE CAUSE of cut trunks, half palms and smudges (Andrew's pictures of 18:39 to 18:44): the vote of 25 December had struck out 573,719 real pieces of the front layer; the removed bend signs left invisible plates that hid the palm behind them; and the layer behind things is a blurred guess. Put right: playback/sky_layer.py. Sources of the pictures themselves are clean.
 - run_saltline.sh compared the car's folder by names and sizes only: no change of tags-9 had reached the phone since 14:19. Now the marks' contents count too.
