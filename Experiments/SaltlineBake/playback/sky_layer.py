@@ -19,8 +19,8 @@ def one(v):
     sky=(mid>118)&(b>=r-6)&(b>=gg-10)&(var<26); up=el>0.004; gone=m[f:]==3
     # over the horizon: only what looks like sky and stands far off; the vote's word does not count there. Under it: as the vote had it
     # (only toward the sea, to the road's left: on the land's side what stands far off behind the leaves is a green hill, no sky: left out, clouds stood in the jungle at 690 m)
-    az=np.degrees(np.arctan2(d[:,1],d[:,0])-v['yaw'])%360; land=(az>196)&(az<346)
-    keep=np.where(up&far&~land,sky,~gone); keep&=~(up&~far&~land&(mid<118)&(s*k>=8))
+    az=np.degrees(np.arctan2(d[:,1],d[:,0])-np.degrees(v['yaw']))%360; land=(az>196)&(az<346)          # (yaw is in radians: until 21:45 it was taken for degrees, and the jungle's side kept its pale sky and lost its leaves)
+    keep=np.where(up&far&~land,sky,~gone&~(up&land&sky&(el<.35))); keep&=~(up&~far&~land&(mid<118)&(s*k>=8))
     o=np.where(keep,np.where(gone,0,m[f:]),3).astype(np.uint8); return nm,o,{'back':len(g),'kept':int(keep.sum()),'voted out':int(gone.sum()),'far up':int((up&far).sum()),'far up kept':int((up&far&sky).sum())}
 if __name__=='__main__':
     new=np.fromfile(S+'playback-car/tags-9.bin',np.uint8); tot=collections.Counter()          # (its front is right already: the pieces given back, the signs' plates gone)
