@@ -937,8 +937,8 @@ final class Playback {
         if ((c.a - half(g.y)) * in.side < 0.0h) {
             if (in.side > 0.0h) discard_fragment(); float2 r = 9.0 / u.size.xy; half4 sum = half4(0.0h); much = 0.05;
             for (int k = 0; k < 4; k++) { float2 o = k == 0 ? float2(r.x, 0.0) : k == 1 ? float2(-r.x, 0.0) : k == 2 ? float2(0.0, r.y) : float2(0.0, -r.y); half4 b = pic.sample(s, clamp(in.uv + o, in.box.xy, in.box.zw), level(0.0)); if (b.a <= half(g.y)) sum += half4(b.rgb, 1.0h); }
-            if (sum.a < 0.5h) discard_fragment(); c.rgb = sum.rgb / max(sum.a, 1.0h); }
-        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
+            if (sum.a < 0.5h) discard_fragment(); c.rgb = sum.rgb / max(sum.a, 1.0h); }          // (water hidden by a trunk: from beside it too. Until 26 December, 09:50 the moving water was read at the trunk itself: its dark side and its sunny side stood in the sea as a black bar and a pale one)
+        return sh_put(in.wet > 0.5h && much > 0.5 ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
@@ -1327,12 +1327,14 @@ final class Playback {
     // beside it, which see the whole trunk, were outvoted. sh_seen asks only whether a thing was in a picture's frame, not whether something stood before it there. So at the very end, against the finished frame's own depth: whatever any of the
     // pictures sees for certain a ninth nearer than what is shown stands before it. No picture can see THROUGH a thing. -no-front: as before
     struct SHN { half4 colour [[color(0)]]; };
-    fragment SHN sn_plain_f(PF0 in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        if (in.gain < -0.5h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), 1.0h); return o; }
-    fragment SHN sn_cut_f(PF2 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        const half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if (in.wet > 0.5h || (c.a - half(g.y)) * in.side < 0.0h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(c.rgb, in.gain), in.cloud), 1.0h); return o; }
-    fragment SHN sn_edge_f(PF2 in [[stage_in]], half4 was [[color(0)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        const half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); const half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (in.wet > 0.5h || e < 0.8h) discard_fragment(); SHN o; o.colour = half4(mix(was.rgb, cl_on(rg_road(c.rgb, in.gain), in.cloud), smoothstep(0.6h, 1.0h, e)), 1.0h); return o; }
+    // (not what is drawn out over more than four of the screen's points: a pale slab stood beside the pole)
+    static inline bool sn_long(float2 uv, constant PBU &u) { const float2 dx = dfdx(uv) * u.size.xy, dy = dfdy(uv) * u.size.xy; const float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q); return (m - sqrt(max(m * m - (p * q - c * c), 0.0))) * 4.84 < 0.25; }
+    fragment SHN sn_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        if (sn_long(in.uv, u) || in.gain < -0.5h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), 1.0h); return o; }
+    fragment SHN sn_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        const half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if (sn_long(in.uv, u) || in.wet > 0.5h || (c.a - half(g.y)) * in.side < 0.0h) discard_fragment(); SHN o; o.colour = half4(cl_on(rg_road(c.rgb, in.gain), in.cloud), 1.0h); return o; }
+    fragment SHN sn_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 was [[color(0)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        const half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); const half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (sn_long(in.uv, u) || in.wet > 0.5h || e < 0.8h) discard_fragment(); SHN o; o.colour = half4(mix(was.rgb, cl_on(rg_road(c.rgb, in.gain), in.cloud), smoothstep(0.6h, 1.0h, e)), 1.0h); return o; }
     // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
     // (rad) on the left and on the right, how far they turn while a frame stands (rad)
     constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
