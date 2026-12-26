@@ -5,7 +5,7 @@ ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the 
 PACK kmp-<run and pack>: the driving pictures (saltline-kmp-*), which vote among themselves; their marks for wind and sea are made here too"""
 import sys, os, json, glob, subprocess, ctypes, time, collections, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); f, i32 = ctypes.c_float, ctypes.c_int
-QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 8)]          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
+QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 9 if os.environ.get('SOLID') else 8)]          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
 class Pic(ctypes.Structure): _fields_ = [('pos', f * 3), ('F', f * 3), ('R', f * 3), ('U', f * 3), ('tx', f), ('ty', f), ('W', i32), ('H', i32), ('w', i32), ('h', i32), ('near', ctypes.c_void_p), ('far', ctypes.c_void_p), ('rgb', ctypes.c_void_p)]
 def lib():
     so = '/tmp/clean-%d.so' % os.getpid(); subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', HERE + '/clean.c', '-o', so, '-lm'], check=True); return ctypes.CDLL(so)
@@ -44,6 +44,21 @@ def give_back(S, n, others):
     A = S.pic(n)[0]; bs = [S.pic(u)[0] for u in others]; B = (Pic * len(bs))(*bs); o = np.zeros((len(I), 5), np.float32); S.L.vote(P(r), len(r), len(r), P(a), P(p), P(b), b.shape[1], b.shape[0], ctypes.byref(A), B, len(bs), P(o), f(.05))
     k = np.maximum(o[:, 0], 1); empty, same, other = [o[:, j] / k for j in (2, 3, 4)]; y = np.array([Y[int(t['y']):int(t['y']) + int(t['s']), int(t['x']):int(t['x']) + int(t['s'])].mean() for t in r]); ok = (y < .3) & (same >= 2) & (same > .7 * empty) & (same > .7 * other); I = I[ok]
     return I, (m0[I] if m0 is not None else np.zeros(len(I), np.uint8))
+def solid(S, n, others):
+    # Trunks and poles (26 December, 12:15, Andrew: "Can you see that tree?"): in one picture of 4,501 a trunk behind a leaf had got the leaf's distance, tore as soon as one looked past it from the side, and that picture led. So: what at least three others
+    # have at the very same place (within a pixel, 3 %), in the same colour, and hardly any looks through, and is brown or grey as wood is, gets the mark 8 more: the phone puts it before whatever is farther off, whoever leads (sn_*, Playback.swift)
+    q, p, a, b = S.raw(n); v = S.v[n]; S.L.strict(1, f(.05)); q, o = S.votes(n, others, .03); S.L.strict(2, f(-1)); k = np.maximum(o[:, 0], 1); there, empty, same, other = [o[:, j] / k for j in (1, 2, 3, 4)]
+    m = (there >= 3) & (empty <= .34 * there) & (same >= 2) & (same >= other) & (np.arange(len(q)) < v['front']) & (q['w0'] > 1 / 50) & (q['w0'] < 1 / 4) & (q['s'] <= 64) & ((q['flag'] >> 3) < 2)
+    for i in np.nonzero(m)[0]:
+        t = q[i]; x, y, s = int(t['x']), int(t['y']), int(t['s']); c = p[y:y + s, x:x + s].reshape(-1, 3); al = a[y:y + s, x:x + s].ravel(); kind = int(t['flag']) & 7; c = c[al >= 128] if kind == 1 else (c[al <= 40] if kind == 2 else c)
+        if len(c) < 6: m[i] = False; continue
+        B, G, R = c.astype(np.float32).mean(0) / 255; m[i] = R > G * .99 and R > B * 1.04 and .1 * B + .6 * G + .3 * R < .66
+    # (alone it is a scrap: a trunk's pieces have others above or below them as far off)
+    I = np.nonzero(m)[0]
+    if len(I):
+        T = q[I]; X, Y, Z, W = T['x'] + T['s'] / 2., T['y'] + T['s'] / 2., T['s'].astype(float), T['w0']; near = (np.abs(X[:, None] - X[None]) < (Z[:, None] + Z[None]) * .75 + 6) & (np.abs(Y[:, None] - Y[None]) < (Z[:, None] + Z[None]) * .5 + 40) & (np.abs(W[:, None] / W[None] - 1) < .08)
+        tall = np.array([(Y[j] + Z[j] / 2).max() - (Y[j] - Z[j] / 2).min() for j in near]); m[I[tall < 60]] = False
+    return m
 def of(folder, views, marks, names, out, i, before=None):
     S = Set(folder, views, marks, before); given = veils = 0; at, where = 0, {}; t = time.time(); os.makedirs(out, exist_ok=True)
     with open('%s/part-%d.bin' % (out, i), 'wb') as g:
@@ -59,6 +74,7 @@ def of(folder, views, marks, names, out, i, before=None):
                 for z in q[Z]: D_[int(z['y']):int(z['y']) + int(z['s']), int(z['x']):int(z['x']) + int(z['s'])] = z['w0']
                 D_ = cv2.dilate(D_, np.ones((21, 21), np.uint8))[cy, cx]; made[(D_ > 0) & (np.abs(q['w0'] / np.maximum(D_, 1e-6) - 1) < .15) & (np.arange(len(q)) < v['front']) & (q['s'] <= 32)] = 4
             veils += int((made == 4).sum())
+            if os.environ.get('SOLID'): made = (q['flag'] >> 3).astype(np.uint8); made[solid(S, n, near)] |= 8          # (SOLID=1: the marks as they were, and the trunks and poles)
             g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
             if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), 'given back', given, 'veils', veils, '%.0f s' % (time.time() - t), flush=True)
     json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
@@ -80,7 +96,7 @@ def part(i, N, out, url, car, packs):
         j = g('show', 'refs/r/car:playback-car/%s.json' % s)
         if j: T[s] = (np.frombuffer(g('show', 'refs/r/car:playback-car/%s.bin' % s), np.uint8), json.loads(j))
     print('marks', {s: len(T[s][1]) for s in T}, 'pictures', len(V), 'here', sum(map(len, W.values())) // 3, flush=True)
-    def marks(n, c, last=8):
+    def marks(n, c, last=len(SETS)):
         m = None
         for s in SETS[:last]:
             e = T.get(s, (0, {}))[1].get(n)

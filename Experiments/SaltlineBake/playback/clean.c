@@ -13,6 +13,8 @@ void maps(const Quad *q, int n, const unsigned char *a, Pic *p) {
         if (kind == 1) { int m = 0; for (int k = 0; k < 4; k++) { int X = x + (k & 1), Y = y + (k >> 1); if (X < p->W && Y < p->H && a[Y * p->W + X] > m) m = a[Y * p->W + X]; } if (m < 40) continue; }
         if (kind == 2) { int m = 255; for (int k = 0; k < 4; k++) { int X = x + (k & 1), Y = y + (k >> 1); if (X < p->W && Y < p->H && a[Y * p->W + X] < m) m = a[Y * p->W + X]; } if (m > 40) continue; }
         if (z > p->near[o]) p->near[o] = z; if (z < p->far[o]) p->far[o] = z; } } }
+// how near is near: pixels round the place, and from how much farther on it counts as seen through (EM under nought: twice the tolerance)
+static int R0 = 2; static float EM = -1; void strict(int r, float e) { R0 = r; EM = e; }
 // votes of the pictures B[0..nb) on the pieces of A: out[5 * i]: samples, there (support), empty (seen through), same colour, other colour (sums over samples and pictures)
 void vote(const Quad *q, int n, int front, const unsigned char *a, const unsigned char *pic, const unsigned char *back, int bw, int bh, const Pic *A, const Pic *B, int nb, float *out, float tol) {
     #pragma omp parallel for schedule(dynamic, 64)
@@ -24,7 +26,7 @@ void vote(const Quad *q, int n, int front, const unsigned char *a, const unsigne
             for (int j = 0; j < nb; j++) { const Pic *b = B + j; float d[3] = { P[0] - b->pos[0], P[1] - b->pos[1], P[2] - b->pos[2] }, z = d[0] * b->F[0] + d[1] * b->F[1] + d[2] * b->F[2]; if (z < .4f) continue;
                 float X = (d[0] * b->R[0] + d[1] * b->R[1] + d[2] * b->R[2]) / z / b->tx, Y = (d[0] * b->U[0] + d[1] * b->U[1] + d[2] * b->U[2]) / z / b->ty; if (fabsf(X) > .97f || fabsf(Y) > .97f) continue;
                 int x = (X + 1) * .5f * b->w, y = (1 - Y) * .5f * b->h; if (x < 2 || y < 2 || x >= b->w - 2 || y >= b->h - 2) continue; float hi = 0, lo = 9, W = 1 / z; int hit = 0; float best = 1e9f;
-                for (int yy = y - 2; yy <= y + 2; yy++) for (int xx = x - 2; xx <= x + 2; xx++) { int k = yy * b->w + xx; float N = b->near[k], M = b->far[k]; if (N <= 0) continue; if (N > hi) hi = N; if (M < lo) lo = M;
+                for (int yy = y - R0; yy <= y + R0; yy++) for (int xx = x - R0; xx <= x + R0; xx++) { int k = yy * b->w + xx; float N = b->near[k], M = b->far[k]; if (N <= 0) continue; if (N > hi) hi = N; if (M < lo) lo = M;
                     if (fabsf(N - W) < tol * W + 4e-4f || fabsf(M - W) < tol * W + 4e-4f) { hit = 1; const unsigned char *t = b->rgb + 3 * k; float e = fmaxf(fabsf(t[0] - c[0]), fmaxf(fabsf(t[1] - c[1]), fabsf(t[2] - c[2]))); if (e < best) best = e; } }
-                if (hi <= 0) continue; if (hit) { there++; if (best < 38) same++; else other++; } else if (W > hi * (1 + 2 * tol) + 8e-4f) empty++; }
+                if (hi <= 0) continue; if (hit) { there++; if (best < 38) same++; else other++; } else if (W > hi * (1 + (EM < 0 ? 2 * tol : EM)) + (EM < 0 ? 8e-4f : 3e-4f)) empty++; }
             o[0]++; o[1] += there; o[2] += empty; o[3] += same; o[4] += other; } } }

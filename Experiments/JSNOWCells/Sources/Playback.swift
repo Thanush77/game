@@ -127,7 +127,7 @@ final class Playback {
     /// and between which 1/depth.
     struct Part { let group: Int; let first: Int; var count: Int; var x0: Float; var x1: Float; var y0: Float; var y1: Float; var h0: Float; var h1: Float }
     /// pieces: sorted by kind, block and nearness (parts, and where each kind's parts begin: starts); file: in the file's own order (only when asked for).
-    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil; var born: Double = 0 }          // (born: when it came into memory)
+    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil; var born: Double = 0; var wood: (pieces: MTLBuffer, parts: [Part], starts: [Int])? = nil }          // (born: when it came into memory)
     /// The car in surfaces (playback/recar.py): corners in the car's own axes, triangles in the order they are drawn, one over the size of the picture of all surfaces.
     struct CarMesh { let corners: MTLBuffer; let triangles: MTLBuffer; let count: Int; let one: SIMD4<Float>; var offs: [Int: SIMD2<Float>] = [:] }          // (offs: Body.swift, where each part of the car lies in the picture)
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
@@ -1471,7 +1471,7 @@ final class Playback {
     private var tagsMissing = 0          // pictures loaded without marks of their own
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
-        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6", "tags-7", "tags-8", "tags-9"] {
+        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6", "tags-7", "tags-8", "tags-9", "tags-10"] {
             guard let j = try? Data(contentsOf: folder.appendingPathComponent(name + ".json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent(name + ".bin"), options: .alwaysMapped) else { continue }
             lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }
@@ -1724,7 +1724,7 @@ final class Playback {
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
         let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2
         var keys = [UInt64](); keys.reserveCapacity(n); lock.lock(); let mine: [(set: Int, from: Int, count: Int)] = tagAt[v.name] ?? [], tag = mine.last { $0.count == n }, tags: Data = tag.map { tagSets[$0.set] } ?? Data(); if tag == nil && !tagAt.isEmpty { tagsMissing += 1 }; lock.unlock()
-        if let from = tag?.from { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in for i in 0..<n { let o: Int = i * 20 + 6; let f: UInt16 = src.load(fromByteOffset: o, as: UInt16.self); src.storeBytes(of: (f & 7) | (UInt16(raw[from + i]) << 3), toByteOffset: o, as: UInt16.self) } } }
+        if let from = tag?.from { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in for i in 0..<n { let o: Int = i * 20 + 6; let f: UInt16 = src.load(fromByteOffset: o, as: UInt16.self); src.storeBytes(of: (f & 7) | (UInt16(raw[from + i] & 7) << 3), toByteOffset: o, as: UInt16.self) } } }
         for i in 0..<n {
             let at: Int = i * 20
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
@@ -1772,6 +1772,7 @@ final class Playback {
         func need(_ n: Int) { if n > room { file.deallocate(); room = (n + 0xF_FFFF) & ~0xF_FFFF; file = UnsafeMutableRawPointer.allocate(byteCount: room, alignment: 16384) } }
         func sort(_ n: Int) { if n > most { keys.deallocate(); most = n + 4096; keys = UnsafeMutablePointer<UInt64>.allocate(capacity: 2 * most) } }
         var half: Int { return most }
+        var wood: [Int] = []          // (which of the picture just arranged are trunks and poles: mark 8)
         /// The whole file; how many bytes, 0: it cannot be read.
         func read(_ u: URL) -> Int {
             let f: Int32 = Darwin.open(u.path, O_RDONLY); if f < 0 { return 0 }; defer { _ = Darwin.close(f) }
@@ -1833,15 +1834,21 @@ final class Playback {
             if !same { lock.lock(); loads.unlike += 1; lock.unlock() }
         }
         count(p.1 + b.1 + n * 20, (t.0, t.1, t3 - t2, t3 - t0))
-        return Held(picture: p.0, behind: b.0, pieces: out, file: nil, parts: a.0, starts: a.1, front: v.front, back: v.back, bytes: p.0.allocatedSize + b.0.allocatedSize + out.length)
+        var h = Held(picture: p.0, behind: b.0, pieces: out, file: nil, parts: a.0, starts: a.1, front: v.front, back: v.back, bytes: p.0.allocatedSize + b.0.allocatedSize + out.length)
+        if !Playback.noFront, d.wood.count > 0 {          // (its trunks and poles once more by themselves: sn_*)
+            let m: Int = d.wood.count; if let raw = device.makeBuffer(length: m * 20, options: .storageModeShared) {
+                let to: UnsafeMutableRawPointer = raw.contents(); for (k, i) in d.wood.enumerated() { memcpy(to + k * 20, d.file + i * 20, 20) }
+                let few = View(name: v.name + "-wood", s: v.s, pos: v.pos, right: v.right, up: v.up, forward: v.forward, front: m, edge: 0, back: 0); if let w = arrange(raw, few, sz, soft: soft) { h.wood = (pieces: w.0, parts: w.1, starts: w.2) } } }
+        return h
     }
     /// As `arrange` above, the same result: the keys are sorted eleven bits at a time (four times over 44 of their bits; the last twenty are the piece's number and are in order from the start).
     private func arrange(_ d: Desk, into dst: UnsafeMutableRawPointer, _ v: View, _ size: (Int, Int), soft: Bool, nearFirst: Bool) -> ([Part], [Int]) {
+        d.wood.removeAll(keepingCapacity: true)
         let n: Int = v.front + v.back, front: Int = v.front; let src: UnsafeMutableRawPointer = d.file; let W = Float(size.0), H = Float(size.1); let across: Int = (size.0 + 127) / 128; let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2, farX: Float = W - rimX, farY: Float = H - rimY
         lock.lock(); let mine: [(set: Int, from: Int, count: Int)] = tagAt[v.name] ?? [], tag = mine.last { $0.count == n }, tags: Data = tag.map { tagSets[$0.set] } ?? Data(); if tag == nil && !tagAt.isEmpty { tagsMissing += 1 }; lock.unlock()
         if let from = tag?.from { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
             guard let marks = raw.baseAddress?.advanced(by: from).assumingMemoryBound(to: UInt8.self) else { return }
-            for i in 0..<n { let at: UnsafeMutableRawPointer = src + (i &* 20 &+ 6); let f: UInt16 = at.load(as: UInt16.self); at.storeBytes(of: (f & 7) | (UInt16(marks[i]) << 3), as: UInt16.self) }
+            for i in 0..<n { let at: UnsafeMutableRawPointer = src + (i &* 20 &+ 6); let f: UInt16 = at.load(as: UInt16.self), mark: UInt16 = UInt16(marks[i]); if mark & 8 != 0, i < front { d.wood.append(i) }; at.storeBytes(of: (f & 7) | ((mark & 7) << 3), as: UInt16.self) }
         } }
         d.sort(n); var a: UnsafeMutablePointer<UInt64> = d.keys, b: UnsafeMutablePointer<UInt64> = d.keys + d.half; let tally: UnsafeMutablePointer<UInt32> = d.digits; tally.initialize(repeating: 0, count: 4 * 2048); var m = 0
         let turned: Int = nearFirst ? 6 : 5
@@ -2229,7 +2236,8 @@ final class Playback {
         out[0].x = Float(out.count - 1); return out
     }
     /// -front: while the camera is swung, what a picture sees nearer than the frame shows comes over it (sn_*). Off since 26 December, 10:45: trunks were whole with it, but every crown full of holes and white scraps at the phone's full size
-    private static let noFront: Bool = !LaunchArgs.all.contains("-front"), frontKey = 40, noColumns: Bool = LaunchArgs.all.contains("-no-columns"), slowRing: Bool = LaunchArgs.all.contains("-slow-ring")
+    /// (12:30: and on again for trunks and poles alone, those that three other pictures have at the very same place: mark 8 in tags-9.bin, playback/clean.py. -front: all pieces, as this morning)
+    private static let noFront: Bool = LaunchArgs.all.contains("-no-front"), allFront: Bool = LaunchArgs.all.contains("-front"), frontKey = 40, noColumns: Bool = LaunchArgs.all.contains("-no-columns"), slowRing: Bool = LaunchArgs.all.contains("-slow-ring")
     private static let fillKey = 4096, keepKey = 1024, joinKey = 8192, nextKey = 16384, keepers: [String: String] = ["pf_plain_f": "pk_plain_f", "pf_cut_f": "pk_cut_f", "pf_edge_f": "pk_edge_f"]
     /// The road goes on where the kilometre begins again. -no-join: the last frame dissolves into the first within 0.4 s, as before 26 December
     static let joins: Bool = !LaunchArgs.all.contains("-no-join")
@@ -3825,14 +3833,15 @@ final class Playback {
         if !Playback.noFront, !lean, shotsNow.count > 1 {          // (what stands before it: sn_*)
             enc.setDepthStencilState(dw)
             for q in shotsNow {
+                guard let own: (pieces: MTLBuffer, parts: [Part], starts: [Int]) = Playback.allFront ? (pieces: q.h.pieces, parts: q.h.parts, starts: q.h.starts) : q.h.wood else { continue }
                 var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 0.89); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1
                 let frame = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)); var g = SIMD4<Float>(0, 0.02, 0, 0)
-                enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2); enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setFragmentTexture(q.h.picture, index: 0)
+                enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2); enc.setVertexBuffer(own.pieces, offset: 0, index: 0); enc.setFragmentTexture(q.h.picture, index: 0)
                 for kind0 in [0, 1, 3, 4, 6, 7] { for rim in 0..<2 {
-                    let lo: Int = q.h.starts[kind0 * 2 + rim], hi: Int = q.h.starts[kind0 * 2 + rim + 1]; if lo == hi { continue }; let kind: Int = calm ? (kind0 == 1 ? 0 : (kind0 == 4 ? 3 : (kind0 == 7 ? 6 : kind0))) : kind0
+                    let lo: Int = own.starts[kind0 * 2 + rim], hi: Int = own.starts[kind0 * 2 + rim + 1]; if lo == hi { continue }; let kind: Int = calm ? (kind0 == 1 ? 0 : (kind0 == 4 ? 3 : (kind0 == 7 ? 6 : kind0))) : kind0
                     guard let p = pipes2[Playback.frontKey + kind * 2 + rim] else { continue }; var run = -1, runEnd = 0, begun = false
                     func send() { if run < 0 { return }; if !begun { begun = true; enc.setRenderPipelineState(p) }; drawPieces(enc, ib, run, runEnd - run) }
-                    for k in lo..<hi { let part: Part = q.h.parts[k]; if part.h1 <= 0.012 || !frame.shows(part) { continue }; if run >= 0 && part.first == runEnd { runEnd += part.count; continue }; send(); run = part.first; runEnd = part.first + part.count }
+                    for k in lo..<hi { let part: Part = own.parts[k]; if part.h1 <= 0.012 || !frame.shows(part) { continue }; if run >= 0 && part.first == runEnd { runEnd += part.count; continue }; send(); run = part.first; runEnd = part.first + part.count }
                     send()
                 } }
             }

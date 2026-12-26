@@ -1,0 +1,34 @@
+# Trunks and poles that several pictures confirm (playback/clean.py, SOLID=1); the packs: check/sim/PACKS. Trigger: git push -f origin HEAD:refs/heads/clean/<name>. Answer: branch saltline-solid-tags (tags-8.bin, tags-8.json)
+name: SALTLINE trunks and poles
+on:
+  push:
+    branches: ['solid/**']
+permissions:
+  contents: write
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "Experiments/JSNOWCells/check/sim\nExperiments/SaltlineBake/playback" }
+      - run: |
+          pip3 install --break-system-packages -q numpy opencv-python-headless
+          A=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys;print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']][0])")
+          curl -sSL -o ~/a.zip "$A"; mkdir -p ~/a; unzip -q -o ~/a.zip -d ~/a; export ASTC_BIN=$(find ~/a -type f -name 'astcenc-avx2' | head -1); chmod +x $ASTC_BIN
+          SOLID=1 python3 Experiments/SaltlineBake/playback/clean.py part ${{ matrix.i }} 16 ~/out https://github.com/${{ github.repository }}.git saltline-car-files-20261225 $(sed -n 2p Experiments/JSNOWCells/check/sim/PACKS)
+      - uses: actions/upload-artifact@v4
+        with: { name: 'part-${{ matrix.i }}', path: ~/out, retention-days: 7 }
+  join:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake/playback }
+      - uses: actions/download-artifact@v4
+        with: { path: parts }
+      - run: pip3 install --break-system-packages -q numpy opencv-python-headless; python3 Experiments/SaltlineBake/playback/clean.py join ~/out 9 parts
+      - run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "marks after the vote, ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/saltline-solid-tags
