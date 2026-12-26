@@ -158,10 +158,13 @@ final class SLCourier {
     /// Some at a time; the first fault ends it.
     private func each<T>(_ list: [T], pick: (([T]) -> Int)? = nil, _ f: @escaping (T) throws -> Void) throws {          // (pick: which of those left comes next)
         let gate = DispatchSemaphore(value: abreast), group = DispatchGroup(); var fault: Error?, left = list
+        // (Telegram serves of several wishes the last one first: on 26 December, 11:09 one of the first packs waited behind every later one, and the game could not start after 2 GB. So nothing is asked for while one that was asked for `abreast` places before is still out)
+        let turn = NSCondition(); var out = Set<Int>(), asked = 0
         while !left.isEmpty {
             gate.wait(); lock.lock(); let bad = fault != nil; lock.unlock(); if bad || stop() { gate.signal(); break }
+            let n: Int = asked; asked += 1; turn.lock(); while let old = out.min(), n - old > abreast, !stop() { turn.wait(until: Date().addingTimeInterval(1)) }; out.insert(n); turn.unlock()
             let x: T = left.remove(at: pick?(left) ?? 0)
-            DispatchQueue.global(qos: quality).async(group: group) { defer { gate.signal() }; do { try f(x) } catch { self.lock.lock(); if fault == nil { fault = error }; self.lock.unlock() } }
+            DispatchQueue.global(qos: quality).async(group: group) { defer { turn.lock(); out.remove(n); turn.broadcast(); turn.unlock(); gate.signal() }; do { try f(x) } catch { self.lock.lock(); if fault == nil { fault = error }; self.lock.unlock() } }
         }
         group.wait(); if let e = fault { throw e }; if stop() { throw SLStoreError("stopped") }
     }

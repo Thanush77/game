@@ -22,6 +22,14 @@ final class FolderRemote: SLRemote {
         }
     }
 }
+/// Telegram's own way with several wishes: one at a time, the last one asked for first.
+final class LastFirst: SLRemote {
+    let inner: FolderRemote; let lock = NSLock(); var pile: [() -> Void] = [], busy = false; init(_ r: FolderRemote) { inner = r }
+    func names(_ p: String, _ d: @escaping ([String: Int]?) -> Void) { inner.names(p, d) }
+    func put(_ f: URL, _ n: String, _ d: @escaping (Bool) -> Void) { inner.put(f, n, d) }
+    private func next() { lock.lock(); guard !busy, let f = pile.popLast() else { lock.unlock(); return }; busy = true; lock.unlock(); DispatchQueue.global().asyncAfter(deadline: .now() + 0.02) { f() } }
+    func get(_ n: String, to: URL, _ d: @escaping (Bool) -> Void) { lock.lock(); pile.append { self.inner.get(n, to: to) { ok in d(ok); DispatchQueue.global().asyncAfter(deadline: .now() + 0.01) { self.lock.lock(); self.busy = false; self.lock.unlock(); self.next() } } }; lock.unlock(); next() }
+}
 /// Saved Messages as the Mac's sender left them (check/standin/telethon): read page by page, the newest first, by SLMessage, as TelegramLink.kept does it.
 final class SavedMessages: SLRemote {
     let at: URL; var all: [[String: Any]]; let lock = NSLock(); var file: [String: Int] = [:], puts = 0
@@ -85,6 +93,7 @@ func fault(_ f: () throws -> Void) -> String { do { try f(); return "" } catch {
             first = known.files.filter { SLCourier.place($0.path) != nil && SLFiles.size(here.appendingPathComponent($0.path)) == $0.bytes }.filter { abs((SLCourier.place($0.path) ?? 0) - 570_000) < 6000 }.count
             check(seen && first > 20, "the first pictures after the start are those where the car is (\(first) files there within 60 m of it, on a road of 900 m)")
             check(!fm.fileExists(atPath: here.appendingPathComponent(SLCourier.mark).path) && SLCourier.started(here), "broken off after that: it can be driven, and is not marked as whole")
+            do { let slow = LastFirst(r), g1 = r.gets; var then = 0; c = courier(slow, "lastfirst"); c.patience = 60; try c.fetch(beside: nil, at: { 570_000 }, ready: { then = r.gets - g1 }); check(same("lastfirst") && then > 0 && then <= gotThen + 4, "a remote that serves the last wish first: the game can start after \(then - 1) packs (\(gotThen - 1) are needed)") }
             var again = 0; c = courier(r, "place"); try c.fetch(beside: nil, behind: true, ready: { again += 1 }); check(same("place") && again == 1 && fm.fileExists(atPath: here.appendingPathComponent(SLCourier.mark).path), "while it is played the rest comes, and it is whole")
         }
         // a later version: one file changed, the store keeps both, the newest list counts
