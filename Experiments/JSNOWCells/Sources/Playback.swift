@@ -105,6 +105,7 @@
 //   -old-fringe          leaves, trunks and signs before the shore keep the thin pale blue rim of the water that their own picture had behind them (since 26 December, 14:15 it is taken off in the driving pictures: pf_dry)
 //   -beach-noon          the shader's beach as until 26 December, noon: even sand, a brown stripe at the water, white bars with straight ends and teeth for rollers (the waterline itself is coast.bin's)
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
+//   -sky-old             behind palms and huts, where no picture sees the sky: the pictures' own guesses or a plain blue (now: one clean sky, sky.bin)
 //   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
 // Files (playback/index.json, version 2): per view NAME.astc, NAME-b.astc (what lies behind) and NAME.q (the pieces, front ones
@@ -1424,8 +1425,13 @@ final class Playback {
         if (hole.w < 0.0) return rg_sky(at, d); float2 e = float2(at.x / d.ahead.w * 2.0 - 1.0, 1.0 - at.y / d.right.w * 2.0); float3 l = normalize(d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y);
         float t = 9.0; if (l.z < -0.02) t = min(t, max(hole.z + 0.75, 0.3) / -l.z); float3 r = normalize(hole.xyz + l * t); float2 uv = float2(0.5 - atan2(r.y, r.x) * 0.15915494, acos(clamp(r.z, -1.0, 1.0)) * 0.31830989);
         return mix(a.sample(s, uv, level(0.0)).rgb, b.sample(s, uv, level(0.0)).rgb, half(hole.w)); }
-    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant float4 &hole [[buffer(3)]], texture2d<half> pa [[texture(1)]], texture2d<half> pb [[texture(2)]], sampler ps [[sampler(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
-        SHE o; if (mean.a > 0.0h) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(w.x) * 0.3048), 0.0, 1.0); } else { o.colour = half4(sh_hole(in.position.xy, d, hole, pa, pb, ps), 1.0h); o.depth = 1.0; } return o; }
+    // Over the horizon the one clean sky (26 December, 21:00: playback/sky_pano.py: of each direction the middle one of what thirteen pictures saw there): the scraps behind palms, the hut and the water tank were each picture's own guess at what
+    // it could not see, and where none had one, a plain blue without clouds. a: how surely it is known there (nought where no picture ever saw the sky: the jungle, the hill: as before). From -1 to 41 degrees up. -sky-old: as before
+    static inline half3 sh_sky(half3 was, float2 at, constant RGD &d, texture2d<half> sky) {
+        if (sky.get_width() < 2) return was; const float2 e = float2(at.x / d.ahead.w * 2.0 - 1.0, 1.0 - at.y / d.right.w * 2.0); const float3 l = normalize(d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y);
+        constexpr sampler ss(filter::linear, s_address::repeat, t_address::clamp_to_edge); const half4 c = sky.sample(ss, float2(atan2(l.y, l.x) * 0.15915494 + 1.0, (41.0 - asin(clamp(l.z, -1.0, 1.0)) * 57.2957795) / 42.0)); return mix(was, c.rgb, smoothstep(0.0h, 1.0h, c.a)); }
+    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant float4 &hole [[buffer(3)]], texture2d<half> pa [[texture(1)]], texture2d<half> pb [[texture(2)]], texture2d<half> sky [[texture(3)]], sampler ps [[sampler(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
+        SHE o; if (mean.a > 0.0h) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(w.x) * 0.3048), 0.0, 1.0); } else { o.colour = half4(sh_sky(sh_hole(in.position.xy, d, hole, pa, pb, ps), in.position.xy, d, sky), 1.0h); o.depth = 1.0; } return o; }
     // What stands before it counts (26 December, 09:00). A palm hung in the air beside a pole, its trunk gone: the nearest picture was taken where the pole hides the trunk, so it says "sea" there, for certain and with all the weight; the two
     // beside it, which see the whole trunk, were outvoted. sh_seen asks only whether a thing was in a picture's frame, not whether something stood before it there. So at the very end, against the finished frame's own depth: whatever any of the
     // pictures sees for certain a ninth nearer than what is shown stands before it. No picture can see THROUGH a thing. -no-front: as before
@@ -1567,6 +1573,13 @@ final class Playback {
     private var tagsMissing = 0          // pictures loaded without marks of their own
     /// -no-tags tags-8,tags-9: these sets of marks are not read (which of them took pieces out of the plants).
     private static let tagsLeft: [String] = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-no-tags"), k + 1 < a.count else { return [] }; return a[k + 1].components(separatedBy: ",") }()
+    /// The one clean sky (sky_pano.py): "SKY1", its two sizes, then its points, 4 bytes each.
+    private var oneSky: MTLTexture?
+    private static func readSky(_ device: MTLDevice, _ file: URL) -> MTLTexture? {
+        if LaunchArgs.all.contains("-sky-old") { return nil }; guard let b = try? Data(contentsOf: file), b.count > 12 else { return nil }; let h: [UInt8] = [UInt8](b.prefix(12)); guard h[0] == 0x53, h[1] == 0x4B, h[2] == 0x59, h[3] == 0x31 else { return nil }
+        let w: Int = Int(h[4]) | Int(h[5]) << 8 | Int(h[6]) << 16, k: Int = Int(h[8]) | Int(h[9]) << 8 | Int(h[10]) << 16; guard w > 1, k > 1, w <= 8192, k <= 8192, b.count == 12 + w * k * 4 else { return nil }
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: w, height: k, mipmapped: false); d.usage = .shaderRead; d.storageMode = .shared; guard let t = device.makeTexture(descriptor: d) else { return nil }
+        b.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in if let p = raw.baseAddress { t.replace(region: MTLRegionMake2D(0, 0, w, k), mipmapLevel: 0, withBytes: p + 12, bytesPerRow: w * 4) } }; return t }
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
         for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6", "tags-7", "tags-8", "tags-9", "tags-10"] where !Playback.tagsLeft.contains(name) {
@@ -1621,6 +1634,7 @@ final class Playback {
             for f in [levelFolder.appendingPathComponent("playback-ring"), documents.appendingPathComponent("playback-ring")] where ring.isEmpty { openRing(f) }
         }
         for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where tagAt.isEmpty { openTags(f) }
+        for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where oneSky == nil { oneSky = Playback.readSky(device, f.appendingPathComponent("sky.bin")) }
         if views.isEmpty, k + 1 < LaunchArgs.all.count, LaunchArgs.all[k + 1].hasPrefix("http"), let base = URL(string: LaunchArgs.all[k + 1]) { fetch(from: base, to: kept) }
         do {
             if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
@@ -4037,7 +4051,7 @@ final class Playback {
         if let s = seaSheet, let wet = pipes2[19], !still0 { s.draw(enc, wet, apart ? free : look, axes: ways, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), clock: clock, live: seaIn * oneSea, cloud: gust.y > 1.5 ? gust.w : 0, guess: way.rank ? 4e-4 : 0.012) }
         enc.setFragmentBytes(&ways, length: 48, index: 2)
         var hole = SIMD4<Float>(0, 0, 0, -1), pa: MTLTexture? = blank, pb: MTLTexture? = blank; if let r = real, let (a, b, t) = r.around(SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z)) { let at: SIMD3<Float> = r.stands; hole = SIMD4<Float>(eyeNow.x - at.x, eyeNow.y - at.y, eyeNow.z - at.z - 0.75, t); pa = a; pb = b; enc.setFragmentSamplerState(r.wrap, index: 1) } else { enc.setFragmentSamplerState(sm, index: 1) }
-        enc.setFragmentBytes(&hole, length: 16, index: 3); enc.setFragmentTexture(pa, index: 1); enc.setFragmentTexture(pb, index: 2)
+        enc.setFragmentBytes(&hole, length: 16, index: 3); enc.setFragmentTexture(pa, index: 1); enc.setFragmentTexture(pb, index: 2); enc.setFragmentTexture(oneSky ?? blank, index: 3)
         enc.setDepthStencilState(free); enc.setRenderPipelineState(end); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         if !Playback.noFront, !lean, oneWorld, shotsNow.count > 1 {          // (what stands before it: sn_*)
             enc.setDepthStencilState(dw)
