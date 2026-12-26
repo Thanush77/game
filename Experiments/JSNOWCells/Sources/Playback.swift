@@ -35,6 +35,7 @@
 //                        road's grain and the leaves glittered, and sharpness rose and fell by a third with every picture passed (-pb-mix-old: without)
 //   -old-wind            the wind and the water of the morning: palms swayed 5 to 9 pixels, trunks with them (now: a breath in the leaves while the
 //                        car stands, a third as far and half as fast, nothing while it drives; the water slides two thirds as far)
+//   -no-join-sky         ... and behind the gaps of the first picture the last ones' sky as it is, eight degrees off, in blocks (now: turned: pj_far)
 //   -no-join-sea         ... with the first picture's own still sea and shore (now: the live ones, in its part of the world: ws_next)
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
 //   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
@@ -600,15 +601,17 @@ final class Playback {
     fragment PFO pk_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half e; PFO o = pf_edge_c(in, u, da, db, pic, s, e); half4 k = pk_keep(db, in.position, in.uv, u, frame); o.b = half4(db.rgb, mix(db.a, k.a, e)); return o; }
     // Where the kilometre begins again (26 December). Until then the whole country changed within four tenths of a second, every twelve seconds at 294 km/h: a shelter, palms and a beach came out of nothing beside the road.
     // Now the road goes on: the first picture, set down at the last one's place (Playback.beyond), is there beyond the end from 170 m before it. pj_far: what the last pictures show inside the frame of that one steps back behind all it shows
-    static inline float4 pj_far(float4 p, const device PBQ &q, constant PBU &u, constant float4x4 &frame) {
-        float2 m = float2(q.at.xy) + 0.5 * float(q.at.z) - 0.5 * u.size.xy; float h = max(q.w.x, 0.0); float4 c = frame * float4(m, h, 1.0);
-        if (max(abs(c.x), abs(c.y)) < c.w && c.w > 3.0 * h) { if (c.z > 0.5 && h > 0.0025) return float4(0.0, 0.0, -1.0, 1.0); p.z = p.w - max(p.w - p.z, 0.0) * 0.000244140625 - 1.5e-6 * p.w; } return p; }          // (c.z: that picture is there wholly by now: things there are left out, the sky and the hills stay behind its gaps)
-    vertex PF0 pj_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF0 r; float2 uv; float h; r.position = pj_far(pf_open(pf_at(q, vid, u, false, uv, h), q, u), q, u, frame); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
-    vertex PF0 pj_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF0 r; float2 uv; float h; r.position = pj_far(pf_open(pf_at(q, vid, u, true, uv, h), q, u), q, u, frame); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
-    vertex PF1 pj_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF1 r = pf_backs(quads[vid >> 2], vid, u); r.position = pj_far(r.position, quads[vid >> 2], u, frame); return r; }
-    vertex PF2 pj_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF2 r = pf_edge(quads[vid >> 2], vid, u, false); r.position = pj_far(r.position, quads[vid >> 2], u, frame); return r; }
-    vertex PF2 pj_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF2 r = pf_edge(quads[vid >> 2], vid, u, true); r.position = pj_far(r.position, quads[vid >> 2], u, frame); return r; }
-    vertex PF3 pj_sea(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF3 r = pf_seas(quads[vid >> 2], vid, u); r.position = pj_far(r.position, quads[vid >> 2], u, frame); return r; }
+    // (26 December, 06:00: frame[1]: this picture's own sky, turned as the sky of the first picture is as it stands there. The road runs eight degrees otherwise at the two ends, and every gap behind a palm of the first picture showed other clouds, in blocks and white rims)
+    static inline float4 pj_far(float4 p, const device PBQ &q, constant PBU &u, constant float4x4 *frame, float2 uv, float at) {
+        float2 m = float2(q.at.xy) + 0.5 * float(q.at.z) - 0.5 * u.size.xy; float h = max(q.w.x, 0.0); float4 c = frame[0] * float4(m, h, 1.0); bool whole = c.z > 0.5, sky = whole && h <= 0.0025;
+        if (sky && frame[1][3].w != 0.0) p = frame[1] * float4((uv - 0.5) * u.size.xy, at, 1.0);
+        if (sky || (max(abs(c.x), abs(c.y)) < c.w && c.w > 3.0 * h)) { if (whole && !sky) return float4(0.0, 0.0, -1.0, 1.0); p.z = p.w - max(p.w - p.z, 0.0) * 0.000244140625 - 1.5e-6 * p.w; } return p; }          // (c.z: that picture is there wholly by now: things there are left out, the sky and the hills stay behind its gaps)
+    vertex PF0 pj_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 *frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF0 r; float2 uv; float h; r.position = pj_far(pf_open(pf_at(q, vid, u, false, uv, h), q, u), q, u, frame, uv, h); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
+    vertex PF0 pj_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 *frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF0 r; float2 uv; float h; r.position = pj_far(pf_open(pf_at(q, vid, u, true, uv, h), q, u), q, u, frame, uv, h); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
+    vertex PF1 pj_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 *frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF1 r = pf_backs(quads[vid >> 2], vid, u); r.position = pj_far(r.position, quads[vid >> 2], u, frame, r.uv, max(quads[vid >> 2].w.x, 0.0)); return r; }
+    vertex PF2 pj_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 *frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF2 r = pf_edge(quads[vid >> 2], vid, u, false); r.position = pj_far(r.position, quads[vid >> 2], u, frame, r.uv, max(quads[vid >> 2].w.x, 0.0)); return r; }
+    vertex PF2 pj_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 *frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF2 r = pf_edge(quads[vid >> 2], vid, u, true); r.position = pj_far(r.position, quads[vid >> 2], u, frame, r.uv, max(quads[vid >> 2].w.x, 0.0)); return r; }
+    vertex PF3 pj_sea(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 *frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) { PF3 r = pf_seas(quads[vid >> 2], vid, u); r.position = pj_far(r.position, quads[vid >> 2], u, frame, r.uv, max(quads[vid >> 2].w.x, 0.0)); return r; }
     // (what lies behind that picture's own things: what another view saw of the sky, the hills and the sea stands where it is; its mere guesses, leaves smeared over the sky when seen from so far before it, only where nothing else is)
     vertex PF1 pj_backfar(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF1 r = pf_backs(q, vid, u); if ((q.at.w & 7) != 3 || q.w.x > 0.008) r.position.z = r.position.w * (1.0 - 6e-7); return r; }
     // ... and that first picture, laid over both views' colours by how much of it there is by now (much)
@@ -2145,6 +2148,8 @@ final class Playback {
     private static let fillKey = 4096, keepKey = 1024, joinKey = 8192, nextKey = 16384, keepers: [String: String] = ["pf_plain_f": "pk_plain_f", "pf_cut_f": "pk_cut_f", "pf_edge_f": "pk_edge_f"]
     /// The road goes on where the kilometre begins again. -no-join: the last frame dissolves into the first within 0.4 s, as before 26 December
     static let joins: Bool = !LaunchArgs.all.contains("-no-join")
+    /// ... with the last pictures' sky turned as its own is, behind its gaps. -no-join-sky: as it was
+    private static let joinSky: Bool = !LaunchArgs.all.contains("-no-join-sky")
     /// ... with its own live sea and beach. -no-join-sea: with the picture's
     private static let joinSea: Bool = !LaunchArgs.all.contains("-no-join-sea")
     private var joinNow: Float = 0, joinAt: Double = 0, joinSeen: Double = -9
@@ -2422,6 +2427,7 @@ final class Playback {
             c0.z = z * c0.w; c1.z = z * c1.w; c2.z = z * c2.w - u.p.z * u.p.w; c3.z = z * c3.w
             u.clip = simd_float4x4(columns: (c0, c1, c2, c3)); return u
         }
+        var skyFrame: Frame? = nil          // (the last pictures' sky, turned)
         var joining: (View, Frame, simd_float4x4)? = nil          // (the first picture beyond the end, its frame for the view being drawn)
         /// The kinds `from` to `upTo` of a sorted view that the frame can show; rims: 0 without the picture's rim, 1 the rim alone, 2 both.
         func sorted(_ h: Held, _ u: U, _ frame: Frame?, _ from: Int, _ upTo: Int, rims: Int, to: Int, keep: Frame? = nil) {
@@ -2450,7 +2456,7 @@ final class Playback {
                     pieces(run, runEnd - run)
                 }
                 for k in lo..<hi {
-                    let q: Part = h.parts[k]; if let f = frame, !f.shows(q) { continue }; if let o = only, !o(q) { continue }; if let g = gone, g.holds(q) { continue }
+                    let q: Part = h.parts[k]; if let f = frame, !f.shows(q) { if !bare, q.h0 <= 0.0025, let t = skyFrame, t.shows(q) {} else { continue } }; if let o = only, !o(q) { continue }; if let g = gone, g.holds(q) { continue }
                     if run >= 0 && q.first - runEnd <= (only == nil ? 40 : 0) { runEnd = q.first + q.count; continue }          // (a few hidden pieces between two seen blocks cost less than another draw)
                     send(); run = q.first; runEnd = q.first + q.count
                 }
@@ -2506,7 +2512,11 @@ final class Playback {
                 guard let h = h, h.starts.count == 17 else { return }
                 var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
                 var safe: Frame? = nil; if to == 3, from != 5, Playback.keepNear, new { let x: (simd_float4x4, Frame) = ahead(v, in: vb); var m: simd_float4x4 = x.0; enc.setFragmentBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 2); safe = x.1 }
-                if let j = joining { let x: (simd_float4x4, Frame) = ahead(v, in: j.0, 0.96); joining = (j.0, x.1, x.0); var m: simd_float4x4 = x.0; m.columns.3.z = joinNow >= 1 ? 1 : 0; enc.setVertexBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 3) }
+                if let j = joining { let x: (simd_float4x4, Frame) = ahead(v, in: j.0, 0.96); joining = (j.0, x.1, x.0); var m: [simd_float4x4] = [x.0, simd_float4x4()]; let whole: Bool = joinNow >= 1; m[0].columns.3.z = whole ? 1 : 0; skyFrame = nil
+                    if whole, Playback.joinSky {          // (this view as it would see its sky if it were turned the way the first picture is)
+                        let o: View = views[0]; let there: simd_float3x3 = simd_float3x3(columns: (j.0.right, j.0.up, j.0.forward)), here: simd_float3x3 = simd_float3x3(columns: (o.right, o.up, o.forward)); let turn: simd_float3x3 = there * here.transpose
+                        let w: View = View(name: v.name, s: v.s, pos: v.pos, right: turn * v.right, up: turn * v.up, forward: turn * v.forward, front: v.front, edge: v.edge, back: v.back); m[1] = scene(w, nearer).clip; skyFrame = Frame(m[1], vp) }
+                    enc.setVertexBytes(&m, length: 128, index: 3) }
                 sorted(h, u, way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil, from, upTo, rims: rims, to: to, keep: safe)
             }
             /// Past the rim of both views: from the two pictures before them, the parts that the view behind does not hold.
