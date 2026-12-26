@@ -1,5 +1,12 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 18:35. ON THE IPHONE: v64 (8edd6d9).
+- Andrew, 17:33, on v61: the camera stuck and jumped while he swiped. True: Playback.rest and the snap while the finger was down. Gone: the camera follows the finger evenly (54 to 65 degrees a second over the whole circle, film 20261226-174537; -rests: as from 16:09 to 17:33). Only after the finger is off the screen and the car stands does it glide to where a picture was taken (-no-snap).
+- Blinking while swiping: pictures come and go softly and are seven at most (-fills-hard, -shots-fixed 9: before). Whole circle at 325 m: largest change in one frame 8.5 % of the picture before, 1.4 % with five and softly. Five left larger holes than nine: seven is the middle, not yet filmed.
+- Pale blocks in the jungle: holes where a bend sign was taken out, filled with the live sea's haze. Now the shade under the plants (co_round).
+- Straight ahead at 40 km/h (film v4, v5 of 20261226-174537): no late loading; with and without the marks of 25 and 26 December the same.
+- STILL SMUDGED: turned views between the six ways pictures were taken (47 degrees apart, up to 2 m from the nearest one): fences, near leaves, stones. Needs pictures: seven more ways (36 95.5 142.5 189.5 236.5 283.5 333), every six metres, 1169 pictures, 4.5 minutes each on a free machine, 18 at once: about 5 hours. Then pack, marks, phone. Andrew has been asked.
+
 STATE 26 December, 17:20 (graphics only, by Andrew's order of 16:07 and 16:57). ON THE IPHONE: v60 (143f8f65), started with -look 0. BUILDING: v61 (eb1ece30).
 - Taken out (Andrew, 16:43 and 16:57: "remove the new dark green", "before 25 dec everything was nice"): the darker leaves (LEAF_DARK 0; -leaves 0.3) and the film curve of 25 December (-look, now 0; -look 1).
 - Sea: deeper blue far out, clearer turquoise, more of each wave breaks, higher waves near the sand; sand without the long smears. Seen in the local renderer (/tmp/sv/sv.py) and in the film 20261226-170910.
