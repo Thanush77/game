@@ -2116,6 +2116,8 @@ final class DriveMode {
     private static let slowReturn = LaunchArgs.all.contains("-slow-return")
     /// -turned-old: the camera behind a car that stands across the road goes over the rail, as before 26 December, 08:40
     private static let turnedOld = LaunchArgs.all.contains("-turned-old")
+    /// Parked, the camera beside the car goes the last step to where a picture was really taken: from there it is seen as it was taken, whole; from in between two it is put together out of both (a plant twice over, fences in splinters). -no-snap: as before
+    static let snapEye = !LaunchArgs.all.contains("-no-snap")
     /// -stand-turned DEG: wherever the car is put it stands turned so far to the left of the road (for films: -crawl 0)
     private static let standTurned: Float = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-stand-turned"), k + 1 < a.count, let x = Float(a[k + 1]) { return x * Float.pi / 180 }; return 0 }()
     private static let arrows = LaunchArgs.all.contains("-arrows"); private var arrowClock: Float = 0
@@ -2150,6 +2152,7 @@ final class DriveMode {
     /// Sparks off the rail: asked for this frame (the car is against it), and as shown.
     private var sparkWant: Float = 0, sparkNow: Float = 0
     private var lookSeen: Float = 0, lookPush: Float = 0, lookBefore: Float = 0, lookBack: Float = 0          // the swipe as the camera follows it, how fast it goes on by itself, how fast the camera comes back
+    private var spotGap = SIMD3<Float>(repeating: 0)          // (how far the parked camera is moved to the place of the nearest picture)
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, fovSoft: Float = 0, started = false
     /// The chase camera since 24 December, afternoon (-old-camera: the one before).
     private let chase = DriveEye(), newCamera: Bool = DriveCar.feel("-old-camera")
@@ -2741,6 +2744,16 @@ final class DriveMode {
                 let quick: Float = DriveCar.clamp((sp - 12) / 12, 0, 1) * max(0, 1 - swing / 0.06) * (1 - free); if quick > 0 { camera.yaw += pb.inside(eye: eye, yaw: camera.yaw, fov: fov) * quick }
             }
             if seenOnly { camera.pitchUp -= pb.overTop(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), yaw: camera.yaw, pitch: camera.pitchUp, fov: fov) }          // (never past the upper edge of the pictures round the car)
+        }
+        if chasing, seenOnly, DriveMode.snapEye, let pb = Playback.shared {
+            let at: SIMD3<Float> = camera.eye * (1 / inchesPerMetre); let away: Float = DriveCar.clamp((abs(turned) - 0.35) / 0.35, 0, 1), still: Float = 1 - DriveCar.clamp((sp - 0.5) / 2.5, 0, 1), calm: Float = 1 - DriveCar.clamp((abs(lookPush) - 0.4) / 1.4, 0, 1)
+            let much: Float = away * still * calm; var goal = SIMD3<Float>(repeating: 0); if much > 0.001, let spot = pb.spot(eye: at) { goal = (spot - at) * much }
+            spotGap += (goal - spotGap) * (1 - exp(-dt * 6))
+            if simd_length(spotGap) > 0.002 {
+                let c = SIMD3<Float>(car.pos.x, car.pos.y, car.z + 0.5), a: SIMD3<Float> = c - at, b: SIMD3<Float> = a - spotGap
+                let ya: Float = atan2(a.y, a.x), yb: Float = atan2(b.y, b.x), la: Float = max(0.5, sqrt(a.x * a.x + a.y * a.y)), lb: Float = max(0.5, sqrt(b.x * b.x + b.y * b.y))
+                camera.yaw += atan2(sin(yb - ya), cos(yb - ya)); camera.pitchUp += atan2(b.z, lb) - atan2(a.z, la); camera.eye += spotGap * inchesPerMetre
+            }
         }
         // (26 December: where the kilometre begins again the road runs on without a dissolve; there the camera hung nine centimetres further behind the car from one frame to the next, for the road lies a little differently under them, and the car twitched by ten pixels.
         // The camera stays to the car as it was and takes that up within half a second. -no-join-hold: as it comes)

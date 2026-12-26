@@ -213,8 +213,8 @@ final class Playback {
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let rimSay: String = (LaunchArgs.all.contains("-no-join-rim") ? "#define PJ_OPEN false\n" : "") + (LaunchArgs.all.contains("-no-join-shore") ? "#define PJ_GUESS false\n" : "")
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
-    /// -look X: how much of the film's curve and colours (lk_frag) the finished picture gets (1; 0: as the pictures are).
-    private static let look: Float = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-look"), k + 1 < a.count, let x = Float(a[k + 1]) else { return 1 }; return max(0, min(1.5, x)) }()
+    /// -look X: how much of the film's curve and colours (lk_frag) the finished picture gets (0, as the pictures are; 1: as from 25 December to the 26th).
+    private static let look: Float = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-look"), k + 1 < a.count, let x = Float(a[k + 1]) else { return 0 }; return max(0, min(1.5, x)) }()          // (0 since 26 December, 17:00, Andrew: "before 25 dec everything was nice, please remove them". It made shade deeper and leaves darker)
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
@@ -3441,6 +3441,7 @@ final class Playback {
     static var placeNow = 0
     /// How far beside the driving pictures' own way the camera may be, slow or standing, before the pictures round the car take over (m). 0.4 until 26 December, 17:00: those are drawn twice as large, and a car a little beside the middle of its lane stood
     /// among ragged palms; the driving pictures of the 26th were taken from the camera's own way and have what lies behind things. -apart X
+    private static let besideOld: Bool = LaunchArgs.all.contains("-beside-old")
     private static let apartMost: Float = { let a = LaunchArgs.all; if let i = a.firstIndex(of: "-apart"), i + 1 < a.count, let x = Float(a[i + 1]) { return x }; return 1.3 }()
     private var apartNow = false; private var ringAbsent: [String: Double] = [:]          // (not here yet, still on its way from Telegram: looked for again after a second and a half)
     private func loadRing(_ v: View, turn: Bool, size sz: (Int, Int) = (0, 0)) {
@@ -3883,6 +3884,15 @@ final class Playback {
         if !noFarRow { for q in leftPlaces where abs(q.at.x - car.x) < 7 && abs(q.at.y - car.y) < 7 { let was: Float = bd; look(q.at, true) { for n in q.names where ringHeld[n] == nil { return false }; return true }; if bd < was { oneSide = 0 } } }
         onePlace = best; return best
     }
+    /// Where the leading place's picture nearest to `eye` was taken (Drive.swift, snapEye); nil: none within three metres, or at the lap line.
+    func spot(eye: SIMD3<Float>) -> SIMD3<Float>? {
+        guard !ring.isEmpty, ringReady, !ringOld else { return nil }; let k: Int = ringPlace(Playback.around.car).0; lock.lock(); defer { lock.unlock() }
+        guard let one = onePlace, oneSide == 0 else { return nil }; var best: SIMD3<Float>? = nil, bd: Float = 3.0
+        func look(_ q: RingView) { let d: Float = simd_distance(SIMD2<Float>(q.v.pos.x, q.v.pos.y), SIMD2<Float>(eye.x, eye.y)); if d < bd { bd = d; best = q.v.pos } }
+        if one.left { for q in farRow where !q.v.name.hasPrefix("r9") && q.v.forward.z > -0.6 && simd_distance(SIMD2<Float>(q.car.x, q.car.y), one.at) < 0.2 { look(q) } }
+        else { for j in max(0, k - 2)..<min(ring[0].count, k + 3) where simd_distance(SIMD2<Float>(ring[0][j].car.x, ring[0][j].car.y), one.at) < 0.2 { for i in 0..<(ring.count - ringLow) where j < ring[i].count { look(ring[i][j]) } } }
+        return best
+    }
     private var oneWorld = true, oneFirst = 0, oneTop: Float = 1, oneSea: Float = 1          // (is only one side of the line on the screen, and how much of what is there is this side's)
     private var oneSide = 0          // (which side of the line the leading place lies on: hop)
     /// Are the last place and the first one here all the way round? (With the lock held.)
@@ -3911,7 +3921,7 @@ final class Playback {
         guard !farRow.isEmpty, !noFarRow else { return 0 }
         let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right)
         // (at speed only from 1.3 m on: the road's own two views bear that much and cost a third. Since the far lane has its pictures everywhere, a hand's breadth to the left was enough for the dear way of drawing: 82 frames a second at 300 km/h, 25 December, 08:58. -beside-near: as before)
-        let quick: Float = Playback.besideNear ? 0 : max(0, min(1, (abs(speed) - 8) / 12)); let from: Float = 0.3 + 1.0 * quick; if left < from { return 0 }
+        let quick: Float = Playback.besideNear ? 0 : max(0, min(1, (abs(speed) - 8) / 12)); let from: Float = Playback.besideOld ? 0.3 + 1.0 * quick : 1.0 + 1.3 * quick; if left < from { return 0 }          // (26 December, 17:00: 0.3 and 1.3. From 234 to 302 km/h a car 1.2 m to the left of its lane was shown the older pictures of the far row at 58 % sharpness, and then the new ones again: like pictures that load late. -beside-old)
         lock.lock(); let there: Bool = farRow.contains { $0.v.name.hasPrefix("r9") && abs($0.v.pos.x - p.x) < 7 && abs($0.v.pos.y - p.y) < 7 && ringHeld[$0.v.name] != nil }; lock.unlock(); if !there { return 0 }
         let x: Float = min(1, (left - from) / 0.9); return x * x * (3 - 2 * x)
     }
