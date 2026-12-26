@@ -201,7 +201,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-rim-drawn") ? "#define RIM_DRAWN\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-rim-drawn") ? "#define RIM_DRAWN\n" : "") + (LaunchArgs.all.contains("-no-sky-map") ? "#define NO_SKY_MAP\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -544,12 +544,15 @@ final class Playback {
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
     // (u.up.w: what a picture guesses behind something lies three hundredths deeper than the sea's level, so that water it does see is never hidden by a guess at the same place)
     static inline PF1 pf_backs(const device PBQ &q, uint vid, constant PBU &u) {
-        PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) { r.position = pf_level(r.position, q, vid, u, uv, h); r.position.z += 0.03 * u.up.w * u.p.z * u.p.w * h; } r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : (q.w.x + abs(q.w.y) + abs(q.w.z) <= 0.0 ? -1.0h : 0.0h); return r; }          // (wet under nought: the sky, sh_sky)
+        PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) { r.position = pf_level(r.position, q, vid, u, uv, h); r.position.z += 0.03 * u.up.w * u.p.z * u.p.w * h; } r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : (q.w.x < 5e-5 ? -1.0h : 0.0h); return r; }          // (wet under nought: the sky, sh_sky; a guess further off than twenty kilometres is a mean of sky and hill, and mostly the smear of a leaf)
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_backs(quads[vid >> 2], vid, u); }
     // (the same, 64 times as far off in the depth test: whatever this picture sees in front hides it before it is shaded; sh_far_f takes the 64 out again)
     vertex PF1 pf_farback(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF1 r = pf_backs(quads[vid >> 2], vid, u); r.position.z = r.position.w - (r.position.w - r.position.z) * 0.015625; return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
         PF2 r; float2 uv; float h; bool wet = (q.at.w >> 3) == 2; float4 at = pf_at(q, vid, u, wind, uv, h); if (wet) at = pf_level(at, q, vid, u, uv, h); r.position = pf_open(at, q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
+        #if !defined(NO_SKY_MAP)
+        if (r.side > 0.0h && q.w.x + abs(q.w.y) + abs(q.w.z) <= 0.0) r.position.z = r.position.w * (1.0 - 4e-6);          // (the nearer half of a square is sky itself: its further half can only be sky too. Before what is guessed there; sh_edge_f fills the whole square)
+        #endif
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
     vertex PF2 pf_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false); }
     vertex PF2 pf_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true); }
@@ -934,7 +937,7 @@ final class Playback {
     static inline half3 sh_sky(half3 c, bool is, float2 at, constant RGD &d, constant float4 *k, texture2d<half> sky) {
         if (!is || k[1].x < 0.5) return c; constexpr sampler q(filter::linear, address::clamp_to_edge); const float3 v = d.ahead.xyz + d.right.xyz * (at.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - at.y / d.right.w * 2.0);
         const half4 m = sky.sample(q, float2(fract(atan2(v.y, v.x) * 0.15915494 - k[0].x + 1.0) * k[0].y, (k[0].z - atan2(v.z, length(v.xy))) * k[0].w), level(0.0)); return mix(c, m.rgb, m.a); }
-    static inline bool sh_open(float z) { return z > 1.0 - 1e-6; }          // (1/depth is nought: further than 200 km)
+    static inline bool sh_open(float z) { return z > 1.0 - 6e-6; }          // (1/depth is nought)
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         if (in.gain < -0.5h) { SHO o; o.c = half4(0.0h); o.w = half2(0.0h); return o; }          // (a veil: here a bend sign was taken out. What it hid this picture does not know: it shows nothing, and lets nothing of its own behind it through. clean.py, mark 4; -no-veil)
         return sh_put(sh_sky(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
@@ -961,7 +964,11 @@ final class Playback {
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(1.0 - (1.0 - in.position.z) * 64.0)); }
     fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0);
+        #if !defined(NO_SKY_MAP)
+        if (sh_open(in.position.z)) e = 1.0;          // (sky before sky: through the holes of its alpha, which mean nothing there, single dots of other pictures' leaves were seen, whole patches of black and grey specks)
+        #endif
+        if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
         float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = sh_sky(cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
         #if !defined(BEACH_OLD)
