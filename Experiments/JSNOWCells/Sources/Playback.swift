@@ -39,6 +39,7 @@
 //   -no-join-sea         ... with the first picture's own still sea and shore (now: the live ones, in its part of the world: ws_next)
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
 //   -no-join-rim         ... with a dark bar across the road from 11 m before the line on, along the rim of the first picture, as before 26 December, noon (pj_lay)
+//   -no-join-shore       ... with the first picture's dark guesses hung over the sand beside its shelter, in blocks, from 25 m before the line on
 //   -shot-join           (off: not proven yet) with the camera turned, where the kilometre begins again, the places of the beginning stand beyond the end and those of the end before the beginning, and one side gives way to the other (hop). Without it the
 //                        last frame before the line lies over the first ones after it for up to 0.4 s, two cars one through the other. In the cloud's films of 26 December, 14:37, squares of the beginning's palms stood in the end's sky for a third of a second
 //   -fills-soft          (off: not proven yet) standing or below 29 km/h, looking round, pictures come into the choice and fall out of it over a fifth of a second instead of in one frame (come, glideSaw)
@@ -209,7 +210,7 @@ final class Playback {
     private static let leaves: String = leavesSay + rimSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-beach-noon") ? "#define BEACH_NOON\n" : "") + (LaunchArgs.all.contains("-sea-short") ? "#define SEA_SHORT\n" : "") + (LaunchArgs.all.contains("-old-fringe") ? "#define FRINGE_OLD\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
-    private static let rimSay: String = LaunchArgs.all.contains("-no-join-rim") ? "#define PJ_OPEN false\n" : ""
+    private static let rimSay: String = (LaunchArgs.all.contains("-no-join-rim") ? "#define PJ_OPEN false\n" : "") + (LaunchArgs.all.contains("-no-join-shore") ? "#define PJ_GUESS false\n" : "")
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
     /// -look X: how much of the film's curve and colours (lk_frag) the finished picture gets (1; 0: as the pictures are).
     private static let look: Float = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-look"), k + 1 < a.count, let x = Float(a[k + 1]) else { return 1 }; return max(0, min(1.5, x)) }()
@@ -662,10 +663,13 @@ final class Playback {
     #ifndef PJ_OPEN
     #define PJ_OPEN true
     #endif
-    static inline PFO pj_lay(half3 c, half t, half4 da, half4 db, float much) {
-        half k = half(much) * smoothstep(0.0h, 0.5h, t); half3 a = da.a < 0.02h ? db.rgb : da.rgb, b = db.a < 0.02h ? da.rgb : db.rgb; if (PJ_OPEN && da.a < 0.02h && db.a < 0.02h) a = b = c; PFO o; o.a = half4(mix(a, c, k), max(da.a, k)); o.b = half4(mix(b, c, k), max(db.a, k)); return o; }
+    #ifndef PJ_GUESS
+    #define PJ_GUESS true
+    #endif
+    static inline PFO pj_lay(half3 c, half t, half4 da, half4 db, float much, half sure = 1.0h) {
+        half k = half(much) * smoothstep(0.0h, 0.5h, t); half3 a = da.a < 0.02h ? db.rgb : da.rgb, b = db.a < 0.02h ? da.rgb : db.rgb; if (PJ_OPEN && da.a < 0.02h && db.a < 0.02h) a = b = c; PFO o; o.a = half4(mix(a, c, k), max(da.a, k * sure)); o.b = half4(mix(b, c, k), max(db.a, k * sure)); return o; }
     fragment PFO pj_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float &much [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PFO o = pf_plain_c(in, u, pic, s); return pj_lay(o.a.rgb, o.a.a, da, db, much); }
-    fragment PFO pj_back_f(PF1 in [[stage_in]], constant float &much [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pj_lay(pic.sample(s, in.uv).rgb, t, da, db, much); }
+    fragment PFO pj_back_f(PF1 in [[stage_in]], constant float &much [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pj_lay(pic.sample(s, in.uv).rgb, t, da, db, much, PJ_GUESS && in.trust < 0.5h ? 0.2h : 1.0h); }          // (what it merely guesses behind its shelter says so: the live beach goes over it, below)
     fragment PFO pj_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float &much [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PFO o = pf_cut_c(in, u, pic, s); return pj_lay(o.a.rgb, o.a.a, da, db, much); }
     fragment PFO pj_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float &much [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pj_lay(pb_sea(in.uv, in.sea, u, pic, s), t, da, db, much); }
     fragment PFO pj_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float &much [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half e; PFO o = pf_edge_c(in, u, da, db, pic, s, e); half k = half(much); if (pf_rim) k *= smoothstep(0.0h, 0.5h, half(sqrt(pb_rim(in.uv)))); if (PJ_OPEN && da.a < 0.02h && db.a < 0.02h) { da.rgb = o.a.rgb; db.rgb = o.b.rgb; } o.a = half4(mix(da.rgb, o.a.rgb, k), max(da.a, o.a.a * k)); o.b = half4(mix(db.rgb, o.b.rgb, k), max(db.a, o.b.a * k)); return o; }
@@ -2287,7 +2291,7 @@ final class Playback {
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.smearWarm(format)
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("ws_vert", "ws_guess"), ("ws_vert", "ws_over"), ("ws_next", "ws_frag"), ("ws_next", "ws_other"), ("ws_next", "ws_over"), ("pb_full", "lk_frag")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("ws_vert", "ws_guess"), ("ws_vert", "ws_over"), ("ws_next", "ws_frag"), ("ws_next", "ws_other"), ("ws_next", "ws_over"), ("ws_next", "ws_guess"), ("pb_full", "lk_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -2691,8 +2695,8 @@ final class Playback {
             return (m, turn.transpose * (lastPlace - v.pos) + o.pos)
         }
         /// The live sea and beach of the kilometre's beginning, as that lies beyond the end.
-        func seaBeyond(_ v: View, _ frag: String) {
-            guard let s = seaSheet, let look = depthLook, let p = pipe("ws_next", frag, format) else { return }
+        func seaBeyond(_ v: View, _ frag: String, _ state: MTLDepthStencilState? = nil) {
+            guard let s = seaSheet, let look = state ?? depthLook, let p = pipe("ws_next", frag, format) else { return }
             let o: View = views[0], to: (simd_float4x4, SIMD3<Float>) = thither(v), m: simd_float4x4 = to.0, eye: SIMD3<Float> = to.1; let wide: Float = tanH * 0.97, f: SIMD2<Float> = simd_normalize(SIMD2<Float>(o.forward.x, o.forward.y)); let within: [SIMD4<Float>] = [SIMD4<Float>(o.pos, 0), SIMD4<Float>(f.x, f.y, 0, 0), SIMD4<Float>(o.right * wide, 0)]
             s.lay(enc, p, look, vp: m, axes: Playback.axes(m, Float(target.width), Float(target.height)), eye: eye, clock: clock, live: seaIn * joinNow, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22, within: within); enc.setDepthStencilState(dw)
         }
@@ -2833,6 +2837,8 @@ final class Playback {
                 joining = nil; let to: (simd_float4x4, SIMD3<Float>) = thither(n.0); var u = scene(views[0], 1, by: to.0); u.eye = SIMD4<Float>(to.1, eyeNow.w); let lift: Float = 0.002; u.p.y -= lift; u.clip.columns.0.z -= lift * u.clip.columns.0.w; u.clip.columns.1.z -= lift * u.clip.columns.1.w; u.clip.columns.2.z -= lift * u.clip.columns.2.w; u.clip.columns.3.z -= lift * u.clip.columns.3.w
                 enc.setDepthStencilState(dw); say(&u); var much: Float = joinNow; enc.setFragmentBytes(&much, length: 4, index: 2); enc.setFragmentTexture(n.1.picture, index: 0); let shown = Frame(u.clip, to.0, bend: Bend.off ? nil : Bend(u))
                 sortedRuns(n.1, shown, 0, 4, rims: 2, to: 0, own: Playback.nextKey, nil); enc.setFragmentTexture(n.1.behind, index: 0); sortedRuns(n.1, shown, 5, 5, rims: 2, to: 0, own: Playback.nextKey, nil); enc.setFragmentTexture(n.1.picture, index: 0); sortedRuns(n.1, shown, 6, 7, rims: 2, to: 0, own: Playback.nextKey, nil)
+                // (left of the shelter, from 25 m before the line on, one looks past it on to sand and sea that the first picture never saw: dark green blocks hung there, its guess. There is the live shore itself. -no-join-shore: as before)
+                if laid, seaDone, Playback.joinSea, joinNow >= 1, !LaunchArgs.all.contains("-no-join-shore"), let far = depthFar { seaBeyond(n.0, "ws_guess", far) }
                 if laid, seaDone, Playback.joinSea { seaBeyond(n.0, "ws_frag"); seaBeyond(n.0, "ws_other") }
             }
         }
