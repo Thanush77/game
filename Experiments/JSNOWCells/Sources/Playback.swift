@@ -87,6 +87,8 @@
 //   -pb-no-even          the mix of two pictures is softer in its middle than at its ends (dull)
 //   -shots-near          swung round below some 65 km/h, whatever was taken nearest to the camera leads, as before 25 December, 20:00 (now: the pictures taken round the car's nearest place, wherever the camera looks: chooseShots)
 //   -shots-mixed         two pictures that disagree how far off a thing is are mixed there all the same, as before (now: the one that counts more alone: sh_lay)
+//   -no-sky-map          standing, slow or swung round: the sky as each picture has it, with green, grey and pink scraps of leaves beside every crown, as before 26 December, 14:00 (now one sky for all, made from all the pictures: sky.bin, playback/sky.py, sh_sky; without the file as before)
+//   -rim-drawn           ... and a picture's last row and column drawn out beyond its own frame stand as if they had been seen: streaked strips, half palms, as before 26 December, 14:00 (now they count only where nothing else is: sh_plain)
 //   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
 //   -old-load            pictures are read, sorted and put on the GPU as before 25 December, 20:10 (files mapped, keys compared, new buffers, the GPU's list renewed for each); -check-load: each is sorted both ways and compared (playback.loading.unlike)
 //   -car-pictures        the car's own pictures along the road are read though the car is lit live (they were a quarter of the road's bytes, for nothing); without them the whole road stays in memory again
@@ -199,7 +201,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-rim-drawn") ? "#define RIM_DRAWN\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -542,7 +544,7 @@ final class Playback {
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
     // (u.up.w: what a picture guesses behind something lies three hundredths deeper than the sea's level, so that water it does see is never hidden by a guess at the same place)
     static inline PF1 pf_backs(const device PBQ &q, uint vid, constant PBU &u) {
-        PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) { r.position = pf_level(r.position, q, vid, u, uv, h); r.position.z += 0.03 * u.up.w * u.p.z * u.p.w * h; } r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
+        PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) { r.position = pf_level(r.position, q, vid, u, uv, h); r.position.z += 0.03 * u.up.w * u.p.z * u.p.w * h; } r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : (q.w.x + abs(q.w.y) + abs(q.w.z) <= 0.0 ? -1.0h : 0.0h); return r; }          // (wet under nought: the sky, sh_sky)
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_backs(quads[vid >> 2], vid, u); }
     // (the same, 64 times as far off in the depth test: whatever this picture sees in front hides it before it is shaded; sh_far_f takes the 64 out again)
     vertex PF1 pf_farback(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF1 r = pf_backs(quads[vid >> 2], vid, u); r.position.z = r.position.w - (r.position.w - r.position.z) * 0.015625; return r; }
@@ -918,38 +920,50 @@ final class Playback {
     // and a trunk that both see is one's alone; not less towards the rim itself: the others come in there only where it shows nothing)
     static inline float sh_plain(float2 uv, float2 dx, float2 dy, constant float4 &g) {
         float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q), least = m - sqrt(max(m * m - (p * q - c * c), 0.0));          // (the picture's pixels to one of the screen's, along the way where they are fewest, squared)
+        #if !defined(RIM_DRAWN)
+        if (rg_rim && any(abs(uv - 0.5) > 0.5)) return 2e-5;          // (beyond the picture's own frame: its last row drawn out, up to 58 pixels far, for the squares do not end where it does. A leader there still counted a third as much as in its middle, and a streaked strip hid the palm that the next picture has there. -rim-drawn)
+        #endif
         const bool leads = g.z > 1.5; const float loss = leads ? g.z - 2.0 : g.z, t = 2.0 * uv.x - 1.0;
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), loss) * (rg_rim ? max(rg_rimmed(uv), leads ? max(0.5 * loss, 1e-4) : 1e-4) : 1.0) * (leads ? 1.0 - 0.6 * loss * t * t : 1.0); }
     static inline SHO sh_put(half3 c, float w, half near) { SHO o; o.c = half4(c, sh_root(w)); o.w = half2(0.0h, near); return o; }
-    fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+    // One sky for all of them (26 December, 13:00). Andrew: "all the assets have messed up images around them". The pictures come packed, and where a leaf stands before the sky its block has bled into it: every crown has a rim of green, grey and
+    // pink scraps in the sky's own pieces, and from another place than the picture's they hang in the open sky as crumbs, bars and smears (of the sky's squares with a leaf in them one pixel in twelve is off by more than 12 of 255). But the sky
+    // is the same in every picture of the course: laid over one another by direction, 40 to 100 of them agree within half a step of 255. So its colour is read from that one picture of it (playback/sky.py: sky.bin), wherever a picture says
+    // that it sees the sky, for certain or by guess; what stands before it comes over it as before. Where too few pictures saw the sky (behind the jungle, right above the hills) its alpha falls to nought and the picture's own stays.
+    // k[0]: where it begins (turns, from the x axis), one over its width (turns), its top (radians up), one over its height; k[1].x: 1: there is one. -no-sky-map: as before
+    static inline half3 sh_sky(half3 c, bool is, float2 at, constant RGD &d, constant float4 *k, texture2d<half> sky) {
+        if (!is || k[1].x < 0.5) return c; constexpr sampler q(filter::linear, address::clamp_to_edge); const float3 v = d.ahead.xyz + d.right.xyz * (at.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - at.y / d.right.w * 2.0);
+        const half4 m = sky.sample(q, float2(fract(atan2(v.y, v.x) * 0.15915494 - k[0].x + 1.0) * k[0].y, (k[0].z - atan2(v.z, length(v.xy))) * k[0].w), level(0.0)); return mix(c, m.rgb, m.a); }
+    static inline bool sh_open(float z) { return z > 1.0 - 1e-6; }          // (1/depth is nought: further than 200 km)
+    fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         if (in.gain < -0.5h) { SHO o; o.c = half4(0.0h); o.w = half2(0.0h); return o; }          // (a veil: here a bend sign was taken out. What it hid this picture does not know: it shows nothing, and lets nothing of its own behind it through. clean.py, mark 4; -no-veil)
-        return sh_put(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
+        return sh_put(sh_sky(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
     fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
         return sh_put(pb_sea(w.uv, w.sea, u, pic, s), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
-    fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+    fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
-        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
     // The same for the further half of a square with an edge in it, and also where the nearer half hides it: as it is nine pixels beside, with little weight. (A wire runs along the road as the camera does: every picture has it before the
     // same strip of a crown, none ever saw that strip, and the sky shone through it: white slashes beside wires and poles. Measured on pictures left out: nearer to them in 8 of 9. -no-under: as before)
-    fragment SHO sh_under_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+    fragment SHO sh_under_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float much = 1.0;
         if ((c.a - half(g.y)) * in.side < 0.0h) {
             if (in.side > 0.0h) discard_fragment(); float2 r = 9.0 / u.size.xy; half4 sum = half4(0.0h); much = 0.05;
             for (int k = 0; k < 4; k++) { float2 o = k == 0 ? float2(r.x, 0.0) : k == 1 ? float2(-r.x, 0.0) : k == 2 ? float2(0.0, r.y) : float2(0.0, -r.y); half4 b = pic.sample(s, clamp(in.uv + o, in.box.xy, in.box.zw), level(0.0)); if (b.a <= half(g.y)) sum += half4(b.rgb, 1.0h); }
             if (sum.a < 0.5h) discard_fragment(); c.rgb = sum.rgb / max(sum.a, 1.0h); }          // (water hidden by a trunk: from beside it too. Until 26 December, 09:50 the moving water was read at the trunk itself: its dark side and its sunny side stood in the sea as a black bar and a pale one)
-        return sh_put(in.wet > 0.5h && much > 0.5 ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
-    fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        return sh_put(in.wet > 0.5h && much > 0.5 ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
+    fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
-        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
-    fragment SHO sh_far_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
+    fragment SHO sh_far_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();
-        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(1.0 - (1.0 - in.position.z) * 64.0)); }
-    fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(1.0 - (1.0 - in.position.z) * 64.0)); }
+    fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
-        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
+        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = sh_sky(cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
         #if !defined(BEACH_OLD)
         if (in.wet > 0.5h && c.b - c.r > 0.02h && dot(c.rgb, half3(0.3h, 0.6h, 0.1h)) > 0.26h) near = 0.002h;          // (a square among leaves that shows only the sea behind them: it stood as near as they do, and before the beach every blade had a fringe of the old water)
         #endif
@@ -1461,6 +1475,17 @@ final class Playback {
     /// The road's own sheet (Road.swift); -no-road-sheet: none, -road-far M: how far from the camera it is shown, -road-always: also when the camera looks straight ahead.
     private var seaSheet: SeaSheet?, seaFirst = false, seaIn: Float = 0; private static let shotsAlways: Bool = LaunchArgs.all.contains("-shots-always")
     private let seaFast: Bool = !LaunchArgs.all.contains("-sea-slow-only")
+    /// The one sky (sh_sky; playback/sky.py): sky.bin: "SKY1", width, height (int32), then as floats where it begins and how wide it is (turns from the x axis), its top and its height (radians up); blocks of ASTC 4 x 4 with alpha.
+    private var skyMap: MTLTexture?, skyAt: [SIMD4<Float>] = [SIMD4<Float>(0, 0, 0, 0), SIMD4<Float>(0, 0, 0, 0)]
+    private func openSky(_ folder: URL) {
+        guard let data = try? Data(contentsOf: folder.appendingPathComponent("sky.bin")), data.count > 32 else { return }; let head: [UInt8] = [UInt8](data.prefix(32)); guard head[0] == 0x53, head[1] == 0x4B, head[2] == 0x59, head[3] == 0x31 else { return }
+        func n(_ k: Int) -> UInt32 { let o: Int = k * 4; return UInt32(head[o]) | UInt32(head[o + 1]) << 8 | UInt32(head[o + 2]) << 16 | UInt32(head[o + 3]) << 24 }
+        let w: Int = Int(n(1)), h: Int = Int(n(2)); guard w > 3, h > 3, w <= 16384, h <= 4096, w % 4 == 0, h % 4 == 0, data.count >= 32 + w * h else { NSLog("CELLS PLAYBACK sky.bin is not whole"); return }
+        let from: Float = Float(bitPattern: n(3)), wide: Float = Float(bitPattern: n(4)), top: Float = Float(bitPattern: n(5)), high: Float = Float(bitPattern: n(6)); guard wide > 0, high > 0 else { return }
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .astc_4x4_ldr, width: w, height: h, mipmapped: false); d.usage = .shaderRead; d.storageMode = .shared; guard let t = device.makeTexture(descriptor: d) else { return }
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in if let b = raw.baseAddress { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: b + 32, bytesPerRow: w * 4) } }
+        skyMap = t; skyAt = [SIMD4<Float>(from, 1 / wide, top, 1 / high), SIMD4<Float>(1, 0, 0, 0)]
+    }
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
     /// -sea-squares: the pictures' own cloud shadows and guesses on the live sea, as until 25 December, 07:00 (dark squares).
     static let seaSquares: Bool = LaunchArgs.all.contains("-sea-squares")
@@ -1541,6 +1566,7 @@ final class Playback {
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); warmRest(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-no-sea-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where seaSheet == nil { seaSheet = SeaSheet(device: device, folder: f) } }
             if !LaunchArgs.all.contains("-no-road-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where roadSheet == nil { roadSheet = RoadSheet(device: device, folder: f) } }
+            if !LaunchArgs.all.contains("-no-sky-map") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where skyMap == nil { openSky(f) } }
             for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where asphalt == nil { asphalt = Asphalt(device: device, folder: f) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
@@ -3788,7 +3814,7 @@ final class Playback {
         var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
         enc.setFragmentBytes(&frames, length: frames.count * 16, index: 4); enc.setFragmentBytes(&ways, length: 48, index: 6)
         var poles: [SIMD4<Float>] = Playback.columnsNear(eyeNow.x, eyeNow.y)
-        enc.setFragmentBytes(&poles, length: poles.count * 16, index: 7)
+        enc.setFragmentBytes(&poles, length: poles.count * 16, index: 7); enc.setFragmentBytes(&skyAt, length: 32, index: 8); enc.setFragmentTexture(skyMap ?? blank, index: 1)          // (the one sky: sh_sky)
         shotsLean = way.leanShots && speed > (shotsLean ? 26 : 30); let lean: Bool = shotsLean; var shown = [Bool](repeating: false, count: 24)          // (which parts of the frame, from its left edge to its right, a better picture shows already)
         let headed: Float = atan2(ways[0].y, ways[0].x), halfFrame: Float = atan(simd_length(SIMD3<Float>(ways[1].x, ways[1].y, ways[1].z)))
         func brings(_ q: Shot) -> Bool {
@@ -4014,7 +4040,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["sky"] = skyMap == nil ? "each picture's" : "one"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
