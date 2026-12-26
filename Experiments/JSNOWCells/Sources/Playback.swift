@@ -39,10 +39,9 @@
 //   -no-join-sea         ... with the first picture's own still sea and shore (now: the live ones, in its part of the world: ws_next)
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
 //   -no-join-rim         ... with a dark bar across the road from 11 m before the line on, along the rim of the first picture, as before 26 December, noon (pj_lay)
-//   -no-shot-join        with the camera turned, the last frame before the line lies over the first ones after it for up to 0.4 s, two cars one through the other, as before 26 December, noon (now the places of the beginning stand beyond the end
-//                        and those of the end before the beginning, and one gives way to the next there as everywhere: hop)
-//   -leads-at-once       rolling below some 18 km/h, a picture of the frame's outer edges that takes over from another, or comes late from the disk, is there whole in one frame, as before 26 December, noon (now over a fifth of a second: glideSaw)
-//   -fills-at-once       standing or below 29 km/h, looking round, pictures come into the choice and fall out of it in one frame, as before 26 December, noon (now over a fifth of a second: come)
+//   -shot-join           (off: not proven yet) with the camera turned, where the kilometre begins again, the places of the beginning stand beyond the end and those of the end before the beginning, and one side gives way to the other (hop). Without it the
+//                        last frame before the line lies over the first ones after it for up to 0.4 s, two cars one through the other. In the cloud's films of 26 December, 14:37, squares of the beginning's palms stood in the end's sky for a third of a second
+//   -fills-soft          (off: not proven yet) standing or below 29 km/h, looking round, pictures come into the choice and fall out of it over a fifth of a second instead of in one frame (come, glideSaw)
 //   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
 //   -no-lead             in a swipe at speed every frame is drawn, as before 26 December (now each drawn one reaches beyond its edges as far as the next one needs, and every second one is moved: leading)
 //   -swipe-soft          in a swipe at speed the scenery's sharpness goes down with the chip's milliseconds, to 36 of a hundred columns, as before 26 December (now with frames that come late, and no further than to 0.85 for what runs sideways)
@@ -2341,8 +2340,8 @@ final class Playback {
         return View(name: o.name, s: o.s, pos: e.pos - flat0 * 0.75 - right * 0.093 - SIMD3<Float>(0, 0, 0.036), right: right, up: simd_cross(right, f), forward: f, front: o.front, edge: o.edge, back: o.back)
     }
     /// The same for the pictures round the car (26 December, noon: with the camera turned, the last frame dissolved into the first over up to 0.4 s: a car with eight wheels, a bent rail. The largest change of picture in the phone's films). Taken there, the
-    /// places go on without a gap: the last stands 2.96 m past the last view, the first 5.27 m. Held against five phone films of the jump: the camera goes on to a centimetre. -no-shot-join: the dissolve, as before
-    private static let shotJoins: Bool = joins && !LaunchArgs.all.contains("-no-shot-join")
+    /// places go on without a gap: the last stands 2.96 m past the last view, the first 5.27 m. Held against five phone films of the jump: the camera goes on to a centimetre. Only with -shot-join; without: the dissolve, as before
+    private static let shotJoins: Bool = joins && LaunchArgs.all.contains("-shot-join")
     private lazy var hopTurn: (turn: simd_float3x3, from: SIMD3<Float>, to: SIMD3<Float>, yaw: Float) = {
         let o: View = views[0], n: View = beyond(0); let there: simd_float3x3 = simd_float3x3(columns: (n.right, n.up, n.forward)), here: simd_float3x3 = simd_float3x3(columns: (o.right, o.up, o.forward))
         return (turn: there * here.transpose, from: o.pos, to: n.pos, yaw: atan2(n.forward.y, n.forward.x) - atan2(o.forward.y, o.forward.x))
@@ -3811,7 +3810,7 @@ final class Playback {
         } else if !Playback.shotsNear { glide = [:]; var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }; for q in out { glide[q.v.name] = q.share / top } } else if !glide.isEmpty { glide = [:] }
         // (Standing or rolling, 26 December, noon: as the camera turns, a picture that leads comes in or falls out while it still stands beside the frame, and with it the last of the nine that fill: a rail went from white to grey, leaves came and
         // went under a crown, in one frame. The largest changes in the standing films of 10:36; drawn again from the same camera with the pictures of the frame before, all of it is theirs. So each comes in and goes out over a fifth of a second, laid
-        // over the others: come. Where the car comes to another place the glide above does it. -fills-at-once: as before)
+        // over the others: come. Where the car comes to another place the glide above does it. Only with -fills-soft)
         if !Playback.fillsAtOnce, ones, same, speed < 8, gone < 0.2, line0 == 0 {
             let step3: Float = Float(dt) * 5; var next3: [String: Shot] = [:], gone3: Int = 0; let chosen = Set(all.map { $0.v.name })          // (with the camera down the road also its own two views, which are mixed as ever)
             out.removeAll { $0.v.forward.z > -0.6 && !chosen.contains($0.v.name) && fading[$0.v.name] != nil }          // (those that go: below)
@@ -3862,9 +3861,9 @@ final class Playback {
         let n: Int = ring[0].count; for i in 0..<(ring.count - ringLow) { if ringHeld[ring[i][0].v.name] == nil || ringHeld[ring[i][n - 1].v.name] == nil { return false } }; return true
     }
     // (what the last frame looked into: one of these that comes to lead takes another one's place, and one just read from the disk was not there: they come in softly; only what the turning camera brings into the frame is whole at once.
-    // Until 26 December, noon the pictures of the frame's outer edges, which go from place to place at other moments than the one that leads, changed in one frame below some 18 km/h. -leads-at-once: as before)
-    private static let fillsAtOnce: Bool = LaunchArgs.all.contains("-fills-at-once"); private var fading: [String: Shot] = [:]          // (the pictures of the last frame, and how far each has come in)
-    private var glideSaw: Set<String> = []; private static let leadsAtOnce: Bool = LaunchArgs.all.contains("-leads-at-once")
+    // Until 26 December, noon the pictures of the frame's outer edges, which go from place to place at other moments than the one that leads, changed in one frame below some 18 km/h. Only with -fills-soft)
+    private static let fillsAtOnce: Bool = !LaunchArgs.all.contains("-fills-soft"); private var fading: [String: Shot] = [:]          // (the pictures of the last frame, and how far each has come in)
+    private var glideSaw: Set<String> = []; private static let leadsAtOnce: Bool = !LaunchArgs.all.contains("-fills-soft")
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
     private static let noHalf: Bool = LaunchArgs.all.contains("-no-half")
