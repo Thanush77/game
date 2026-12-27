@@ -3072,15 +3072,22 @@ final class Playback {
     // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
     private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; var at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0; var near: MTLTexture? = nil, quarter: MTLTexture? = nil }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
-    private static let noCarry: Bool = !LaunchArgs.all.contains("-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 2 }()
+    private static let noCarry: Bool = LaunchArgs.all.contains("-no-carry"), carryAlways: Bool = LaunchArgs.all.contains("-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 2 }()
     private var guideTex: MTLTexture?, carried = 0
     /// Carrying rests when the frames come late: after 40 to 80 seconds of it the chip can take its clock down to where every second frame is late, and stays there, 80 frames a second to the end of the drive (28 December, 03:40, in long
     /// drives; the tests of 42 seconds had ended before). Then the frames are drawn the usual way for 2 seconds, twice as long each time it comes back within a minute, a minute at most.
     private var carryAt: Double = 0, carryLate: Double = 0, carryRest: Double = 0, carryRestFor: Double = 2, carryRests = 0
+    /// 28 December, 05:25: half an hour on the wire without a stop, and at heat 2 the chip, whose clock iOS then holds down, gave 102 frames a second instead of 120. There the cheaper way belongs: so the usual one as long as it is on time, and
+    /// carrying once some 5 of 100 frames have come late over the last seconds, for as long as that is on time (at most ten minutes, then the usual way is asked again). -carry: always; -no-carry: never.
+    private var carryOn = false, carrySlow: Double = 0, carryOnAt: Double = 0, carryTurns = 0
     private func carryResting() -> Bool {
         let now: Double = CACurrentMediaTime(), dt: Double = now - carryAt; carryAt = now
-        if dt < 0.1 { carryLate += ((dt > 0.0115 ? 1 : 0) - carryLate) * 0.08 }
+        if dt < 0.1 { let late: Double = dt > 0.0115 ? 1 : 0; carryLate += (late - carryLate) * 0.08; carrySlow += (late - carrySlow) * 0.0025 }
         if now < carryRest { carryLate = 0; return true }
+        if !Playback.carryAlways {
+            if !carryOn { if carrySlow > 0.05, speed > 3, shotsNow.isEmpty { carryOn = true; carryOnAt = now; carryLate = 0; carrySlow = 0; carryTurns += 1; NSLog("CELLS carry on (%d)", carryTurns) } else { return true } }
+            else if now - carryOnAt > 600 { carryOn = false; carrySlow = 0; return true }
+        }
         if carryLate > 0.28 { carryRestFor = now - carryRest < 60 ? min(60, carryRestFor * 2) : 2; carryRest = now + carryRestFor; carryLate = 0; carryRests += 1; NSLog("CELLS carry rests %.0f s (%d)", carryRestFor, carryRests); return true }
         return false
     }
@@ -4465,6 +4472,7 @@ final class Playback {
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
+        out["carry"] = ["on": carryOn || Playback.carryAlways, "turns": carryTurns, "rests": carryRests, "frames": carried, "late": carrySlow] as [String: Any]
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
     }
