@@ -470,10 +470,13 @@ final class Playback {
         const float2 mine = min(in.position.xy * 2.0, q.used.xy - 1.0); float2 at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
         const bool rims = mv.t.w > 0.5; const float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); const float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y, t = mv.t.xyz; float old = sw_near(far, pic, k.xy / max(k.z, 0.1), rims, q, m, to), best = 0.0;
         if (dot(t, t) > 1e-8) {
-            for (int i = 1; i <= 10; i++) { const float x = 0.33 * (float(i) / 10.0) * (float(i) / 10.0); float3 r = k + t * x; const float2 there = r.xy / max(r.z, 0.1); const float n = rims ? max(sm_four(far, s, there, q, m, to), sm_four(pic, s, there, q, m, to)) : sm_four(far, s, there, q, m, to); if (n <= old * 1.15 || n <= best) continue;
+            // (how far the line runs in the old picture: down the road a pixel or two, there is nothing to look for along it; a look for every four pixels, ten at most)
+            const float3 r1 = k + t * 0.33; const float2 z0 = k.xy / max(k.z, 0.1), z1 = r1.xy / max(r1.z, 0.1); const float run = length((z1 - z0) * 0.5 * m.size.xy); const int looks = run < 1.2 ? 0 : clamp(int(run / 4.0) + 1, 2, 10);
+            for (int i = 1; i <= looks; i++) { const float x = 0.33 * (float(i) / float(looks)) * (float(i) / float(looks)); float3 r = k + t * x; const float2 there = r.xy / max(r.z, 0.1); const float n = rims ? max(sm_four(far, s, there, q, m, to), sm_four(pic, s, there, q, m, to)) : sm_four(far, s, there, q, m, to); if (n <= old * 1.15 || n <= best) continue;
                 r = k + t * SM_NOW(n); const float n2 = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); if (abs(n2 - n) < 0.12 * n) best = n2; }
             if (best > 0.0) old = best;
-            else { float used = old; for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; const float3 r = k + t * SM_NOW(old); old = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); } }
+            else { float used = old; for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; const float3 r = k + t * SM_NOW(old); old = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); }
+                if (abs(old - used) > 0.12 * max(old, used)) old = min(old, used); }          // (to and fro between a trunk that stood here and what is behind it: it has gone, so what is behind it)
         }
         SWG o; o.near = old; return o; }
     fragment PBA sw_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant SMV &mv [[buffer(5)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], texture2d<float> guide [[texture(2)]], sampler s [[sampler(0)]]) {
@@ -483,6 +486,10 @@ final class Playback {
         if (!good && hi - lo > 0.06 * hi + 0.001) for (int i = 0; i < 3 && !good; i++) { float4 u = select(float4(-1.0), g, g < n * 0.96); const float c = max(max(u.x, u.y), max(u.z, u.w)); if (c < 0.0) break; n = c; r = k + t * SM_NOW(n); there = r.xy / max(r.z, 0.1); is = sw_near(far, pic, there, rims, q, m, to); good = abs(is - n) < 0.12 * n + 0.0015; }
         if (good) { n = is; r = k + t * SM_NOW(n); there = r.xy / max(r.z, 0.1); } else { n = lo; r = k + t * SM_NOW(n); there = r.xy / max(r.z, 0.1); }
         float2 mine = sm_into((float2(there.x, -there.y) * 0.5 + 0.5) * m.size.xy, q, m, to);
+        // (what is here now was hidden in the old picture, or lies under the soft rim of what stood before it: a dark double line ran beside every towel and leaf. Back along the way that thing has gone, until the old picture shows what is behind it)
+        if (!good) { const float was = max(hi, sw_near(far, pic, there, rims, q, m, to)); if (was > n * 1.2 + 0.0015) {
+            const float3 r2 = k + t * SM_NOW(was); const float2 then = r2.xy / max(r2.z, 0.1), gone = sm_into((float2(then.x, -then.y) * 0.5 + 0.5) * m.size.xy, q, m, to) - sm_into(p, q, m, to); const float way = length(gone);
+            if (way > 0.25) for (int j = 0; j < 6; j++) { const float2 w = clamp(mine + gone / way * (1.5 + (way + 5.0) * float(j) / 5.0), float2(0.0), q.used.xy - 1.0); const float a = rims ? float(pic.read(uint2(w)).a) : 0.0; if (max(sm_at(far, w, q, m), a * a * 0.35) <= n * 1.3 + 0.002) { mine = w; break; } } } }
         // (sky or sea right beside something near: a trunk's half-coloured last pixels, as in sm_move; asked only where the guide has something near close by)
         if (n < 0.03) { const float lim = max(n * 2.5, 0.02); const float4 a = guide.gather(s, (g0 + float2(-1.7, -1.7)) * size), b = guide.gather(s, (g0 + float2(1.7, 1.7)) * size); if (max(max(max(a.x, a.y), max(a.z, a.w)), max(max(b.x, b.y), max(b.z, b.w))) > lim) { float2 w = float2(0.0);
             if (max(sm_at(far, mine - float2(3.0, 0.0), q, m), sm_at(far, mine - float2(1.2, 0.0), q, m)) > lim) w.x += 3.0; if (max(sm_at(far, mine + float2(3.0, 0.0), q, m), sm_at(far, mine + float2(1.2, 0.0), q, m)) > lim) w.x -= 3.0;
