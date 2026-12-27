@@ -405,7 +405,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         v.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1); v.preferredFramesPerSecond = 120
         v.contentScaleFactor = UIScreen.main.nativeScale; v.isMultipleTouchEnabled = true; v.delegate = self
         if LaunchArgs.all.contains("-drive") { v.framebufferOnly = false; v.depthStencilStorageMode = .memoryless }       // SALTLINE keeps screenshots of what the phone drew
-        if !LaunchArgs.all.contains("-no-metal-link"), LaunchArgs.all.contains("-drive"), let t = v as? TouchView { t.drive120() }
+        if LaunchArgs.all.contains("-metal-link") || LaunchArgs.all.contains("-carry"), LaunchArgs.all.contains("-drive"), let t = v as? TouchView { t.drive120() }
         // Shown again after a visit to the library: the game is already set up, only the new view is connected.
         if attached { v.isPaused = paused; return }
         attached = true
@@ -1572,7 +1572,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 }
 
-/// The usual way since 28 December (an uneven load, one dear frame in four, came late with the old one: 85 frames a second, 120 with this); -no-metal-link: the old one. the screen itself calls for every frame and hands the picture to draw into with it, so the drawing thread never stands waiting for
+/// -metal-link, and with -carry: the screen itself calls for every frame and hands the picture to draw into with it, so the drawing thread never stands waiting for
 /// one (measured on 24 December: 4.6 ms of waiting a frame on average, and 118 frames a second instead of 120). Off unless asked for until it is measured.
 final class ScreenCaller: NSObject, CAMetalDisplayLinkDelegate {
     weak var view: TouchView?
