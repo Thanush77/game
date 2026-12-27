@@ -405,7 +405,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         v.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1); v.preferredFramesPerSecond = 120
         v.contentScaleFactor = UIScreen.main.nativeScale; v.isMultipleTouchEnabled = true; v.delegate = self
         if LaunchArgs.all.contains("-drive") { v.framebufferOnly = false; v.depthStencilStorageMode = .memoryless }       // SALTLINE keeps screenshots of what the phone drew
-        if LaunchArgs.all.contains("-metal-link") || !(LaunchArgs.all.contains("-no-carry") || LaunchArgs.all.contains("-no-metal-link")), LaunchArgs.all.contains("-drive"), let t = v as? TouchView { t.drive120() }
+        if !LaunchArgs.all.contains("-no-metal-link"), LaunchArgs.all.contains("-drive"), let t = v as? TouchView { t.drive120() }
         // Shown again after a visit to the library: the game is already set up, only the new view is connected.
         if attached { v.isPaused = paused; return }
         attached = true

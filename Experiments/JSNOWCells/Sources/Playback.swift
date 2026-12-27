@@ -460,7 +460,7 @@ final class Playback {
     fragment SMO sm_smear2(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { SMO o; half n = 0.0h; const half3 c = sm_open(in.position.xy, m, q, to, back, pic, s, pic, n); o.colour = half4(c, n); return o; }
     // ---- One finished picture for up to four frames (27 December, 23:50, the box). A moved frame looked for every pixel's place in the drawn one and then smeared anew: 5 ms, as much as half a drawn frame, and only one frame was moved out of each drawn one. Now the drawn
     // frame's picture is smeared once and carried along, smear and all: sw_guide works out on a quarter of the pixels which thing of the old picture each place shows (how near it was there), sw_lay asks the four of them round a pixel, takes the nearest one that is really there, and
-    // reads the finished picture once. The smear's alpha says how near the smear itself took a pixel for: a trunk's soft rim runs with the trunk. The scenery is drawn anew when the camera has come 0.7 m on, looks past the old picture's rim, or after the fourth frame. The usual way since 28 December, 03:00, for every second frame (-hold 2): 120 frames a second at 45, 90 and 150 km/h, up to a third less work; -no-carry: as before. More frames out of one picture (-hold 3, 4) are less work still, but the chip answers uneven work with a clock so low that the dear frame comes late: 74 to 93 frames a second. -hold N
+    // reads the finished picture once. The smear's alpha says how near the smear itself took a pixel for: a trunk's soft rim runs with the trunk. The scenery is drawn anew when the camera has come 0.7 m on, looks past the old picture's rim, or after the fourth frame. Only with -carry: for every second frame (-hold 2) up to a third less work and 120 frames a second for 40 to 80 seconds, but then the chip can fall into a clock at which every second frame is late (carryResting); without it a whole drive stays at 120. More frames out of one picture (-hold 3, 4) are less work still, but the chip answers uneven work with a clock so low that the dear frame comes late: 74 to 93 frames a second. -hold N
     // (28 December, 02:00: how near each pixel is, the smear's own rims with it, lies in a picture of its own (sm_smear3, sw_full), and once more on a quarter of the pixels, the nearest of four (sw_half): made once for each drawn picture, one look instead of two and four in every frame moved out of it)
     static inline float sw_at(texture2d<float> near, float2 p, constant SMU &q) { return near.read(uint2(clamp(p, float2(0.0), q.used.xy - 1.0))).r; }
     static inline float sw_near(texture2d<float> near, float2 e, constant SMU &q, constant PMB &m, constant float *to) { return sw_at(near, sm_into((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, q, m, to), q); }
@@ -2657,7 +2657,8 @@ final class Playback {
         if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty, h.count == 0 || h.count < runs { moved = mover(vp, from: h, target) }
         // (carried: sw_guide, sw_lay)
         lock.lock(); let guidePipe: MTLRenderPipelineState? = smearFormat == format && smearPipes?.count == 9 ? smearPipes?[5] : nil; lock.unlock()
-        var carryPipe: MTLRenderPipelineState? = nil; if !Playback.noCarry, let h = was, moved != nil, !h.led, h.near != nil, h.quarter != nil, guidePipe != nil { carryPipe = pipe("pb_full", "sw_lay", format) }
+        let carryOff: Bool = Playback.noCarry || (!key && carryResting())
+        var carryPipe: MTLRenderPipelineState? = nil; if !carryOff, let h = was, moved != nil, !h.led, h.near != nil, h.quarter != nil, guidePipe != nil { carryPipe = pipe("pb_full", "sw_lay", format) }
         if carryPipe == nil, let h = was, h.count > 0 { moved = nil }
         var turnedBy: Float = 1; if moved != nil, let h = was { turnedBy = 0; for k in 0..<3 { turnedBy = max(turnedBy, simd_reduce_max(simd_abs(vp[k] - h.vp[k]))) }; if simd_length(lastPlace - h.eye) > 6e-4 { turnedBy = 1 } }
         let same: Bool = moved != nil && !shotsNow.isEmpty && hush0 && turnedBy < 3e-5          // (nothing has moved at all: laid in as it is)
@@ -2670,7 +2671,7 @@ final class Playback {
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.85, (1 - shotGrain) * 1.9)); softAt = CACurrentMediaTime() }
         if !key, lastOne { from = halves && shotsNow.isEmpty ? Key(target: target, vp: vp, car: carNow, over: over) : nil }
-        var nearNow: (MTLTexture, MTLTexture)? = nil; let carries: Bool = !Playback.noCarry && guidePipe != nil && small
+        var nearNow: (MTLTexture, MTLTexture)? = nil; let carries: Bool = !carryOff && guidePipe != nil && small
         var shot = false, roadIn = false          // (roadIn: the street's grain is in the scenery's picture already)
         var drawnBy: simd_float4x4? = nil          // (the camera it was drawn with, when that shows more than the screen does)
         if let v = moved, let h = was {
@@ -3069,18 +3070,28 @@ final class Playback {
     // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
     private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; var at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0; var near: MTLTexture? = nil, quarter: MTLTexture? = nil }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
-    private static let noCarry: Bool = LaunchArgs.all.contains("-no-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 2 }()
+    private static let noCarry: Bool = !LaunchArgs.all.contains("-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 2 }()
     private var guideTex: MTLTexture?, carried = 0
+    /// Carrying rests when the frames come late: after 40 to 80 seconds of it the chip can take its clock down to where every second frame is late, and stays there, 80 frames a second to the end of the drive (28 December, 03:40, in long
+    /// drives; the tests of 42 seconds had ended before). Then the frames are drawn the usual way for 2 seconds, twice as long each time it comes back within a minute, a minute at most.
+    private var carryAt: Double = 0, carryLate: Double = 0, carryRest: Double = 0, carryRestFor: Double = 2, carryRests = 0
+    private func carryResting() -> Bool {
+        let now: Double = CACurrentMediaTime(), dt: Double = now - carryAt; carryAt = now
+        if dt < 0.1 { carryLate += ((dt > 0.0115 ? 1 : 0) - carryLate) * 0.08 }
+        if now < carryRest { carryLate = 0; return true }
+        if carryLate > 0.28 { carryRestFor = now - carryRest < 60 ? min(60, carryRestFor * 2) : 2; carryRest = now + carryRestFor; carryLate = 0; carryRests += 1; NSLog("CELLS carry rests %.0f s (%d)", carryRestFor, carryRests); return true }
+        return false
+    }
     // (28 December, 01:30, the box: the chip takes its clock down until it is busy all the time, and then the one dear frame in four came late: 80 frames a second at 45 km/h. Now the scenery is not drawn in the frame that shows it: the last frame moved out of the old picture is
     // finished and handed to the screen, then the new scenery is drawn, for where the camera will be one frame later, with two frames' time to do it in. -key-ahead: tried, worse: 74 to 89 frames a second, for the chip's clock goes by the frames that are shown)
-    private static let keyAhead: Bool = LaunchArgs.all.contains("-key-ahead") && !LaunchArgs.all.contains("-no-carry")
+    private static let keyAhead: Bool = LaunchArgs.all.contains("-key-ahead") && LaunchArgs.all.contains("-carry")
     private struct Key { let target: MTLTexture; let vp: simd_float4x4; let car: (SIMD3<Float>, Float, Float, Float); let over: ((MTLRenderCommandEncoder) -> Void)? }
     private var keyWanted: Key? = nil, keysMade = 0, sceneColour2: MTLTexture?, sceneDepth2: MTLTexture?, smearColour2: MTLTexture?, keyGpu: Double = 0, keyGpuApp: Double = 0
     /// The time of the sceneries drawn between two frames since it was last asked for (seconds): it belongs to the frames.
     func takeKeyGpu() -> Double { lock.lock(); defer { keyGpuApp = 0; lock.unlock() }; return keyGpuApp }
     // ---- The scenery in strips (28 December, 02:30, the box). The chip's clock goes by the frames that are shown, so every frame must cost alike. The new scenery is said all at once, for where the camera will be when it is first shown, but into the command buffers of the next
     // frames: its left half into the next one, its right half into the one after, its smear into the third, whose own work then begins with it. Each frame: a strip, and the old picture carried along. Only with -spread: 97 to 120 frames a second, and the strips cost what they save
-    private static let spreads: Bool = LaunchArgs.all.contains("-spread") && !LaunchArgs.all.contains("-no-carry") && !LaunchArgs.all.contains("-key-ahead"), strips: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-strips"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(1, min(4, x)) }; return 2 }()
+    private static let spreads: Bool = LaunchArgs.all.contains("-spread") && LaunchArgs.all.contains("-carry") && !LaunchArgs.all.contains("-key-ahead"), strips: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-strips"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(1, min(4, x)) }; return 2 }()
     private var slices: [MTLCommandBuffer] = [], sliceDone: Drawn?, strip: (Int, Int)?, stripEnd: MTLCommandBuffer?, planned = 0, notPlanned = 0, from: Key?
     private var wentAt: Double = 0, wentYaw: Float = 0, wentPlace = SIMD3<Float>(0, 0, 0), goesTurn: Float = 0, goesStep = SIMD3<Float>(0, 0, 0)
     /// The buffer that the next frame's work goes into, when a strip lies in it already.
