@@ -1,4 +1,11 @@
-# STATE, 28 December, 00:32 (read this first)
+# STATE, 28 December, 02:40 (read this first)
+ON THE PHONE: v78, the usual way without -carry: 120 frames/s in every test (own drive, 45, 90 km/h), torn edges mended (v73). What was tried for the box tonight, all behind -carry (off):
+- one drawn picture for four frames in one buffer (v74, v75): work at full clock 4.8 / 3.9 to 3.1 / 2.2 ms (sums / reads), but the chip takes its clock down to 0.32 to 0.41 and the one dear frame in four comes late: 120 at 90 km/h, 80 to 93 at 45 and in his own drive.
+- the scenery between two frames in a buffer of its own (v76, -key-ahead): 74 to 89 frames/s: the clock goes by the shown frames only.
+- the scenery in two strips and its smear in the next three frames' own buffers (v78, -carry): 3.2 to 3.7 / 3.7 to 4.5 ms, 97 to 120 frames/s: even, but the strips cost more than they save.
+THE BOX (1.67 ms) IS NOT REACHED: the usual way costs 4.4 to 5.4 / 2.8 to 3.5 ms at 90 km/h, 3.4 / 3.2 at 45.
+
+# STATE, 28 December, 00:32 (before)
 Signed until 3 January, 23:11 (lane file RENEW, renew_signing.sh now; no Apple ID was asked for). Andrew sleeps until 08:30: "take care of everything".
 TORN EDGES BESIDE EVERYTHING, cause found and mended (v73): only the pictures of the one place the CAR is nearest to led (leadingPlace, asked for within 0.2 m), so a picture taken 0.1 m from the camera lay under one taken 1.5 m away; and half the corner pictures (02, exactly 0.2 m off) just missed the 0.2. Now the one nearest to the CAMERA leads (chooseShots: leads1, byNear; -leads-by-place: as before). Seen in the cloud's films (sim-films-lead2: 900, 60, 560 m) and on the phone (20261227-234606 v9 against v10). How it was found: /tmp/warp.py lays ONE picture into the film's own camera: every single picture was clean, only their mixture was not.
 The vote (cleannew) took 1.4 % of the new pictures' front pieces out; it was not the main cause.
