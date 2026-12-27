@@ -1678,7 +1678,7 @@ final class Playback {
     private func setWays() {
         let all: [String] = LaunchArgs.all; var w = Way()
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
-        let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = 0.45 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
+        let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = all.contains("-pb-short") ? 0.45 : 1 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
         w.rank = all.contains("-gpu-rank"); if let k = all.lastIndex(of: "-gpu-hold"), k + 1 < all.count, let v = Int(all[k + 1]) { w.hold = max(1, min(4, v)) }
         if all.contains("-gpu2-old") { w.asBefore2() }; if all.contains("-no-few-car") { w.fewCar = false }; if all.contains("-no-kept-sun") { w.keptSun = false }; if all.contains("-no-half-lit") { w.halfLit = false }

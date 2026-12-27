@@ -1,4 +1,9 @@
-# STATE, 27 December, 10:35 (read this first)
+# STATE, 27 December, 11:45 (read this first)
+v72 = v71 + the change of pictures over the whole 3 m at every speed (-pb-short: over the first 45 of 100, as before). Run 20261227-110342 at 45 km/h: the worst frames change 20 of 100 less (p95 1.47 to 1.17), work at full clock 3.0 to 3.8 by sums, 2.6 to 3.0 by reads; seen at 300 m: plants stand still, nothing pops there. If he still sees trees come in: ask for the place or a screen film.
+v71: a late frame lowers the turned view's sharpness only when the chip is busy: 0.485 to 0.533 at heat 2, 120 frames/s (117 before). -ease-any: as before.
+The box, straight ahead at 90 km/h, heat 2: full clock 8.4 / 4.25 ms, 111 frames/s (v69 6.7 / 4.7): no real step since v69. NEXT for the box: moved frame (3.2 ms), scenery of two views, shutter.
+
+# STATE, 27 December, 10:35 (before)
 The Mac had restarted at 08:34 (battery flat); the lane runs again (SALTLINE-lane.command). ON THE PHONE: v70, packs 2412272 and 2412273, tags-10 f4ad75eb. The Mac has about 11 GB free.
 Seen on the phone (run 20261227-101753, circles at 900 935 960 985 / 61 400 480 560 m): trunks whole at the left edge at yaw 15 and 30 (his fault of 26 December), hut whole. LEFT: the tank (900 m, yaw 85): torn strip of its ladder beside it, crumbs between the legs; faint specks in the sky beside crowns; jungle streaky at the right edge at yaw 325; white scraps on the jungle rail.
 Measured (run 20261227-100143, heat 0): own drive 120 frames/s, median 6.3, p95 10.9 ms. Turned 90 degrees at 90 km/h: 117 frames/s, full clock 3.0 / 2.5 ms (sums / reads), but only 0.485 of the full sharpness (0.66 with -pass-clock). Straight ahead at full clock NOT measured: variant 1 did not start (its numbers are those of the own drive). Passes straight ahead: drawn 5.5, moved 3.2, shutter 1.7, car 1.45; turned: scenery 3.7, car 3.3, moved 1.2, street 1.2.
