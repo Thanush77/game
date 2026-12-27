@@ -3839,12 +3839,20 @@ final class Playback {
             // (26 December, evening: twelve ways round the car, twenty-three degrees apart, where the six between have come (RING 43d50964). There the one nearest to the camera counts most and gives way evenly to the next as it swings on;
             // of the others only those are taken that look where not yet two do. With six alone each kept its own part of the circle, and half way between two what stands close by was drawn out over two metres)
             let twelve: Bool = !Playback.noTwelve && every.contains { !$0.low && ($0.v.name.hasSuffix("01") || $0.v.name.hasSuffix("02")) && simd_distance($0.place ?? home, one.at) < 0.3 }; var nearest1: Float = 1e9
-            if twelve { for q in every where !q.low && !q.v.name.hasPrefix("r9") { if let at = q.place, simd_distance(at, one.at) < 0.2 { nearest1 = min(nearest1, q.far) } } }
+            
+            // (27 December, 23:20, Andrew: "the torn strip, it is happening with everything". Only the pictures of the one place the car is nearest to led, and half way between two places the camera stood a hand from a picture of the other one, which
+            // was laid under one taken a metre and a half away: the tank's ladder and braces in shreds, specks beside every crown, white dashes along the rail. And every second picture of the two corners, 0.2 m left of the middle, just missed the
+            // 0.2 m asked for. So the one nearest to the camera leads, whichever place it belongs to, and gives way evenly to the next; the pictures of the frame's edges and the road's own view count by their nearness too. -leads-by-place: as before)
+            let anyPlace: Bool = twelve && !Playback.leadsByPlace, atPlace: Float = anyPlace ? 0.3 : 0.2
+            func leads1(_ q: One) -> Bool { guard let at = q.place, !q.v.name.hasPrefix("r9"), q.side == oneSide else { return false }; let d: Float = simd_distance(at, one.at); return d < atPlace || (anyPlace && d < 4.2) }
+            func byNear(_ q: One) -> Float { let n: Float = min(1, (nearest1 + 0.25) / (q.far + 0.25)); return 0.2 + 0.8 * n * n * n * n }
+            if twelve { for q in every where !q.low && leads1(q) { nearest1 = min(nearest1, q.far) } }
             for q in every + beyond where !q.low {
-                if twelve, let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9"), q.v.name != edgeL, q.v.name != edgeR {
-                    let fresh: Bool = brings(q); if !fresh && q.far > nearest1 + 0.6 { continue }; let n: Float = (nearest1 + 0.25) / (q.far + 0.25); first1[q.v.name] = 0.2 + 0.8 * n * n * n * n; leadNames.insert(q.v.name); if q.aside { also.append(q) }; continue
+                if twelve, leads1(q), let at = q.place, q.v.name != edgeL, q.v.name != edgeR {
+                    if simd_distance(at, one.at) >= atPlace && q.far > nearest1 + 0.6 { continue }          // (of the other places only what is as near as that)
+                    let fresh: Bool = brings(q); if !fresh && q.far > nearest1 + 0.6 { continue }; first1[q.v.name] = byNear(q); leadNames.insert(q.v.name); if q.aside { also.append(q) }; continue
                 }
-                if q.v.name == edgeL || q.v.name == edgeR { let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 0.94; if q.aside { also.append(q) } } else if q.v.name == ahead { first1[q.v.name] = 0.9; _ = brings(q) } else if let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9") {
+                if q.v.name == edgeL || q.v.name == edgeR { let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = anyPlace ? byNear(q) : 0.94; if anyPlace { leadNames.insert(q.v.name) }; if q.aside { also.append(q) } } else if q.v.name == ahead { first1[q.v.name] = anyPlace ? min(0.9, byNear(q)) : 0.9; if anyPlace { leadNames.insert(q.v.name) }; _ = brings(q) } else if let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9") {
                     let face: Float = Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 1 - 0.005 * face; if q.aside { also.append(q) } }          // (never two of them alike: which of two comes first must not turn on where the camera is)
             }
             if Playback.shotsFixed > 0 {
@@ -3974,7 +3982,7 @@ final class Playback {
     }
     /// One of the six ways between the six, a hand to the left of the lane's middle: their names end in 01.   -no-twelve: they are left out
     private static func between(_ q: RingView) -> Bool { return q.v.name.hasSuffix("01") || q.v.name.hasSuffix("02") }          // (02: the two corners ahead, 18 and 333.5 degrees)
-    private static let noTwelve: Bool = LaunchArgs.all.contains("-no-twelve")
+    private static let noTwelve: Bool = LaunchArgs.all.contains("-no-twelve"); private static let leadsByPlace: Bool = LaunchArgs.all.contains("-leads-by-place")
     private var oneWorld = true, oneFirst = 0, oneTop: Float = 1, oneSea: Float = 1          // (is only one side of the line on the screen, and how much of what is there is this side's)
     private var oneSide = 0          // (which side of the line the leading place lies on: hop)
     /// Are the last place and the first one here all the way round? (With the lock held.)

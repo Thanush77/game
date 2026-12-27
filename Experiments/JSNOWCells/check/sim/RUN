@@ -1,6 +1,5 @@
 -crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 40 -film-at 900:0:0
--crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 40 -film-at 900:0:0 -no-twelve
--crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 40 -film-at 900:0:0 -sky-old
--crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 40 -film-at 900:0:0 -shots-near
--crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 40 -film-at 900:0:0 -shots-mixed -no-columns
--crawl 0 -film 3.4 -film-scale 1 -film-mbit 40 -film-at 900:0:-120 -no-lead
+-crawl 0 -film 3.4 -film-scale 0.8 -film-mbit 30 -film-at 900:0:-120,60:0:-120,560:0:-120
+-crawl 0 -film 3.4 -film-scale 0.8 -film-mbit 30 -film-at 900:0:-120,60:0:-120,560:0:-120 -leads-by-place
+-crawl 20 -film 3 -film-scale 0.8 -film-mbit 30 -look-deg 85 -look-hold -film-at 890:0:0
+-crawl 20 -film 3 -film-scale 0.8 -film-mbit 30 -look-deg 85 -look-hold -film-at 890:0:0 -leads-by-place
