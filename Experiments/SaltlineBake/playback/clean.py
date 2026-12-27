@@ -2,7 +2,8 @@
 (Andrew's picture of 25 December, 23:49). Every surface is seen by dozens of pictures from other places. A piece that hangs where others look through, or whose colour nobody else sees there, gets the mark 3 (gone: Playback.arrange);
 a guess (kind 4) stays only where another picture confirms it. What is then missing is there from another picture, or from the panorama that lies under everything (sh_hole).
 ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the I-th of N stretches of the kilometre)      python3 clean.py join OUT K DIR   -> OUT/tags-K.bin, .json (all marks of the pictures touched)
-PACK kmp-<run and pack>: the driving pictures (saltline-kmp-*), which vote among themselves; their marks for wind and sea are made here too"""
+PACK kmp-<run and pack>: the driving pictures (saltline-kmp-*), which vote among themselves; their marks for wind and sea are made here too
+NEW="PACK PACK": only these packs' pictures get new marks, all others only vote (27 December: 2412271 to 2412273 had come to the phone without ever going through the vote: torn strips beside everything)"""
 import sys, os, json, glob, subprocess, ctypes, time, collections, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); f, i32 = ctypes.c_float, ctypes.c_int
 QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 9 if os.environ.get('SOLID') else 8)] + (['tags-10'] if os.environ.get('KM') else [])          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
@@ -125,7 +126,7 @@ def part(i, N, out, url, car, packs):
             if e and e[1] == c: m = T[s][0][e[0]:e[0] + c]
         if m is None and '-kmp-' in V[n]['branch']: import tags; m = tags.one((D + '/' + n + '.q', V[n], *V[n]['size'], *V[n]['tan']))[1]          # (new pictures: what the wind moves, what is sea)
         return m
-    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i, lambda n, c: marks(n, c, 7))          # (before: without the signs' marks)
+    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6 and (not os.environ.get('NEW') or v['branch'].split('-')[2] in os.environ['NEW'].split())), key=lambda n: V[n]['s']), out, i, lambda n, c: marks(n, c, 7))          # (before: without the signs' marks)
 def join(out, k, d):
     os.makedirs(out, exist_ok=True); at, where = 0, {}
     with open('%s/tags-%s.bin' % (out, k), 'wb') as g:
