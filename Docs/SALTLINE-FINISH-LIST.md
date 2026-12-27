@@ -1,4 +1,10 @@
-# STATE, 27 December, 08:05 (read this first)
+# STATE, 27 December, 10:35 (read this first)
+The Mac had restarted at 08:34 (battery flat); the lane runs again (SALTLINE-lane.command). ON THE PHONE: v70, packs 2412272 and 2412273, tags-10 f4ad75eb. The Mac has about 11 GB free.
+Seen on the phone (run 20261227-101753, circles at 900 935 960 985 / 61 400 480 560 m): trunks whole at the left edge at yaw 15 and 30 (his fault of 26 December), hut whole. LEFT: the tank (900 m, yaw 85): torn strip of its ladder beside it, crumbs between the legs; faint specks in the sky beside crowns; jungle streaky at the right edge at yaw 325; white scraps on the jungle rail.
+Measured (run 20261227-100143, heat 0): own drive 120 frames/s, median 6.3, p95 10.9 ms. Turned 90 degrees at 90 km/h: 117 frames/s, full clock 3.0 / 2.5 ms (sums / reads), but only 0.485 of the full sharpness (0.66 with -pass-clock). Straight ahead at full clock NOT measured: variant 1 did not start (its numbers are those of the own drive). Passes straight ahead: drawn 5.5, moved 3.2, shutter 1.7, car 1.45; turned: scenery 3.7, car 3.3, moved 1.2, street 1.2.
+NEXT: 1. change of pictures every 3 m straight ahead (popping trees; -pb-fade). 2. sharper when turned (ease lets go too much: median 5.2 ms). 3. the tank. 4. box: moved, scenery, car; measure straight ahead.
+
+# STATE, 27 December, 08:05 (before)
 The Mac is still off the bridge (since about 03:20). ALL pictures round the car are baked and packed: 2412272 = the two corners ahead (668, names 02), 2412273 = the last in-between ways (1350, names 01); with 2412271 every one of the 334 places has all fourteen ways, none missing. Marks appended to tags-10 (bin f4ad75eb, json f3178c13; everything behind struck out), on saltline-car-files-20261225; saltline_store RINGS, the list and check/sim/PACKS know both packs.
 WHEN THE MAC ANSWERS: 1. v70: DONE / build.log; if it failed look at the line that begins with `; private var` after noTiles. 2. measure (-gpu-measure, -pass-clock, straight and -look-deg 90 -look-hold, against -road-late -car-each). 3. free room on the Mac, LOOK360_KM + " 2412272 2412273", tags-10 to playback-car, onto the phone. 4. films of whole circles, first 900 to 1000 m (his torn trunks, the tank). Not seen on the phone yet: none of this may be called done.
 
