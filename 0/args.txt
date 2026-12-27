@@ -1,0 +1,1 @@
+-crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 30 -film-at 900:0:0
