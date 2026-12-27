@@ -3057,7 +3057,7 @@ final class Playback {
     private var smearFormat = MTLPixelFormat.invalid
     private static let roadLate: Bool = LaunchArgs.all.contains("-road-late"); static let carEach: Bool = LaunchArgs.all.contains("-car-each"); var carWas: simd_float4x4? = nil, carHeld = 0
     private static let noTiles: Bool = !LaunchArgs.all.contains("-tiles")          // (measured: the blocks cost as much as they save)
-   ; private var tileA: MTLTexture?, tileB: MTLTexture?
+    private var tileA: MTLTexture?, tileB: MTLTexture?
     private func smearWarm(_ format: MTLPixelFormat) {
         func made(_ name: String) -> MTLRenderPipelineState? {
             guard let lib = library else { return nil }; let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_full"); d.fragmentFunction = lib.makeFunction(name: name); d.colorAttachments[0].pixelFormat = name == "sm_tile" || name == "sm_wide" ? .r32Float : format
