@@ -1493,6 +1493,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         outCB.addCompletedHandler { [weak self] c in
             var t = c.gpuEndTime - c.gpuStartTime
             if let g = self { g.liveLock.lock(); t += g.pendingSceneGpu; g.pendingSceneGpu = 0; g.liveLock.unlock() }
+            t += Playback.shared?.takeKeyGpu() ?? 0          // (the scenery drawn between the frames)
             if probeNow >= 0, t > 0, t < 0.1, let g = self { g.liveLock.lock(); let q = g.probeGpu[probeNow] ?? (0, 0); g.probeGpu[probeNow] = (q.0 + t * 1000, q.1 + 1); g.liveLock.unlock() }
             if let r = run { r.lock.lock(); r.gpu.append(t); r.lock.unlock() }
             if let g = self { g.liveLock.lock(); g.live.append(t); if g.live.count > 240 { g.live.removeFirst(120) }; g.gpuTotal += t; g.gpuFrames += 1; g.liveLock.unlock() }

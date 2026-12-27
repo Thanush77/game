@@ -2621,7 +2621,8 @@ final class Playback {
         }
         return true
     }
-    private func drawOnce(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), over: ((MTLRenderCommandEncoder) -> Void)?, last lastOne: Bool) -> Bool {
+    private func drawOnce(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), over: ((MTLRenderCommandEncoder) -> Void)?, last lastOne: Bool, key: Bool = false) -> Bool {
+        if key { swap(&sceneColour, &sceneColour2); swap(&sceneDepth, &sceneDepth2); swap(&smearColour, &smearColour2) } else { keyWanted = nil }          // (key: only the scenery, for the frames to come: keyAhead)
         guard let (a, b, _) = pair, let ib = indices, let dw = depthWrite, let dn = depthNone, let sm = sampler else { return false }
         let format = target.pixelFormat
         lock.lock(); let ha = held[views[a].name], hb = held[views[b].name]; let ready: Bool = fastReady && fastFormat == format, rewarm: Bool = fastFormat != format, quick = fast; lock.unlock()
@@ -2642,8 +2643,9 @@ final class Playback {
         if open > 0, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
         let small: Bool = way.smearSmall && new, hush0: Bool = small && way.evenPlain && open <= 1e-4          // (small: the smear in a small picture of its own; hush: nothing smears, the scenery is only laid in, its fine contrast given back)
         let halves: Bool = Playback.halfRate && small && way.copies <= 1 && !costRun && lastOne && (ringNow == nil || !shotsNow.isEmpty) && (open > 0 || !shotsNow.isEmpty)
-        var moved: SMV? = nil; let was: Drawn? = drawnLast; drawnLast = nil          // (a moved frame is always followed by one that is drawn)
-        if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty, h.count == 0 || h.count < Playback.holdMost - 1 { moved = mover(vp, from: h, target) }
+        var moved: SMV? = nil; let was: Drawn? = key ? nil : drawnLast; if !key { drawnLast = nil }          // (a moved frame is always followed by one that is drawn)
+        let runs: Int = was == nil || was!.shot || !Playback.keyAhead ? Playback.holdMost - 1 : Playback.holdMost
+        if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty, h.count == 0 || h.count < runs { moved = mover(vp, from: h, target) }
         // (carried: sw_guide, sw_lay)
         lock.lock(); let guidePipe: MTLRenderPipelineState? = smearFormat == format && smearPipes?.count == 6 ? smearPipes?[5] : nil; lock.unlock()
         var carryPipe: MTLRenderPipelineState? = nil; if !Playback.noCarry, let h = was, moved != nil, !h.led, guidePipe != nil { carryPipe = pipe("pb_full", "sw_lay", format) }
@@ -2664,6 +2666,8 @@ final class Playback {
             shot = true; movedFrames += 1
             if carryPipe != nil, let gp = guidePipe {
                 var v2: SMV = v; let from: MTLTexture = h.soft ?? h.colour; v2.t.w = h.soft != nil ? 1 : 0; v2.b.w = h.soft != nil ? 0 : 1; let mb: MB = smearSays(vp, target, 0, h.dull, ground: carNow.0.z); if !guided(cb, gp, from, h, mb, v2) { return false }; carrySays = (v2, from); carried += 1; var next: Drawn = h; next.count += 1; drawnLast = next
+                // (its last frame, or the next one would be too far on: the new scenery is drawn right after this frame's own work, for the next one)
+                if Playback.keyAhead, !h.shot, next.count >= runs || simd_length(lastPlace - h.eye) + speed / 120 * 1.2 > Playback.halfStep { keyWanted = Key(target: target, vp: vp, car: carNow, over: over) }
             } else if !same { let mb: MB = smearSays(vp, target, open > 1e-4 ? open : 0, h.dull, ground: carNow.0.z); if !smear(cb, from: h.colour, h.depth, used: h.used, h.rate, mb, moved: v) { return false } }
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
         } else if !shotsNow.isEmpty {
@@ -2688,12 +2692,12 @@ final class Playback {
         if lastOne { let t: Double = CACurrentMediaTime(); if let b = shownLast { let late: Float = t - b.at > 0.0115 ? 1 : 0; if t - b.at < 0.1 { behindBy += (late - behindBy) * 0.06 } }; shownLast = (vp, lastPlace, t) }
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
-        if carPair != nil || turnNow != nil {
+        if !key, carPair != nil || turnNow != nil {
             let st: CarShadow.Stand = standing(carNow); riseNow = st.tilt
             if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
         }
         let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow, hold: halves && way.copies <= 1 && (moved == nil || (carryPipe != nil && was!.count % 2 == 1)))
-        let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
+        let stamp: Int = lastOne && !key ? (meter?.begin(rp) ?? -1) : -1
         if stamp < 0 { PassClock.mark(cb, rp, moved != nil ? "frame, moved" : (shot ? "frame, round" : "frame, drawn")) }
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); if let r = rate { enc.setViewport(MTLViewport(originX: Double(r.shift.x), originY: Double(r.shift.y), width: Double(target.width), height: Double(target.height), znear: 0, zfar: 1)) }          // (that much moved, a column in the middle is a whole one: Rate.swift)
@@ -2954,6 +2958,10 @@ final class Playback {
             if small, !hush, let sc = sceneColour, let sz = sceneDepth {
                 let mb: MB = smearSays(vp, target, open, dullRoad(w), ground: carNow.0.z); if !smear(cb, from: sc, sz, used: rateSize, rate, mb) { return false }
             }
+            if key {
+                guard halves, let c = sceneColour, let z = sceneDepth else { return false }
+                drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn, soft: small && !hush ? smearColour : nil); keysMade += 1; return true
+            }
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare          // (cleared: there is no scenery's depth in it for the car to fail against)
             let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
             PassClock.mark(cb, r2, "car, own picture"); guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
@@ -3048,6 +3056,20 @@ final class Playback {
     private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0 }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
     private static let noCarry: Bool = LaunchArgs.all.contains("-no-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 4 }()
     private var guideTex: MTLTexture?, carried = 0
+    // (28 December, 01:30, the box: the chip takes its clock down until it is busy all the time, and then the one dear frame in four came late: 80 frames a second at 45 km/h. Now the scenery is not drawn in the frame that shows it: the last frame moved out of the old picture is
+    // finished and handed to the screen, then the new scenery is drawn, for where the camera will be one frame later, with two frames' time to do it in. -key-in-frame: as before)
+    private static let keyAhead: Bool = !LaunchArgs.all.contains("-key-in-frame") && !LaunchArgs.all.contains("-no-carry")
+    private struct Key { let target: MTLTexture; let vp: simd_float4x4; let car: (SIMD3<Float>, Float, Float, Float); let over: ((MTLRenderCommandEncoder) -> Void)? }
+    private var keyWanted: Key? = nil, keysMade = 0, sceneColour2: MTLTexture?, sceneDepth2: MTLTexture?, smearColour2: MTLTexture?, keyGpu: Double = 0, keyGpuApp: Double = 0
+    /// The time of the sceneries drawn between two frames since it was last asked for (seconds): it belongs to the frames.
+    func takeKeyGpu() -> Double { lock.lock(); defer { keyGpuApp = 0; lock.unlock() }; return keyGpuApp }
+    private func drawKey(_ queue: MTLCommandQueue) {
+        guard let k = keyWanted, shotsNow.isEmpty, let cb = queue.makeCommandBuffer() else { keyWanted = nil; return }; keyWanted = nil; cb.label = "scenery ahead"
+        let on: SIMD3<Float> = wayAhead * (speed / 120), was: SIMD3<Float> = lastPlace, inches: SIMD3<Float> = on * 39.3700787; var vp: simd_float4x4 = k.vp; vp.columns.3 -= vp.columns.0 * inches.x + vp.columns.1 * inches.y + vp.columns.2 * inches.z
+        lastPlace = was + on; let before: Drawn? = drawnLast, done: Bool = drawOnce(cb, into: k.target, vp: vp, carNow: k.car, over: k.over, last: true, key: true); lastPlace = was; if !done { drawnLast = before }
+        cb.addCompletedHandler { [weak self] c in let t: Double = c.gpuEndTime - c.gpuStartTime; guard let me = self, t > 0, t < 0.1 else { return }; me.lock.lock(); me.keyGpu += t; me.keyGpuApp += t; me.lock.unlock() }
+        cb.commit()
+    }
     private static let halfRate: Bool = !LaunchArgs.all.contains("-full-rate") && !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-gpu-cost")
     /// Up to this many metres a frame the scenery is moved (0.75: 324 km/h; until 25 December, 15:15: 0.17, 73 km/h, for thin trunks broke up; found by twelve looks they do not: filmed on a cloud Mac at 200 km/h, moved and drawn
     /// frames are equally far from their neighbours, 5.01 and 5.00 % straight ahead, 2.49 and 2.41 % swung). -half-to M.
@@ -4331,13 +4353,13 @@ final class Playback {
 
     /// The GPU's time for a frame drawn from views (seconds), from the frame's own command buffer.
     func note(gpu seconds: Double, fresh: Bool) {
-        guard seconds > 0, seconds < 0.2 else { return }
+        guard seconds > 0, seconds < 0.2 else { return }; lock.lock(); let seconds: Double = seconds + keyGpu; keyGpu = 0; lock.unlock()          // (what was drawn between the frames counts with them)
         lock.lock(); gpuSeconds += seconds; gpuFrames += 1; gpuWorst = max(gpuWorst, seconds); gpuAll.add(seconds * 1000); gpuLately += (seconds * 1000 - gpuLately) * 0.15
         if gpuFrames > 240 { worstLater = max(worstLater, seconds * 1000); if fresh { gpuFresh.add(seconds * 1000); worstFresh = max(worstFresh, seconds * 1000) } }
         lock.unlock()
     }
     /// After the frame's own command buffer: now and then the fixed work that tells the chip's clock.
-    func after(_ queue: MTLCommandQueue) { if Playback.drawing { meter?.probe(queue, way: wayNow) } }
+    func after(_ queue: MTLCommandQueue) { if Playback.drawing { drawKey(queue); meter?.probe(queue, way: wayNow) } }
 
     /// For drive-status.json: how many frames came from views, from the level, or waited for views; the GPU's time on the frames
     /// from views alone (the figure the box is judged by on the stretch that has views).
@@ -4356,7 +4378,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carried": carried, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carried": carried, "keys": keysMade, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading; if let c = PassClock.shared { out["passes"] = c.says() }
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
