@@ -475,7 +475,7 @@ final class Playback {
             for (int i = 1; i <= looks; i++) { const float x = 0.33 * (float(i) / float(looks)) * (float(i) / float(looks)); float3 r = k + t * x; const float2 there = r.xy / max(r.z, 0.1); const float n = rims ? max(sm_four(far, s, there, q, m, to), sm_four(pic, s, there, q, m, to)) : sm_four(far, s, there, q, m, to); if (n <= old * 1.15 || n <= best) continue;
                 r = k + t * SM_NOW(n); const float n2 = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); if (abs(n2 - n) < 0.12 * n) best = n2; }
             if (best > 0.0) old = best;
-            else { float used = old; for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; const float3 r = k + t * SM_NOW(old); old = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); }
+            else { float used = old; for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; const float3 r = k + t * SM_NOW(old); old = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); if (abs(old - used) <= 0.01 * used + 2e-5) break; }
                 if (abs(old - used) > 0.12 * max(old, used)) old = min(old, used); }          // (to and fro between a trunk that stood here and what is behind it: it has gone, so what is behind it)
         }
         SWG o; o.near = old; return o; }
