@@ -3153,13 +3153,16 @@ final class Playback {
     private static let eases: [Float] = [1, 0.9, 0.81, 0.73, 0.66] + (LaunchArgs.all.contains("-no-hot-ease") ? [] : [0.58, 0.51]); private var easeNow = 0, easeOver: Double = 0, easeUnder: Double = 0, easeAt: Double = 0, easeBad: [Double] = [0, 0, 0, 0, 0, 0, 0],          // (the last two are for a hot phone only: at heat 2 the chip's clock is so low that the same frame took 13 ms instead of 9, and half of them came late: 26 December, 06:05)
         gpuLately: Double = 0
     private let easeFixed: Int? = { if let k = LaunchArgs.all.lastIndex(of: "-ease-at"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, min(4, v)) }; return Playback.gpuCostAsked ? 3 : nil }()
+    private static let easeAny: Bool = LaunchArgs.all.contains("-ease-any")
     private func ease() {
         if let k = easeFixed { easeNow = k; return }; if LaunchArgs.all.contains("-no-ease") { return }
         let now: Double = CACurrentMediaTime(), dt: Double = min(0.1, now - easeAt); easeAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock(); if ms <= 0 || dt <= 0 { return }
-        let byLate: Bool = speed > 8 && !Playback.swipeSoft; easeOver = (byLate ? behindBy > 0.15 || ms > 12 : ms > 7.6) ? easeOver + dt : 0; easeUnder = (byLate ? behindBy < 0.03 && ms < 9.5 : ms < 6.3) ? easeUnder + dt : 0
+        let byLate: Bool = speed > 8 && !Playback.swipeSoft; let busy: Bool = ms > 7.8 || Playback.easeAny          // (27 December: a frame that came late while the chip had time to spare was late for another reason, a picture being read; the turned view then went down to half its sharpness and stayed there for half a minute: 0.49 at 5.2 ms. -ease-any: as before)
+        let light: Bool = byLate && ms < 6.8 && !Playback.easeAny
+        easeOver = (byLate ? (behindBy > 0.15 && busy) || ms > 12 : ms > 7.6) ? easeOver + dt : 0; easeUnder = (byLate ? (behindBy < 0.03 || light) && ms < 9.5 : ms < 6.3) ? easeUnder + dt : 0
         if easeNow >= 4, !(ms > 10 && behindBy > 0.15) { easeOver = 0 }
         if easeOver > (easeNow >= 4 ? 1 : 0.35), easeNow < Playback.eases.count - 1 { easeBad[easeNow] = now; easeNow += 1; easeOver = -0.3 }
-        else if easeUnder > (speed < 3 ? 0.8 : 3), easeNow > 0, now - easeBad[easeNow - 1] > (speed < 3 ? 4 : 30) {          // (standing, one quick turn of the camera left him with half the sharpness for half a minute)
+        else if easeUnder > (speed < 3 ? 0.8 : (light ? 1 : 3)), easeNow > 0, now - easeBad[easeNow - 1] > (speed < 3 ? 4 : (light ? 6 : 30)) {          // (standing, one quick turn of the camera left him with half the sharpness for half a minute)
             easeNow -= 1; easeUnder = 0 }
     }
     private func shotRoom(_ target: MTLTexture) -> Bool {
@@ -3191,7 +3194,7 @@ final class Playback {
         else {
             let goal: Float = ringLeaving && speed > 11 && easeNow == 0 && ms < 6 ? 1 : grain
             if gone > 0.1 { let first: Float = ms < 5.2 ? 1 : min(1, goal + 0.1); let still: Bool = speed < 3 || shotGrain == 0; shotGrain = still ? goal : max(goal, first) }
-            else { let t = Float(gone); let hot: Bool = (speed > 8 && !Playback.swipeSoft ? behindBy > 0.15 || ms > 12 : ms > 8.6) || Playback.easeQuick, slow: Bool = !ringLeaving && !Playback.easeQuick; let down: Float = (hot ? -0.30 : -0.10) * t, up: Float = (slow ? 0.10 : 0.45) * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
+            else { let t = Float(gone); let hot: Bool = (speed > 8 && !Playback.swipeSoft ? (behindBy > 0.15 && (ms > 7.8 || Playback.easeAny)) || ms > 12 : ms > 8.6) || Playback.easeQuick, slow: Bool = !ringLeaving && !Playback.easeQuick; let down: Float = (hot ? -0.30 : -0.10) * t, up: Float = (slow ? 0.10 : 0.45) * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
         }
         // (what runs sideways: the shutter's way in metres, as far as the camera looks across it)
         let cross: Float = abs(camAhead.x * wayAhead.y - camAhead.y * wayAhead.x), across0: Float = max(0, min(1, (cross - 0.4) / 0.6)); let ran: Float = noBlur ? 0 : shutter * abs(speed) * haste * across0
