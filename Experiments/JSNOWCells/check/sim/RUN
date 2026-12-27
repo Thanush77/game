@@ -1,2 +1,2 @@
--crawl 0 -film 6.6 -film-scale 1 -film-at 900:0:-120,935:0:-120,60:0:-120,560:-0.6:-120
--crawl 40 -film 4 -film-scale 1 -film-at 870:0:0,150:0:0
+-crawl 0 -film 6.6 -film-scale 0.7 -film-mbit 25 -film-at 900:0:-120,935:0:-120,60:0:-120,560:-0.6:-120
+-crawl 40 -film 4 -film-scale 0.7 -film-mbit 25 -film-at 870:0:0,150:0:0

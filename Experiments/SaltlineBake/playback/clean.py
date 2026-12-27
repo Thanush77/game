@@ -103,7 +103,13 @@ def of(folder, views, marks, names, out, i, before=None):
     json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
 home = lambda b: 'playback' if '-kmp-' in b else 'ring'
 def part(i, N, out, url, car, packs):
-    R = '/tmp/clean-git'; D = '/tmp/clean-in'; os.makedirs(D, exist_ok=True); subprocess.run(['git', 'init', '-q', R]); g = lambda *a: subprocess.run(['git', '-C', R, *a], stdout=subprocess.PIPE).stdout
+    R = '/tmp/clean-git'; D = '/tmp/clean-in'; os.makedirs(D, exist_ok=True); subprocess.run(['git', 'init', '-q', R])
+    def g(*a):          # (the line breaks off now and then: three more tries, longer and longer apart; "show" of what is not there stays empty)
+        for w in (0, 10, 40, 90):
+            time.sleep(w); r = subprocess.run(['git', '-C', R, *a], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if r.returncode == 0 or b'does not exist' in r.stderr or a[0] in ('remote', 'config'): return r.stdout
+            print('git', a[0], r.stderr[-200:], flush=True)
+        return r.stdout
     g('remote', 'add', 'origin', url); g('config', 'remote.origin.promisor', 'true'); g('config', 'remote.origin.partialclonefilter', 'blob:none'); ls = [l.split('\t')[1].split('heads/')[1] for l in g('ls-remote', 'origin', *['refs/heads/saltline-%s-*' % (p if p.startswith('kmp-') else 'ringp-' + p) for p in packs]).decode().split('\n') if l]; packs = [p.split('-')[-1] for p in packs]
     for k in range(0, len(ls), 20): g('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', *['+refs/heads/%s:refs/r/%s' % (b, b) for b in ls[k:k + 20]])
     V = {}

@@ -5,11 +5,12 @@ on:
     branches: ['cleannew/**']
 permissions:
   contents: write
+  actions: read
 jobs:
   part:
     runs-on: ubuntu-latest
     timeout-minutes: 300
-    strategy: { fail-fast: false, matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] } }
+    strategy: { fail-fast: false, matrix: { i: [14, 18] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "Experiments/JSNOWCells/check/sim\nExperiments/SaltlineBake/playback" }
@@ -23,11 +24,16 @@ jobs:
   join:
     needs: part
     runs-on: ubuntu-latest
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: Experiments/SaltlineBake/playback }
       - uses: actions/download-artifact@v4
         with: { path: parts }
+      - env: { GH_TOKEN: '${{ github.token }}' }          # (the other eighteen parts: the run in which two broke off)
+        run: |
+          B=52081011047; for k in $(seq 1 300); do [ "$(gh run view $B -R ${{ github.repository }} --json status -q .status)" = completed ] && break; sleep 60; done
+          gh run download $B -R ${{ github.repository }} -D parts; ls parts | wc -l; test $(find parts -name 'part-*.json' | wc -l) = 20
       - run: pip3 install --break-system-packages -q numpy opencv-python-headless; python3 Experiments/SaltlineBake/playback/clean.py join ~/out 11 parts
       - run: |
           cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "marks after the vote, ${GITHUB_SHA::8}"
