@@ -444,11 +444,11 @@ final class Playback {
         grain += 0.5; for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; c += sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); }
         return c / half(2 * n);
     }
-    template <typename Near> static inline half3 sm_open(float2 mine, constant PMB &m, constant SMU &q, constant float *to, constant float *back, texture2d<half> pic, sampler s, Near near) {
+    template <typename Near> static inline half3 sm_open(float2 mine, constant PMB &m, constant SMU &q, constant float *to, constant float *back, texture2d<half> pic, sampler s, Near near, thread half &took) {
         float2 at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
         float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y;
         float up = m.way.w, guess = clamp(max(max(-d.z / up, d.z / 7.0), length(d - m.ahead.xyz) / 9.0), 0.004, 0.30); float2 g = (mb_at(d + m.way.xyz * guess, m) - mb_at(d - m.way.xyz * guess, m)) * 0.5;
-        float h = sm_four(near, s, e, q, m, to), h1 = max(sm_four(near, s, e + g * 0.45, q, m, to), sm_four(near, s, e - g * 0.45, q, m, to)), h2 = max(sm_four(near, s, e + g * 0.9, q, m, to), sm_four(near, s, e - g * 0.9, q, m, to)); h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
+        float h = sm_four(near, s, e, q, m, to), h1 = max(sm_four(near, s, e + g * 0.45, q, m, to), sm_four(near, s, e - g * 0.45, q, m, to)), h2 = max(sm_four(near, s, e + g * 0.9, q, m, to), sm_four(near, s, e - g * 0.9, q, m, to)); h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35); took = half(sqrt(h / 0.35));
         float2 v = (mb_at(d - m.way.xyz * (h * 0.5), m) - mb_at(d + m.way.xyz * (h * 0.5), m)) * float2(0.5, -0.5) * m.size.xy; float len = length(v);          // (in the frame's pixels)
         half3 crisp = half3(0.0h); if (abs(m.ahead.w) > 0.001 && len < 4.0) { half3 mid = sm_read(pic, s, mine, q); crisp = (mid - sm_round(pic, s, mine, q)) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) return clamp(mid + crisp, 0.0h, 1.0h); }
         if (len < 0.8) return sm_read(pic, s, mine, q);
@@ -456,8 +456,40 @@ final class Playback {
         float2 a = sm_into(at - v * 0.5, q, m, to) - mine, b = sm_into(at + v * 0.5, q, m, to) - mine;          // (in two halves: bent where the small picture's columns change their width)
         return clamp(sm_along(pic, s, mine, a, b, length(b - a), q) + crisp, 0.0h, 1.0h);
     }
-    fragment SMO sm_smear1(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) { SMO o; o.colour = half4(sm_open(in.position.xy, m, q, to, back, pic, s, far), 1.0h); return o; }
-    fragment SMO sm_smear2(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { SMO o; o.colour = half4(sm_open(in.position.xy, m, q, to, back, pic, s, pic), 1.0h); return o; }
+    fragment SMO sm_smear1(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) { SMO o; half n = 0.0h; const half3 c = sm_open(in.position.xy, m, q, to, back, pic, s, far, n); o.colour = half4(c, n); return o; }
+    fragment SMO sm_smear2(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { SMO o; half n = 0.0h; const half3 c = sm_open(in.position.xy, m, q, to, back, pic, s, pic, n); o.colour = half4(c, n); return o; }
+    // ---- One finished picture for up to four frames (27 December, 23:50, the box). A moved frame looked for every pixel's place in the drawn one and then smeared anew: 5 ms, as much as half a drawn frame, and only one frame was moved out of each drawn one. Now the drawn
+    // frame's picture is smeared once and carried along, smear and all: sw_guide works out on a quarter of the pixels which thing of the old picture each place shows (how near it was there), sw_lay asks the four of them round a pixel, takes the nearest one that is really there, and
+    // reads the finished picture once. The smear's alpha says how near the smear itself took a pixel for: a trunk's soft rim runs with the trunk. The scenery is drawn anew when the camera has come 0.7 m on, looks past the old picture's rim, or after the fourth frame. -no-carry: as before; -hold N
+    static inline float sw_near(depth2d<float> far, texture2d<half> pic, float2 e, bool rims, constant SMU &q, constant PMB &m, constant float *to) {
+        const uint2 p = uint2(clamp(sm_into((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, q, m, to), float2(0.0), q.used.xy - 1.0)); const float d = (far.read(p) - 0.2) * 1.25; float z = d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w;
+        if (rims) { const float a = float(pic.read(p).a), h = a * a * 0.35; if (h > z * 1.25 + 0.003) z = h; } return z; }
+    struct SWG { float near [[color(0)]]; };
+    // (mv.t.w: 1 the picture is smeared, its alpha counts)
+    fragment SWG sw_guide(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], constant SMV &mv [[buffer(5)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
+        const float2 mine = min(in.position.xy * 2.0, q.used.xy - 1.0); float2 at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
+        const bool rims = mv.t.w > 0.5; const float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); const float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y, t = mv.t.xyz; float old = sw_near(far, pic, k.xy / max(k.z, 0.1), rims, q, m, to), best = 0.0;
+        if (dot(t, t) > 1e-8) {
+            for (int i = 1; i <= 10; i++) { const float x = 0.33 * (float(i) / 10.0) * (float(i) / 10.0); float3 r = k + t * x; const float2 there = r.xy / max(r.z, 0.1); const float n = rims ? max(sm_four(far, s, there, q, m, to), sm_four(pic, s, there, q, m, to)) : sm_four(far, s, there, q, m, to); if (n <= old * 1.15 || n <= best) continue;
+                r = k + t * SM_NOW(n); const float n2 = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); if (abs(n2 - n) < 0.12 * n) best = n2; }
+            if (best > 0.0) old = best;
+            else { float used = old; for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; const float3 r = k + t * SM_NOW(old); old = sw_near(far, pic, r.xy / max(r.z, 0.1), rims, q, m, to); } }
+        }
+        SWG o; o.near = old; return o; }
+    fragment PBA sw_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant SMV &mv [[buffer(5)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], texture2d<float> guide [[texture(2)]], sampler s [[sampler(0)]]) {
+        const float2 p = in.position.xy, e = float2(p.x / m.size.x * 2.0 - 1.0, 1.0 - p.y / m.size.y * 2.0), size = 1.0 / float2(guide.get_width(), guide.get_height()), g0 = clamp(sm_into(p, q, m, to) * 0.5, float2(1.0), q.used.xy * 0.5 - 1.0); const bool rims = mv.t.w > 0.5;
+        const float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y, t = mv.t.xyz; const float4 g = guide.gather(s, g0 * size); const float hi = max(max(g.x, g.y), max(g.z, g.w)), lo = min(min(g.x, g.y), min(g.z, g.w));
+        float n = hi; float3 r = k + t * SM_NOW(n); float2 there = r.xy / max(r.z, 0.1); float is = sw_near(far, pic, there, rims, q, m, to); bool good = abs(is - n) < 0.12 * n + 0.0015;
+        if (!good && hi - lo > 0.06 * hi + 0.001) for (int i = 0; i < 3 && !good; i++) { float4 u = select(float4(-1.0), g, g < n * 0.96); const float c = max(max(u.x, u.y), max(u.z, u.w)); if (c < 0.0) break; n = c; r = k + t * SM_NOW(n); there = r.xy / max(r.z, 0.1); is = sw_near(far, pic, there, rims, q, m, to); good = abs(is - n) < 0.12 * n + 0.0015; }
+        if (good) { n = is; r = k + t * SM_NOW(n); there = r.xy / max(r.z, 0.1); } else { n = lo; r = k + t * SM_NOW(n); there = r.xy / max(r.z, 0.1); }
+        float2 mine = sm_into((float2(there.x, -there.y) * 0.5 + 0.5) * m.size.xy, q, m, to);
+        // (sky or sea right beside something near: a trunk's half-coloured last pixels, as in sm_move; asked only where the guide has something near close by)
+        if (n < 0.03) { const float lim = max(n * 2.5, 0.02); const float4 a = guide.gather(s, (g0 + float2(-1.7, -1.7)) * size), b = guide.gather(s, (g0 + float2(1.7, 1.7)) * size); if (max(max(max(a.x, a.y), max(a.z, a.w)), max(max(b.x, b.y), max(b.z, b.w))) > lim) { float2 w = float2(0.0);
+            if (max(sm_at(far, mine - float2(3.0, 0.0), q, m), sm_at(far, mine - float2(1.2, 0.0), q, m)) > lim) w.x += 3.0; if (max(sm_at(far, mine + float2(3.0, 0.0), q, m), sm_at(far, mine + float2(1.2, 0.0), q, m)) > lim) w.x -= 3.0;
+            if (max(sm_at(far, mine - float2(0.0, 3.0), q, m), sm_at(far, mine - float2(0.0, 1.2), q, m)) > lim) w.y += 3.0; if (max(sm_at(far, mine + float2(0.0, 3.0), q, m), sm_at(far, mine + float2(0.0, 1.2), q, m)) > lim) w.y -= 3.0;
+            if (any(w != 0.0) && sm_at(far, mine + w, q, m) <= lim) mine += w; } }
+        half3 c = sm_keen(pic, s, mine, q); if (mv.b.w > 0.5 && abs(m.ahead.w) > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
+        PBA o; o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
     fragment PBA sm_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBA o; float2 p = in.position.xy; if (q.even.z > 0.5) p *= q.even.xy; else { int2 i = int2(p); constant float *down = to + int(m.size.x) + 1; p = 0.5 * float2(to[i.x] + to[i.x + 1], down[i.y] + down[i.y + 1]); }
         // (looking round, the scenery is made with 66 to 100 of a hundred columns and rows, and was stretched over the screen by plain mixing: a seventh of its fine contrast was lost. By Catmull and Rom's curve it is kept, and the mix's sharpness is given back
@@ -2604,9 +2636,14 @@ final class Playback {
         let small: Bool = way.smearSmall && new, hush0: Bool = small && way.evenPlain && open <= 1e-4          // (small: the smear in a small picture of its own; hush: nothing smears, the scenery is only laid in, its fine contrast given back)
         let halves: Bool = Playback.halfRate && small && way.copies <= 1 && !costRun && lastOne && (ringNow == nil || !shotsNow.isEmpty) && (open > 0 || !shotsNow.isEmpty)
         var moved: SMV? = nil; let was: Drawn? = drawnLast; drawnLast = nil          // (a moved frame is always followed by one that is drawn)
-        if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty { moved = mover(vp, from: h, target) }
+        if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty, h.count == 0 || h.count < Playback.holdMost - 1 { moved = mover(vp, from: h, target) }
+        // (carried: sw_guide, sw_lay)
+        lock.lock(); let guidePipe: MTLRenderPipelineState? = smearFormat == format && smearPipes?.count == 6 ? smearPipes?[5] : nil; lock.unlock()
+        var carryPipe: MTLRenderPipelineState? = nil; if !Playback.noCarry, let h = was, moved != nil, !h.led, guidePipe != nil { carryPipe = pipe("pb_full", "sw_lay", format) }
+        if carryPipe == nil, let h = was, h.count > 0 { moved = nil }
         var turnedBy: Float = 1; if moved != nil, let h = was { turnedBy = 0; for k in 0..<3 { turnedBy = max(turnedBy, simd_reduce_max(simd_abs(vp[k] - h.vp[k]))) }; if simd_length(lastPlace - h.eye) > 6e-4 { turnedBy = 1 } }
         let same: Bool = moved != nil && !shotsNow.isEmpty && hush0 && turnedBy < 3e-5          // (nothing has moved at all: laid in as it is)
+        if same { carryPipe = nil }; var carrySays: (SMV, MTLTexture)? = nil
         let hush: Bool = moved == nil ? hush0 : same
         let rate: RoadRate.Step? = moved == nil && shotsNow.isEmpty && small && way.wayRate && open > 1e-4 ? rateFor(open, target) : nil, layRate: RoadRate.Step? = moved == nil ? rate : was!.rate
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
@@ -2618,7 +2655,9 @@ final class Playback {
         var drawnBy: simd_float4x4? = nil          // (the camera it was drawn with, when that shows more than the screen does)
         if let v = moved, let h = was {
             shot = true; movedFrames += 1
-            if !same { let mb: MB = smearSays(vp, target, open > 1e-4 ? open : 0, h.dull, ground: carNow.0.z); if !smear(cb, from: h.colour, h.depth, used: h.used, h.rate, mb, moved: v) { return false } }
+            if carryPipe != nil, let gp = guidePipe {
+                var v2: SMV = v; let from: MTLTexture = h.soft ?? h.colour; v2.t.w = h.soft != nil ? 1 : 0; v2.b.w = h.soft != nil ? 0 : 1; let mb: MB = smearSays(vp, target, 0, h.dull, ground: carNow.0.z); if !guided(cb, gp, from, h, mb, v2) { return false }; carrySays = (v2, from); carried += 1; var next: Drawn = h; next.count += 1; drawnLast = next
+            } else if !same { let mb: MB = smearSays(vp, target, open > 1e-4 ? open : 0, h.dull, ground: carNow.0.z); if !smear(cb, from: h.colour, h.depth, used: h.used, h.rate, mb, moved: v) { return false } }
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
         } else if !shotsNow.isEmpty {
             guard shotRoom(target), let sd = shotDepth, let into = shotColour else { return false }
@@ -2646,7 +2685,7 @@ final class Playback {
             let st: CarShadow.Stand = standing(carNow); riseNow = st.tilt
             if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
         }
-        let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow, hold: halves && moved == nil && way.copies <= 1)
+        let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow, hold: halves && way.copies <= 1 && (moved == nil || (carryPipe != nil && was!.count % 2 == 1)))
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         if stamp < 0 { PassClock.mark(cb, rp, moved != nil ? "frame, moved" : (shot ? "frame, round" : "frame, drawn")) }
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
@@ -2914,7 +2953,11 @@ final class Playback {
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
             }
             let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? (moved == nil ? scenery : was!.colour) : smearColour, dullNow: Float = moved != nil ? was!.dull : (shot ? shotDull : dullRoad(w))
-            if small, let pf = pipe("pb_full", "sm_lay", format), let from = laidFrom {
+            if let (v0, from) = carrySays, let pf = carryPipe, let h = was, let guide = guideTex {
+                var v: SMV = v0, mb: MB = smearSays(vp, target, 0, h.dull, ground: carNow.0.z), q: SMU = smearPlace(h.used, from, target, h.rate, sharpen: false, fine: 0)
+                enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, h.rate); enc.setFragmentBytes(&v, length: MemoryLayout<SMV>.stride, index: 5)
+                enc.setFragmentTexture(from, index: 0); enc.setFragmentTexture(h.depth, index: 1); enc.setFragmentTexture(guide, index: 2); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
+            } else if small, let pf = pipe("pb_full", "sm_lay", format), let from = laidFrom {
                 let used: (Int, Int) = moved != nil ? was!.used : (shot ? shotSize : rateSize); var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, layRate, sharpen: hush, fine: 1 - (open - 0.02) / 0.06)
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, layRate)
                 enc.setFragmentTexture(from, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
@@ -2926,8 +2969,8 @@ final class Playback {
             if moved != nil, !was!.shot { Playback.amidDone = true }          // (birds are in the scenery that was moved)
             else if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             if halves, moved == nil {          // (kept for the next frame)
-                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: drawnBy ?? vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime(), road: roadIn) }
-                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn) }
+                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: drawnBy ?? vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime(), road: roadIn, soft: small && !hush ? smearColour : nil, led: drawnBy != nil) }
+                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn, soft: small && !hush ? smearColour : nil) }
             }
         }
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
@@ -2995,7 +3038,9 @@ final class Playback {
     }
     // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
-    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double; var road: Bool = false }
+    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0 }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
+    private static let noCarry: Bool = LaunchArgs.all.contains("-no-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 4 }()
+    private var guideTex: MTLTexture?, carried = 0
     private static let halfRate: Bool = !LaunchArgs.all.contains("-full-rate") && !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-gpu-cost")
     /// Up to this many metres a frame the scenery is moved (0.75: 324 km/h; until 25 December, 15:15: 0.17, 73 km/h, for thin trunks broke up; found by twelve looks they do not: filmed on a cloud Mac at 200 km/h, moved and drawn
     /// frames are equally far from their neighbours, 5.01 and 5.00 % straight ahead, 2.49 and 2.41 % swung). -half-to M.
@@ -3003,7 +3048,7 @@ final class Playback {
     private var drawnLast: Drawn?, movedFrames = 0, notMoved: (Int, Int) = (0, 0)
     /// How this frame's camera stands to the one the scenery was last drawn for; nil: too far from it (a quick swing looks past the old picture's rim), or that was not the frame just before.
     private func mover(_ vp: simd_float4x4, from h: Drawn, _ target: MTLTexture) -> SMV? {
-        let gone: Double = CACurrentMediaTime() - h.at; if gone > 0.0125 { notMoved.0 += 1; return nil }
+        let gone: Double = CACurrentMediaTime() - h.at; if gone > 0.0125 + Double(h.count) * 0.0084 { notMoved.0 += 1; return nil }
         let step: SIMD3<Float> = lastPlace - h.eye; if simd_length(step) > Playback.halfStep { return nil }          // (further than that a frame, thin trunks beside the road broke up in every second frame: the film of 25 December, 10:50)
         let says: MB = smearSays(vp, target, 0, 0, ground: lastPlace.z - 1.9); let f = SIMD3<Float>(says.ahead.x, says.ahead.y, says.ahead.z), r = SIMD3<Float>(says.right.x, says.right.y, says.right.z), u = SIMD3<Float>(says.up.x, says.up.y, says.up.z)
         func old(_ d: SIMD3<Float>) -> SIMD4<Float> { let k: SIMD4<Float> = h.vp * SIMD4<Float>(d, 0); return SIMD4<Float>(k.x, k.y, k.w, 0) }
@@ -3060,11 +3105,11 @@ final class Playback {
     private var tileA: MTLTexture?, tileB: MTLTexture?
     private func smearWarm(_ format: MTLPixelFormat) {
         func made(_ name: String) -> MTLRenderPipelineState? {
-            guard let lib = library else { return nil }; let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_full"); d.fragmentFunction = lib.makeFunction(name: name); d.colorAttachments[0].pixelFormat = name == "sm_tile" || name == "sm_wide" ? .r32Float : format
+            guard let lib = library else { return nil }; let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_full"); d.fragmentFunction = lib.makeFunction(name: name); d.colorAttachments[0].pixelFormat = name == "sm_tile" || name == "sm_wide" ? .r32Float : (name == "sw_guide" ? .r16Float : format)
             do { return try device.makeRenderPipelineState(descriptor: d) } catch { let says: String = "pipeline \(name): \(error)"; NSLog("CELLS PLAYBACK %@", says); why = says; return nil }
         }
         if Playback.moveOnce || format != .bgra8Unorm { let p = made("sm_smear"); lock.lock(); smearPipe = p; smearPipes = nil; smearFormat = format; lock.unlock(); return }
-        let all: [MTLRenderPipelineState] = ["sm_move", "sm_smear1", "sm_smear2", "sm_tile", "sm_wide"].compactMap { (n: String) -> MTLRenderPipelineState? in made(n) }; lock.lock(); smearPipes = all.count == 5 ? all : nil; smearFormat = format; lock.unlock()
+        let all: [MTLRenderPipelineState] = ["sm_move", "sm_smear1", "sm_smear2", "sm_tile", "sm_wide", "sw_guide"].compactMap { (n: String) -> MTLRenderPipelineState? in made(n) }; lock.lock(); smearPipes = all.count == 6 ? all : nil; smearFormat = format; lock.unlock()
     }
     /// The smear, on `used` pixels of `from`: into smearColour, the same ones. moved: `from` is the frame before; it is moved to where the camera is now first.
     private func smear(_ cb: MTLCommandBuffer, from: MTLTexture, _ far: MTLTexture, used: (Int, Int), _ rate: RoadRate.Step?, _ says: MB, moved: SMV = SMV()) -> Bool {
@@ -3105,6 +3150,17 @@ final class Playback {
         let still: Bool = simd_length(SIMD3<Float>(says.way.x, says.way.y, says.way.z)) < 1e-4; if still { var v: SMV = moved; v.b.w = 1; return pass(p[0], from, to, v, "moved") }          // (nothing smears)
         movedColour = like(movedColour); guard let mid = movedColour else { return false }
         return pass(p[0], from, mid, moved, "moved") && pass(p[2], mid, to, moved, "shutter")
+    }
+    /// Which thing of the drawn picture each place of this frame shows, on a quarter of its pixels (sw_guide): into guideTex.
+    private func guided(_ cb: MTLCommandBuffer, _ p: MTLRenderPipelineState, _ from: MTLTexture, _ h: Drawn, _ says: MB, _ mv0: SMV) -> Bool {
+        let tw: Int = (from.width + 1) / 2, th: Int = (from.height + 1) / 2, uw: Int = max(1, h.used.0 / 2), uh: Int = max(1, h.used.1 / 2)
+        if guideTex == nil || guideTex!.width != tw || guideTex!.height != th { let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r16Float, width: tw, height: th, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private; guideTex = device.makeTexture(descriptor: o) }
+        guard let to = guideTex, let sm = sampler else { return false }; let a = Float(h.used.0), b = Float(h.used.1)
+        let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = to; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store; rp.renderTargetWidth = uw; rp.renderTargetHeight = uh; PassClock.mark(cb, rp, "guide")
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }; enc.label = "guide"
+        var mb: MB = says, q = SMU(used: SIMD4<Float>(a, b, 1 / Float(from.width), 1 / Float(from.height)), even: SIMD4<Float>(a / says.size.x, b / says.size.y, h.rate == nil ? 1 : 0, 0)), mv: SMV = mv0
+        enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(uw), height: Double(uh), znear: 0, zfar: 1)); enc.setRenderPipelineState(p); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2)
+        sayRate(enc, h.rate); enc.setFragmentBytes(&mv, length: MemoryLayout<SMV>.stride, index: 5); enc.setFragmentTexture(from, index: 0); enc.setFragmentTexture(h.depth, index: 1); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
     }
     /// Which columns and rows the scenery is drawn with at this speed (nil: all; the maps are made off the drawing thread).
     private func rateFor(_ open: Float, _ target: MTLTexture) -> RoadRate.Step? {
@@ -4293,7 +4349,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carried": carried, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading; if let c = PassClock.shared { out["passes"] = c.says() }
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
