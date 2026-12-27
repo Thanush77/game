@@ -28,6 +28,10 @@ if [[ -f $ROOT/Reports/local/saltline-lane/TG_CHECK ]]; then
   mv -f $ROOT/Reports/local/saltline-lane/TG_CHECK $ROOT/Reports/local/saltline-lane/TG_CHECK.done
   "$ROOT/Reports/local/webkit-memory-20261014/game 2/.telegram-test-venv/bin/python" $HERE/saltline_telegram.py; exit 0
 fi
+# Lane file RENEW (27 December, Andrew asleep: "take care of everything"): the app's seven days are renewed first (renew_signing.sh: no Apple ID is asked for; without one in Xcode the old profile goes back), then the word's own work goes on
+if [[ -f $ROOT/Reports/local/saltline-lane/RENEW ]]; then
+  mv -f $ROOT/Reports/local/saltline-lane/RENEW $ROOT/Reports/local/saltline-lane/RENEW.done; zsh $HERE/renew_signing.sh now 2>&1 | tee $ROOT/Reports/local/saltline-lane/renew-says.txt
+fi
 # Lane file SAFETY ("save" or "check"): restore_mac.sh, the safety copy in ~/saltline-keep on this Mac (clones: no room taken; nothing is deleted or sent); nothing else is done
 if [[ -f $ROOT/Reports/local/saltline-lane/SAFETY ]]; then
   WHAT=$(head -1 $ROOT/Reports/local/saltline-lane/SAFETY | tr -cd 'a-z'); mv -f $ROOT/Reports/local/saltline-lane/SAFETY $ROOT/Reports/local/saltline-lane/SAFETY.done
