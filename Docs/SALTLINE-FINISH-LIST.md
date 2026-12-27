@@ -1,4 +1,11 @@
-# STATE, 27 December, 11:45 (read this first)
+# STATE, 28 December, 00:32 (read this first)
+Signed until 3 January, 23:11 (lane file RENEW, renew_signing.sh now; no Apple ID was asked for). Andrew sleeps until 08:30: "take care of everything".
+TORN EDGES BESIDE EVERYTHING, cause found and mended (v73): only the pictures of the one place the CAR is nearest to led (leadingPlace, asked for within 0.2 m), so a picture taken 0.1 m from the camera lay under one taken 1.5 m away; and half the corner pictures (02, exactly 0.2 m off) just missed the 0.2. Now the one nearest to the CAMERA leads (chooseShots: leads1, byNear; -leads-by-place: as before). Seen in the cloud's films (sim-films-lead2: 900, 60, 560 m) and on the phone (20261227-234606 v9 against v10). How it was found: /tmp/warp.py lays ONE picture into the film's own camera: every single picture was clean, only their mixture was not.
+The vote (cleannew) took 1.4 % of the new pictures' front pieces out; it was not the main cause.
+THE BOX (v74, sw_guide, sw_lay): one drawn and smeared picture is carried along for three more frames. 90 km/h, heat 1 to 2, work at full clock by sums / by reads: -no-carry 4.8 / 3.9 ms, carried 3.0 / 2.0 ms; the chip runs at 0.41 of its clock instead of 0.69. The box is 1.67. With MTKView's own calls 85 frames/s (one frame in four is dear and came late), with CAMetalDisplayLink (latency 2) 120: now the usual way. Thin double lines beside near things in carried frames: v75 mends them (to be seen).
+The cloud's simulator shows the driving view (two views down the road) broken in blocks: its own fault, not the phone's; its films are good for the swung camera only.
+
+# STATE, 27 December, 11:45 (before)
 v72 = v71 + the change of pictures over the whole 3 m at every speed (-pb-short: over the first 45 of 100, as before). Run 20261227-110342 at 45 km/h: the worst frames change 20 of 100 less (p95 1.47 to 1.17), work at full clock 3.0 to 3.8 by sums, 2.6 to 3.0 by reads; seen at 300 m: plants stand still, nothing pops there. If he still sees trees come in: ask for the place or a screen film.
 v71: a late frame lowers the turned view's sharpness only when the chip is busy: 0.485 to 0.533 at heat 2, 120 frames/s (117 before). -ease-any: as before.
 The box, straight ahead at 90 km/h, heat 2: full clock 8.4 / 4.25 ms, 111 frames/s (v69 6.7 / 4.7): no real step since v69. NEXT for the box: moved frame (3.2 ms), scenery of two views, shutter.
