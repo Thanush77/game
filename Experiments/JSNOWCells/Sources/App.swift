@@ -1386,7 +1386,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // SALTLINE (drive): the scene goes in one command buffer, committed before the drawable is asked for; the last pass into the
         // drawable goes in a second one. The GPU then never stands waiting for the screen inside the frame's own work.
         let splitFrame = drive != nil && wantFX && LaunchArgs.all.contains("-split")      // measured slower (6.75 ms against 5.52): off unless asked
-        guard let cb = renderer.queue.makeCommandBuffer() else { return }
+        guard let cb = Playback.shared?.sliceBuffer() ?? renderer.queue.makeCommandBuffer() else { return }          // (a strip of the scenery to come may lie in it already)
         let w0 = CACurrentMediaTime()
         var drawableNow: CAMetalDrawable? = linkPicture ?? (splitFrame ? nil : view.currentDrawable)
         let screenWaitMs: Double = (CACurrentMediaTime() - w0) * 1000     // asking for the screen's next picture: long when the GPU or the screen is behind

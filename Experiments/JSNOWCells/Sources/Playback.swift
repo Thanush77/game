@@ -2627,7 +2627,11 @@ final class Playback {
         return true
     }
     private func drawOnce(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), over: ((MTLRenderCommandEncoder) -> Void)?, last lastOne: Bool, key: Bool = false) -> Bool {
-        if key { swap(&sceneColour, &sceneColour2); swap(&sceneDepth, &sceneDepth2); swap(&smearColour, &smearColour2) } else { keyWanted = nil }          // (key: only the scenery, for the frames to come: keyAhead)
+        func turnOver() { swap(&sceneColour, &sceneColour2); swap(&sceneDepth, &sceneDepth2); swap(&smearColour, &smearColour2) }
+        if key { turnOver() } else { keyWanted = nil; if lastOne { goesOn(vp) } }          // (key: only the scenery, for the frames to come: keyAhead, plan)
+        defer { if key, strip != nil { turnOver() } }
+        // (this frame's own work begins with the end of a scenery drawn in strips: from here on that is the one carried along)
+        if !key, lastOne, slices.count == 1, slices[0] === cb, let d = sliceDone { sliceDone = nil; var now: Drawn = d; now.at = CACurrentMediaTime() - 0.0083; drawnLast = now; turnOver() }
         guard let (a, b, _) = pair, let ib = indices, let dw = depthWrite, let dn = depthNone, let sm = sampler else { return false }
         let format = target.pixelFormat
         lock.lock(); let ha = held[views[a].name], hb = held[views[b].name]; let ready: Bool = fastReady && fastFormat == format, rewarm: Bool = fastFormat != format, quick = fast; lock.unlock()
@@ -2649,7 +2653,7 @@ final class Playback {
         let small: Bool = way.smearSmall && new, hush0: Bool = small && way.evenPlain && open <= 1e-4          // (small: the smear in a small picture of its own; hush: nothing smears, the scenery is only laid in, its fine contrast given back)
         let halves: Bool = Playback.halfRate && small && way.copies <= 1 && !costRun && lastOne && (ringNow == nil || !shotsNow.isEmpty) && (open > 0 || !shotsNow.isEmpty)
         var moved: SMV? = nil; let was: Drawn? = key ? nil : drawnLast; if !key { drawnLast = nil }          // (a moved frame is always followed by one that is drawn)
-        let runs: Int = was == nil || was!.shot || !Playback.keyAhead ? Playback.holdMost - 1 : Playback.holdMost
+        let runs: Int = was != nil && !was!.shot && Playback.spreads ? 6 : (was == nil || was!.shot || !Playback.keyAhead ? Playback.holdMost - 1 : Playback.holdMost)
         if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty, h.count == 0 || h.count < runs { moved = mover(vp, from: h, target) }
         // (carried: sw_guide, sw_lay)
         lock.lock(); let guidePipe: MTLRenderPipelineState? = smearFormat == format && smearPipes?.count == 9 ? smearPipes?[5] : nil; lock.unlock()
@@ -2661,10 +2665,11 @@ final class Playback {
         let hush: Bool = moved == nil ? hush0 : same
         let rate: RoadRate.Step? = moved == nil && shotsNow.isEmpty && small && way.wayRate && open > 1e-4 ? rateFor(open, target) : nil, layRate: RoadRate.Step? = moved == nil ? rate : was!.rate
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-        let keepDeep: Bool = open > 0 && (!hush || halves); rp.depthAttachment.texture = keepDeep ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepDeep ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1
+        let keepDeep: Bool = open > 0 && (!hush || halves); rp.depthAttachment.texture = keepDeep ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepDeep ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1; if key, let t = strip, t.0 > 0 { rp.colorAttachments[0].loadAction = .load; rp.depthAttachment.loadAction = .load }
         let rateSize: (Int, Int) = rate == nil ? (target.width, target.height) : (rate!.wide, rate!.high)
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.85, (1 - shotGrain) * 1.9)); softAt = CACurrentMediaTime() }
+        if !key, lastOne { from = halves && shotsNow.isEmpty ? Key(target: target, vp: vp, car: carNow, over: over) : nil }
         var nearNow: (MTLTexture, MTLTexture)? = nil; let carries: Bool = !Playback.noCarry && guidePipe != nil && small
         var shot = false, roadIn = false          // (roadIn: the street's grain is in the scenery's picture already)
         var drawnBy: simd_float4x4? = nil          // (the camera it was drawn with, when that shows more than the screen does)
@@ -2707,6 +2712,7 @@ final class Playback {
         if stamp < 0 { PassClock.mark(cb, rp, moved != nil ? "frame, moved" : (shot ? "frame, round" : "frame, drawn")) }
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); if let r = rate { enc.setViewport(MTLViewport(originX: Double(r.shift.x), originY: Double(r.shift.y), width: Double(target.width), height: Double(target.height), znear: 0, zfar: 1)) }          // (that much moved, a column in the middle is a whole one: Rate.swift)
+        if key, let t = strip { let x0: Int = target.width * t.0 / t.1, x1: Int = target.width * (t.0 + 1) / t.1; enc.setScissorRect(MTLScissorRect(x: x0, y: 0, width: x1 - x0, height: target.height)) }
         if lastOne { rateShown = rate == nil ? -1 : rateNow }
         if !shot { piecesDrawn = 0; drawsSent = 0 }
         if lastOne {
@@ -2961,13 +2967,15 @@ final class Playback {
             if small, !Playback.roadLate { layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0, early: true); roadIn = true }
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
+            if key, let t = strip, t.0 < t.1 - 1 { return true }
+            let cbS: MTLCommandBuffer = key ? (stripEnd ?? cb) : cb          // (the last strip's frame draws it, the next one smears it)
             if small, !hush, let sc = sceneColour, let sz = sceneDepth {
-                let mb: MB = smearSays(vp, target, open, dullRoad(w), ground: carNow.0.z); if halves, carries { nearNow = nearRoom(sc) }; if !smear(cb, from: sc, sz, used: rateSize, rate, mb, near: nearNow?.0) { return false }
+                let mb: MB = smearSays(vp, target, open, dullRoad(w), ground: carNow.0.z); if halves, carries { nearNow = nearRoom(sc) }; if !smear(cbS, from: sc, sz, used: rateSize, rate, mb, near: nearNow?.0) { return false }
             }
-            if halves, carries, let sc = sceneColour, let sz = sceneDepth { let made: Bool = nearNow != nil; if nearNow == nil { nearNow = nearRoom(sc) }; if let n = nearNow, !nearFor(cb, n, sz, sc, rateSize, rate, smearSays(vp, target, 0, 0, ground: carNow.0.z), full: !made) { nearNow = nil } }
+            if halves, carries, let sc = sceneColour, let sz = sceneDepth { let made: Bool = nearNow != nil; if nearNow == nil { nearNow = nearRoom(sc) }; if let n = nearNow, !nearFor(cbS, n, sz, sc, rateSize, rate, smearSays(vp, target, 0, 0, ground: carNow.0.z), full: !made) { nearNow = nil } }
             if key {
                 guard halves, let c = sceneColour, let z = sceneDepth else { return false }
-                drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn, soft: small && !hush ? smearColour : nil, near: nearNow?.0, quarter: nearNow?.1); keysMade += 1; return true
+                let made = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn, soft: small && !hush ? smearColour : nil, near: nearNow?.0, quarter: nearNow?.1); if strip != nil { sliceDone = made } else { drawnLast = made }; keysMade += 1; return true
             }
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare          // (cleared: there is no scenery's depth in it for the car to fail against)
             let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
@@ -3060,7 +3068,7 @@ final class Playback {
     }
     // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
-    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0; var near: MTLTexture? = nil, quarter: MTLTexture? = nil }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
+    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; var at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0; var near: MTLTexture? = nil, quarter: MTLTexture? = nil }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
     private static let noCarry: Bool = !LaunchArgs.all.contains("-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 4 }()
     private var guideTex: MTLTexture?, carried = 0
     // (28 December, 01:30, the box: the chip takes its clock down until it is busy all the time, and then the one dear frame in four came late: 80 frames a second at 45 km/h. Now the scenery is not drawn in the frame that shows it: the last frame moved out of the old picture is
@@ -3070,6 +3078,39 @@ final class Playback {
     private var keyWanted: Key? = nil, keysMade = 0, sceneColour2: MTLTexture?, sceneDepth2: MTLTexture?, smearColour2: MTLTexture?, keyGpu: Double = 0, keyGpuApp: Double = 0
     /// The time of the sceneries drawn between two frames since it was last asked for (seconds): it belongs to the frames.
     func takeKeyGpu() -> Double { lock.lock(); defer { keyGpuApp = 0; lock.unlock() }; return keyGpuApp }
+    // ---- The scenery in strips (28 December, 02:30, the box). The chip's clock goes by the frames that are shown, so every frame must cost alike. The new scenery is said all at once, for where the camera will be when it is first shown, but into the command buffers of the next
+    // frames: its left half into the next one, its right half into the one after, its smear into the third, whose own work then begins with it. Each frame: a strip, and the old picture carried along. With -carry; -no-spread: all in one frame
+    private static let spreads: Bool = LaunchArgs.all.contains("-carry") && !LaunchArgs.all.contains("-no-spread") && !LaunchArgs.all.contains("-key-ahead"), strips: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-strips"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(1, min(4, x)) }; return 2 }()
+    private var slices: [MTLCommandBuffer] = [], sliceDone: Drawn?, strip: (Int, Int)?, stripEnd: MTLCommandBuffer?, planned = 0, notPlanned = 0, from: Key?
+    private var wentAt: Double = 0, wentYaw: Float = 0, wentPlace = SIMD3<Float>(0, 0, 0), goesTurn: Float = 0, goesStep = SIMD3<Float>(0, 0, 0)
+    /// The buffer that the next frame's work goes into, when a strip lies in it already.
+    func sliceBuffer() -> MTLCommandBuffer? { return slices.first }
+    /// How the camera goes from frame to frame (metres, radians about the upright).
+    private func goesOn(_ vp: simd_float4x4) {
+        let now: Double = CACurrentMediaTime(), yaw: Float = atan2(vp.columns.1.w, vp.columns.0.w), d: Float = yaw - wentYaw, turn: Float = atan2(sin(d), cos(d)), step: SIMD3<Float> = lastPlace - wentPlace, gone: Double = now - wentAt; wentAt = now; wentYaw = yaw; wentPlace = lastPlace
+        if gone > 0.05 || abs(turn) > 0.06 || simd_length(step) > 1.2 { goesTurn = 0; goesStep = SIMD3<Float>(0, 0, 0); return }
+        let frames: Float = max(1, Float((gone / 0.00833).rounded())); goesTurn += (turn / frames - goesTurn) * 0.3; goesStep += (step / frames - goesStep) * 0.5
+    }
+    /// The camera that many frames from now, showing a hundredth more on every side.
+    private func ahead(_ vp: simd_float4x4, _ frames: Float) -> simd_float4x4 {
+        let a: Double = Double(goesTurn * frames), c: Double = cos(a), n: Double = sin(a), k: Double = 39.3700787, e = SIMD3<Double>(Double(lastPlace.x), Double(lastPlace.y), Double(lastPlace.z)) * k, d = SIMD3<Double>(Double(goesStep.x), Double(goesStep.y), Double(goesStep.z)) * (k * Double(frames))
+        let r = simd_double3x3(SIMD3<Double>(c, -n, 0), SIMD3<Double>(n, c, 0), SIMD3<Double>(0, 0, 1)), t: SIMD3<Double> = e - r * (e + d)          // (a place of the world, as it would have to lie for today's camera to see it as that one will)
+        func wide(_ v: SIMD4<Float>) -> SIMD4<Double> { return SIMD4<Double>(Double(v.x), Double(v.y), Double(v.z), Double(v.w)) }
+        let m = simd_double4x4(SIMD4<Double>(r.columns.0, 0), SIMD4<Double>(r.columns.1, 0), SIMD4<Double>(r.columns.2, 0), SIMD4<Double>(t, 1)), q: simd_double4x4 = simd_double4x4(wide(vp.columns.0), wide(vp.columns.1), wide(vp.columns.2), wide(vp.columns.3)) * m, s: Double = 1 / 1.012
+        func low(_ v: SIMD4<Double>) -> SIMD4<Float> { return SIMD4<Float>(Float(v.x * s), Float(v.y * s), Float(v.z), Float(v.w)) }
+        return simd_float4x4(low(q.columns.0), low(q.columns.1), low(q.columns.2), low(q.columns.3))
+    }
+    private func plan(_ queue: MTLCommandQueue) {
+        guard slices.isEmpty, let k = from, shotsNow.isEmpty, let now = pair, lone == 0, speed > 2, joinNow <= 0, now.0 > 1, now.1 + 2 < views.count, let d = drawnLast, !d.shot, d.near != nil else { if slices.isEmpty { notPlanned += 1; sliceDone = nil }; return }; from = nil
+        let n: Int = Playback.strips, on = Float(n + 1); var made: [MTLCommandBuffer] = []; for _ in 0...n { guard let cb = queue.makeCommandBuffer() else { return }; made.append(cb) }
+        // (which two pictures, and how much of each, by then)
+        let wasPair = pair, wasMix: Float = mixNow, wasPlace: SIMD3<Float> = lastPlace, gap: Float = max(0.5, simd_length(views[now.1].pos - views[now.0].pos)); var a: Int = now.0, b: Int = now.1, w: Float = mixNow + simd_length(goesStep) * on / gap
+        if w > 1 { lock.lock(); let there: Bool = held[views[b + 1].name] != nil; lock.unlock(); if there { a = b; b += 1; w = min(1, w - 1) } else { w = 1 } }
+        pair = (a, b, w); mixNow = w; let vp: simd_float4x4 = ahead(k.vp, on); lastPlace = wasPlace + goesStep * on; sliceDone = nil; stripEnd = made[n]; var good = true
+        for i in 0..<n where good { strip = (i, n); good = drawOnce(made[i], into: k.target, vp: vp, carNow: k.car, over: k.over, last: true, key: true) }
+        strip = nil; stripEnd = nil; pair = wasPair; mixNow = wasMix; lastPlace = wasPlace
+        if good, sliceDone != nil { slices = made; planned += 1 } else { sliceDone = nil }
+    }
     private func drawKey(_ queue: MTLCommandQueue) {
         guard let k = keyWanted, shotsNow.isEmpty, let cb = queue.makeCommandBuffer() else { keyWanted = nil; return }; keyWanted = nil; cb.label = "scenery ahead"
         let on: SIMD3<Float> = wayAhead * (speed / 120), was: SIMD3<Float> = lastPlace, inches: SIMD3<Float> = on * 39.3700787; var vp: simd_float4x4 = k.vp; vp.columns.3 -= vp.columns.0 * inches.x + vp.columns.1 * inches.y + vp.columns.2 * inches.z
@@ -3192,7 +3233,7 @@ final class Playback {
     private func nearRoom(_ like: MTLTexture) -> (MTLTexture, MTLTexture)? {
         func made(_ w: Int, _ h: Int) -> MTLTexture? { let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r16Float, width: w, height: h, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private; return device.makeTexture(descriptor: o) }
         if nears.count < 2 || nears[0].0.width != like.width || nears[0].0.height != like.height { nears = []; for _ in 0..<2 { guard let a = made(like.width, like.height), let b = made((like.width + 1) / 2, (like.height + 1) / 2) else { return nil }; nears.append((a, b)) } }
-        nearAt = 1 - nearAt; return nears[nearAt]
+        if let n = drawnLast?.near { nearAt = nears[0].0 === n ? 1 : 0 } else { nearAt = 1 - nearAt }; return nears[nearAt]
     }
     /// full: from the scenery's depth (nothing was smeared); then the quarter.
     private func nearFor(_ cb: MTLCommandBuffer, _ n: (MTLTexture, MTLTexture), _ far: MTLTexture, _ from: MTLTexture, _ used: (Int, Int), _ rate: RoadRate.Step?, _ says: MB, full: Bool) -> Bool {
@@ -4384,7 +4425,10 @@ final class Playback {
         lock.unlock()
     }
     /// After the frame's own command buffer: now and then the fixed work that tells the chip's clock.
-    func after(_ queue: MTLCommandQueue) { if Playback.drawing { drawKey(queue); meter?.probe(queue, way: wayNow) } }
+    func after(_ queue: MTLCommandQueue) {
+        if let f = slices.first, f.status.rawValue >= MTLCommandBufferStatus.committed.rawValue { slices.removeFirst() }
+        if Playback.drawing { if Playback.spreads { plan(queue) } else { drawKey(queue) }; meter?.probe(queue, way: wayNow) }
+    }
 
     /// For drive-status.json: how many frames came from views, from the level, or waited for views; the GPU's time on the frames
     /// from views alone (the figure the box is judged by on the stretch that has views).
@@ -4403,7 +4447,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carried": carried, "keys": keysMade, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carried": carried, "keys": keysMade, "planned": planned, "notPlanned": notPlanned, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading; if let c = PassClock.shared { out["passes"] = c.says() }
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
