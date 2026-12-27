@@ -1,3 +1,1 @@
--crawl 0 -look-deg 85 -look-hold -film 1.2 -film-scale 1 -film-mbit 30 -film-at 900:0:0
--crawl 0 -film 3.4 -film-scale 0.6 -film-mbit 18 -film-at 900:0:-120,60:0:-120,560:0:-120
--crawl 0 -film 3.4 -film-scale 0.6 -film-mbit 18 -film-at 900:0:-120,60:0:-120,560:0:-120 -leads-by-place
+-crawl 0 -film 3.4 -film-scale 0.6 -film-mbit 18 -film-at 400:0:-120,900:0:-120
