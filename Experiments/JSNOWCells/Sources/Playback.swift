@@ -1558,7 +1558,7 @@ final class Playback {
     private let ringQueue: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.ring"; q.maxConcurrentOperationCount = 3; q.qualityOfService = .userInitiated; return q }()          // (for looking round: apart from the road's own pictures, which no longer wait behind them)
     private let quiet: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.road"; q.maxConcurrentOperationCount = 5; q.qualityOfService = .userInitiated; return q }()          // (read while the start screen stands: as fast as the phone can)
     private var warned: NSObjectProtocol?
-    private var warnings = 0, ringCap = 850_000_000          // (how often iOS asked for memory, and the most the pictures round the car may take while the whole road is here)
+    private var warnings = 0, ringCap = LaunchArgs.all.contains("-ring-850") ? 850_000_000 : 520_000_000          // (how often iOS asked for memory, and the most the pictures round the car may take while the whole road is here)
     /// The car is lit live (Real.swift) and asks for none of its own pictures, 23 of every 100 MB of the road: they are neither read nor held, and so the whole road fits into memory again. (Four seconds without a panorama: they are.) -car-pictures: as before
     private var litLive: Bool { if carPictures || liveCar || way.oldShadow || carShadow == nil { return false }; guard let r = real else { return false }; return drawnFor < 4 || r.heldNow > 0 }
     private let carPictures = LaunchArgs.all.contains("-car-pictures"); private var litAsked = false, roomFound = -1          // (roomFound: MB free as it was decided whether the whole road stays)
@@ -1573,7 +1573,7 @@ final class Playback {
                 self?.letGo(); guard let me = self, me.allHeld else { return }
                 // (26 December, 15:50: at the first warning the whole road went out of memory, for good: from then on some 130 pictures a second were read, unpacked and sorted while he drove; the phone grew hot, half the frames came late, what the
                 // camera swung to came later still. In the logs of this day: 24 of 31 drives after noon. Now the pictures round the car give way first, twice; only a third warning takes the road. -old-warning: as before)
-                if !LaunchArgs.all.contains("-old-warning"), me.warnings < 2 { me.warnings += 1; me.ringCap = me.warnings == 1 ? 520_000_000 : 340_000_000; return }
+                if !LaunchArgs.all.contains("-old-warning"), me.warnings < 2 { me.warnings += 1; me.ringCap = me.warnings == 1 ? (LaunchArgs.all.contains("-ring-850") ? 520_000_000 : 430_000_000) : 340_000_000; return }          // (28 December, 04:55: with 850 MB at the start nearly every drive was warned some 18 seconds after it began and went on with 520; around then the chip itself stood still for 50 to 110 ms, again and again, in half of the drives. Now 520 from the start. -ring-850: as before)
                 me.allHeld = false; me.allWanted = false; me.quiet.cancelAllOperations(); me.lock.lock(); me.asked.removeAll(); me.lock.unlock(); me.keptAt = -1; me.roadAsked = false
             }
         }
