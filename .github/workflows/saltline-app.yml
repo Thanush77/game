@@ -1,0 +1,36 @@
+# SALTLINE built whole for the iPhone on a cloud Mac, NOT signed (the user's own Mac, an Intel one, needs 18 to 30 minutes for it). His Mac fetches it, lays its own Data folder in (his keys never leave it), signs it and installs it:
+# run_saltline.sh with the lane file CLOUD_APP. The branch cloud-app holds the program in parts, and SOURCE: the md5 of CellsApp.swift it was built from, which must be the one on his Mac.
+name: SALTLINE app, not signed
+on:
+  push:
+    branches: [saltline-bake, 'app-try/**']
+    paths: ['Experiments/JSNOWCells/Sources/**', 'Experiments/JSNOWCells/JSNOWCells.xcodeproj/**', '.github/workflows/saltline-app.yml']
+permissions:
+  contents: write
+concurrency: { group: 'saltline-app-${{ github.ref_name }}', cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/JSNOWCells
+            Experiments/JSNOWNeuralWorld
+            Experiments/ProvingGround/sim
+            Experiments/W3Import
+            jsnow/Phase0
+      - name: Build
+        run: |
+          mkdir -p ~/out; xcodebuild -version; H=$PWD/Experiments/JSNOWCells; cd $H; rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/launch-args.txt
+          echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist
+          python3 assemble_sources.py
+          set -o pipefail; time xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath /tmp/dd PRODUCT_BUNDLE_IDENTIFIER=local.drive.uitests.xctrunner CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$H/Sources/Bridge.h "HEADER_SEARCH_PATHS=$PWD/../../jsnow/Phase0 $PWD/../JSNOWNeuralWorld" "OTHER_LDFLAGS=$H/build-ios/libjsnowbridge.a" build > ~/out/build.log 2>&1 || { grep -E "error:|error :" ~/out/build.log | head -40; tail -20 ~/out/build.log; exit 2; }
+          cd /tmp/dd/Build/Products/Release-iphoneos; find JSNOWCells.app -maxdepth 2 | head -40; du -sh JSNOWCells.app
+          tar czf /tmp/app.tgz JSNOWCells.app; mkdir ~/pub; split -b 90m /tmp/app.tgz ~/pub/app.tgz.part; md5 -q /tmp/app.tgz > ~/pub/APP; md5 -q $H/Sources/CellsApp.swift > ~/pub/SOURCE; ls -la ~/pub
+      - name: Publish
+        run: |
+          cd ~/pub && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "app of ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/cloud-app

@@ -149,10 +149,29 @@ PROFILE=$(python3 $HERE/signing.py pick $BUNDLE 2>$OUT/signing.txt) || { [[ $MOD
 XCF=$DD/SourcePackages/artifacts/tdlibframework/TDLibFramework/TDLibFramework.xcframework
 if [[ -d $DD/SourcePackages && ! -f $XCF/Info.plist ]]; then echo "the system cleared part of the build folder (temporary files unread for three days): building it afresh, packages fetched again"; rm -rf $DD; fi
 QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
+# Lane file CLOUD_APP: the program built by GitHub's Mac (.github/workflows/saltline-app.yml, branch cloud-app), when it was made from exactly these sources (SOURCE); waited for 25 minutes at most, else it is built here. This Mac's own Data is laid in below, before the signing.
+CLOUD=""
+if [[ -f $ROOT/Reports/local/saltline-lane/CLOUD_APP && -z $QUICK ]]; then
+  MINE=$(md5 -q $HERE/Sources/CellsApp.swift); CD=$OUT/cloud; mkdir -p $CD; echo "waiting for the cloud's build of $MINE"
+  for i in {1..75}; do
+    CS=$(git ls-remote https://github.com/Thanush77/game.git refs/heads/cloud-app 2>/dev/null | cut -c1-40) || true; RAWC=https://raw.githubusercontent.com/Thanush77/game/$CS
+    if [[ -n $CS && $(curl -fsSL --retry 2 $RAWC/SOURCE 2>/dev/null) == $MINE ]]; then
+      rm -f $CD/app.tgz; for p in aa ab ac ad ae; do curl -fsSL --retry 3 $RAWC/app.tgz.part$p >> $CD/app.tgz 2>/dev/null || break; done
+      if [[ $(md5 -q $CD/app.tgz) == $(curl -fsSL --retry 2 $RAWC/APP) ]]; then
+        P=$DD/Build/Products/Release-iphoneos; mkdir -p $P; rm -rf $P/JSNOWCells.app; tar xzf $CD/app.tgz -C $P && CLOUD=1 && echo "the cloud's build is here ($(date +%H:%M:%S))"; rm -f $CD/app.tgz; break
+      fi; echo "the cloud's build came broken; once more"
+    fi; sleep 20
+  done; [[ -n $CLOUD ]] || echo "no build from the cloud: built here"
+fi
+if [[ -n $CLOUD ]]; then
+  if [[ -d $DD/Build/Products/Release-iphoneos/JSNOWCells.app/Data ]]; then rm -rf $DD/Build/Products/Release-iphoneos/JSNOWCells.app/Data; cp -R $HERE/Data $DD/Build/Products/Release-iphoneos/JSNOWCells.app/Data
+  else for f in games brutal.stream launch-args.txt TelegramConfig.plist; do rm -rf $DD/Build/Products/Release-iphoneos/JSNOWCells.app/$f; cp -R $HERE/Data/$f $DD/Build/Products/Release-iphoneos/JSNOWCells.app/$f; done; fi
+else
 xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD $QUICK \
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
   "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
   echo "BUILD FAILED"; grep -E "error:|error :" $OUT/build.log | head -60; tail -5 $OUT/build.log; exit 2 }
+fi
 if [[ $MODE == compile ]]; then echo "COMPILED OK"; $HERE/fetch_playback.sh $STREAM 2>&1; exit 0; fi          # (the kilometre's pictures come to the Mac here too, before a phone is needed)
 APP=$DD/Build/Products/Release-iphoneos/JSNOWCells.app
 /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" $APP/Info.plist 2>/dev/null || true
