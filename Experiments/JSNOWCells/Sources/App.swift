@@ -228,7 +228,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
     private var driveWaitingSince: Double = 0; private var probeGpu: [Int: (Double, Int)] = [:]; private var pendingSceneGpu: Double = 0
     private var lapSeen = -1, lapMarkFrames = 0; private var lapMarkTotal: Double = 0; private var lapMeans: [Double] = []
-    private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
+    private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1, sizeAsked = 0, sizeWrong = 0
     private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
     // the Witcher-profile open world (-ow)
     private var openWorld: OpenWorld?; private var particles: ParticleRenderer?; private var sound: OWSound?
@@ -1221,9 +1221,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         if !benchmarking, abs(view.contentScaleFactor - UIScreen.main.nativeScale * playScale) > 0.01 { view.contentScaleFactor = UIScreen.main.nativeScale * playScale }
         // (28 December, 12:50: with the screen calling for the frames the view no longer sizes its pictures after its scale: -screen-scale did nothing. So by hand, the next picture has it)
-        if !benchmarking, playScale < 0.999 || view.autoResizeDrawable == false {
+        if !benchmarking, playScale < 0.999, let layer = view.layer as? CAMetalLayer {
             let want = CGSize(width: (view.bounds.width * UIScreen.main.nativeScale * playScale / 2).rounded() * 2, height: (view.bounds.height * UIScreen.main.nativeScale * playScale / 2).rounded() * 2)
-            if want.width > 64, abs(view.drawableSize.width - want.width) > 1 || abs(view.drawableSize.height - want.height) > 1 { view.autoResizeDrawable = false; view.drawableSize = want }
+            if want.width > 64, abs(layer.drawableSize.width - want.width) > 1 || abs(layer.drawableSize.height - want.height) > 1 { view.autoResizeDrawable = false; view.drawableSize = want; layer.drawableSize = want; sizeAsked += 1 }
+            // (the layer has the size and its pictures still have not: the link is made anew, three times at most)
+            if let t = linkPicture?.texture, want.width > 64, abs(CGFloat(t.width) - want.width) > 2 { sizeWrong += 1; if sizeWrong % 60 == 0, sizeWrong <= 180, let v = view as? TouchView { DispatchQueue.main.async { v.relink() } } }
         }
         if let pad = GamePad.poll() {                         // a game controller: left stick moves, right stick looks
             if simd_length(pad.move) > 0 { move = pad.move; padMoving = true } else if padMoving { move = .zero; padMoving = false }
@@ -1543,7 +1545,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     var probes: [String: Double] = [:]
                     for (k, v) in d.probeSums where v.n > 0 && k < DriveMode.probeNames.count { probes[DriveMode.probeNames[k]] = v.ms / Double(v.n) }
                     func fin(_ x: Double) -> Double { x.isFinite ? x : -1 }
-                    var st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
+                    var st: [String: Any] = ["t": now - d.lapStart, "sizeAsked": [sizeAsked, sizeWrong, Int((view.layer as? CAMetalLayer)?.drawableSize.width ?? 0), Int(Double(playScale) * 100)], "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
                                              "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": fin(Double(d.car.speedKmh)), "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "rayTracing": sf?.raysTraced ?? false, "rayTiles": sf?.roadRays?.tileCount ?? 0, "rayTriangles": sf?.roadRays?.triangleCount ?? 0, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
@@ -1594,6 +1596,7 @@ final class TouchView: MTKView {
         super.isPaused = true; enableSetNeedsDisplay = false; caller.view = self
         let l = CAMetalDisplayLink(metalLayer: layer); l.delegate = caller; l.preferredFrameLatency = { if let i = LaunchArgs.all.lastIndex(of: "-latency"), i + 1 < LaunchArgs.all.count, let n = Float(LaunchArgs.all[i + 1]), n >= 1, n <= 3 { return n }; return 2 }(); l.preferredFrameRateRange = CAFrameRateRange(minimum: 120, maximum: 120, preferred: 120); l.add(to: .main, forMode: .common); link = l
     }
+    func relink() { guard let l = link else { return }; l.invalidate(); link = nil; drive120() }
     override var isPaused: Bool { get { return link?.isPaused ?? super.isPaused } set { if let l = link { l.isPaused = newValue } else { super.isPaused = newValue } } }
     weak var game: Game?; private var moveTouch: UITouch?; private var lookTouch: UITouch?; private var origin = CGPoint.zero
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {

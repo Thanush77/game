@@ -3338,8 +3338,9 @@ final class Playback {
     }
     private func shotRoom(_ target: MTLTexture) -> Bool {
         ease()
-        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = (shotFull ? 0.88 : (speed < 0.25 ? max(shotScale, 0.8) : (speed > 8 && !Playback.swipeSoft ? max(shotScale, 0.66) : shotScale)))          // (the pictures themselves hold 0.4 to 0.57 of the screen's pixels: finer than this shows nothing more)
+        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain0: Float = (shotFull ? 0.88 : (speed < 0.25 ? max(shotScale, 0.8) : (speed > 8 && !Playback.swipeSoft ? max(shotScale, 0.66) : shotScale)))          // (the pictures themselves hold 0.4 to 0.57 of the screen's pixels: finer than this shows nothing more)
             * Playback.eases[easeNow]
+        let grain: Float = target.width < 2800 && target.width > 1000 ? min(1, grain0 * 2868 / Float(target.width)) : grain0          // (a smaller frame, -screen-scale: the look round keeps the pixels it has)
         if way.smearSmall, way.shaders { return glideRoom(target, grain) }
         let w: Int = Int(Float(target.width) * grain) / 2 * 2, h: Int = Int(Float(target.height) * grain) / 2 * 2; shotSize = (w, h)
         if let c = shotColour, c.width == w, c.height == h, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
