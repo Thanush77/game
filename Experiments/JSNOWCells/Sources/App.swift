@@ -1220,6 +1220,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             fail("Prepared scene: a surface tile or texture could not be loaded. Reopen after restoring the package assets."); return
         }
         if !benchmarking, abs(view.contentScaleFactor - UIScreen.main.nativeScale * playScale) > 0.01 { view.contentScaleFactor = UIScreen.main.nativeScale * playScale }
+        // (28 December, 12:50: with the screen calling for the frames the view no longer sizes its pictures after its scale: -screen-scale did nothing. So by hand, the next picture has it)
+        if !benchmarking, playScale < 0.999 || view.autoResizeDrawable == false {
+            let want = CGSize(width: (view.bounds.width * UIScreen.main.nativeScale * playScale / 2).rounded() * 2, height: (view.bounds.height * UIScreen.main.nativeScale * playScale / 2).rounded() * 2)
+            if want.width > 64, abs(view.drawableSize.width - want.width) > 1 || abs(view.drawableSize.height - want.height) > 1 { view.autoResizeDrawable = false; view.drawableSize = want }
+        }
         if let pad = GamePad.poll() {                         // a game controller: left stick moves, right stick looks
             if simd_length(pad.move) > 0 { move = pad.move; padMoving = true } else if padMoving { move = .zero; padMoving = false }
             if simd_length(pad.look) > 0 { look(dx: pad.look.x * 900 * dt, dy: -pad.look.y * 600 * dt) }
@@ -1587,7 +1592,7 @@ final class TouchView: MTKView {
     func drive120() {
         guard link == nil, let layer = self.layer as? CAMetalLayer else { return }
         super.isPaused = true; enableSetNeedsDisplay = false; caller.view = self
-        let l = CAMetalDisplayLink(metalLayer: layer); l.delegate = caller; l.preferredFrameLatency = 2; l.preferredFrameRateRange = CAFrameRateRange(minimum: 120, maximum: 120, preferred: 120); l.add(to: .main, forMode: .common); link = l
+        let l = CAMetalDisplayLink(metalLayer: layer); l.delegate = caller; l.preferredFrameLatency = { if let i = LaunchArgs.all.lastIndex(of: "-latency"), i + 1 < LaunchArgs.all.count, let n = Float(LaunchArgs.all[i + 1]), n >= 1, n <= 3 { return n }; return 2 }(); l.preferredFrameRateRange = CAFrameRateRange(minimum: 120, maximum: 120, preferred: 120); l.add(to: .main, forMode: .common); link = l
     }
     override var isPaused: Bool { get { return link?.isPaused ?? super.isPaused } set { if let l = link { l.isPaused = newValue } else { super.isPaused = newValue } } }
     weak var game: Game?; private var moveTouch: UITouch?; private var lookTouch: UITouch?; private var origin = CGPoint.zero
