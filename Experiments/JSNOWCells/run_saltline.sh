@@ -280,6 +280,7 @@ if [[ -f $VAR ]]; then
     sleep ${VARSEC:-72}
     xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-status.json --destination $OUT/drive-status-v$n.json >> $OUT/copy.log 2>&1 || true
     xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-log.csv --destination $OUT/drive-log-v$n.csv >> $OUT/copy.log 2>&1 || true
+    [[ "$line" == *-proof* ]] && { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/proof.csv --destination $OUT/proof-v$n.csv >> $OUT/copy.log 2>&1 || true }
     xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-shot-3.png --destination $OUT/drive-shot-3-v$n.png >> $OUT/copy.log 2>&1 || true
     print -r -- "$line" > $OUT/variant-$n.txt
     if [[ "$line" == *-film-at* ]]; then for i in {0..5}; do for e in mov json; do xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/film-$i.$e --destination $OUT/v$n-film-$i.$e >> $OUT/copy.log 2>&1 || true; done; [[ -s $OUT/v$n-film-$i.mov ]] || break; done; fi          # (a variant with films of its own: they are kept too)

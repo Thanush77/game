@@ -1,4 +1,14 @@
-# STATE, 28 December, 02:40 (read this first)
+# STATE, 28 December, 07:00 (read this first)
+ON THE PHONE: v82. Signed until 3 January, 23:11.
+- The screen itself calls for each frame (CAMetalDisplayLink, latency 2), the usual way now; -no-metal-link: as before.
+- The usual drawing while it is on time; CARRYING (sw_guide, sw_lay, every second frame) by itself once some 5 of 100 frames come late (carryResting, carryOn), which is what a warm phone needs. Heat 2 after 15 to 30 minutes on the wire: v80 102 frames/s, v82 117 to 120 (20261228-044559 v1 against 20261228-055554 v1 and v2). -carry: always, -no-carry: never.
+- Why not always: v79 did. After 20 to 80 s a COOL chip fell into a clock at which every second frame was late and stayed there, 80 frames/s to the end of the drive. My tests of 42 s had ended before that: never judge by less than 150 s again.
+- Pictures round the car: 520 MB from the start (-ring-850: as before). With 850 iOS warned some 18 s into nearly every drive, and in about half of the drives the chip then stood still for 50 to 110 ms several times. Run 20261228-052250: five drives, four without a gap over 38 ms, one with two of 42.
+TORN EDGES (v73), before and after on the phone at 900, 60, 400 m: runs 20261228-041504 v5 (-leads-by-place) and 20261228-031909 v6: tank, ladder, hut whole.
+THE BOX (1.67 ms) IS NOT REACHED. Work at full clock (sums / reads, means): own drive and 90 km/h 4.4 to 5.0 / 3.2 to 4.3 ms; carrying 3.8 to 4.6 / 2.7 to 3.2.
+OPEN: faint grey blocks just over the sea's horizon (400 m, seaward; some 15 of 255 darker). All pictures have the sky right there (hz3), the sea's passes stop below the horizon; not found where they come from. Counting the clean sky as known down to the sea (v81) did not mend it; laying the clean sky over all that is nearly like it did, but washed out the mountains' foot: dropped. Stepped edges at the tank's legs; a few specks on the sand; sharpness of the turned view (about 0.53).
+
+# STATE, 28 December, 02:40 (before)
 ON THE PHONE: v78, the usual way without -carry: 120 frames/s in every test (own drive, 45, 90 km/h), torn edges mended (v73). What was tried for the box tonight, all behind -carry (off):
 - one drawn picture for four frames in one buffer (v74, v75): work at full clock 4.8 / 3.9 to 3.1 / 2.2 ms (sums / reads), but the chip takes its clock down to 0.32 to 0.41 and the one dear frame in four comes late: 120 at 90 km/h, 80 to 93 at 45 and in his own drive.
 - the scenery between two frames in a buffer of its own (v76, -key-ahead): 74 to 89 frames/s: the clock goes by the shown frames only.
