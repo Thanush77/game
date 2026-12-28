@@ -3072,13 +3072,23 @@ final class Playback {
     // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
     private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; var at: Double; var road: Bool = false; var soft: MTLTexture? = nil; var led: Bool = false; var count: Int = 0; var near: MTLTexture? = nil, quarter: MTLTexture? = nil }          // (soft: smeared; led: drawn beyond the screen's edges; count: frames moved out of it so far)
-    private static let noCarry: Bool = LaunchArgs.all.contains("-no-carry"), carryAlways: Bool = LaunchArgs.all.contains("-carry"), holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return 2 }()
+    private static let noCarry: Bool = LaunchArgs.all.contains("-no-carry"), carryAlways: Bool = LaunchArgs.all.contains("-carry") || Playback.box, holdMost: Int = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-hold"), k + 1 < a.count, let x = Int(a[k + 1]) { return max(2, min(6, x)) }; return Playback.box ? 4 : 2 }()
     private var guideTex: MTLTexture?, carried = 0
     /// Carrying rests when the frames come late: after 40 to 80 seconds of it the chip can take its clock down to where every second frame is late, and stays there, 80 frames a second to the end of the drive (28 December, 03:40, in long
     /// drives; the tests of 42 seconds had ended before). Then the frames are drawn the usual way for 2 seconds, twice as long each time it comes back within a minute, a minute at most.
     private var carryAt: Double = 0, carryLate: Double = 0, carryRest: Double = 0, carryRestFor: Double = 2, carryRests = 0
     /// 28 December, 05:25: half an hour on the wire without a stop, and at heat 2 the chip, whose clock iOS then holds down, gave 102 frames a second instead of 120. There the cheaper way belongs: so the usual one as long as it is on time, and
     /// carrying once some 5 of 100 frames have come late over the last seconds, for as long as that is on time (at most ten minutes, then the usual way is asked again). -carry: always; -no-carry: never.
+    /// The box, the usual way since 29 December: a frame of 65 of a hundred of the screen's width and height (App.swift), given its fine contrast back (scaleCrisp), and the scenery drawn anew for every fourth frame only. -no-box: the full frame, carried along only when frames come late.
+    static let box: Bool = !LaunchArgs.all.contains("-no-box") && !LaunchArgs.all.contains("-no-carry") && !LaunchArgs.all.contains("-screen-scale")
+    /// The brake counts the frames of whole seconds: with four frames out of one drawn one the calls come unevenly (a drawn frame is longer), and the old brake, which looked at single gaps, held although 118 to 120 frames a second were shown (29 December, 00:50).
+    private var carrySecond: Double = 0, carryFrames = 0, carryPoor = 0
+    private func carryBrakes(_ now: Double) -> Bool {
+        carryFrames += 1; let gone: Double = now - carrySecond; if gone < 1 { return false }
+        let rate: Double = Double(carryFrames) / gone, whole: Bool = gone < 1.5; carrySecond = now; carryFrames = 0; if !whole { carryPoor = 0; return false }
+        carryPoor = rate < 106 ? carryPoor + 1 : 0; if carryPoor >= 3 { carryPoor = 0; return true }
+        return false
+    }
     private static let noBrake: Bool = LaunchArgs.all.contains("-no-brake")          // (the test of 29 December, 01:10: does a lighter frame still fall into the low clock?)
     private var carryOn = false, carrySlow: Double = 0, carryOnAt: Double = 0, carryTurns = 0
     private func carryResting() -> Bool {
@@ -3089,7 +3099,8 @@ final class Playback {
             if !carryOn { if carrySlow > 0.05, speed > 3, shotsNow.isEmpty { carryOn = true; carryOnAt = now; carryLate = 0; carrySlow = 0; carryTurns += 1; NSLog("CELLS carry on (%d)", carryTurns) } else { return true } }
             else if now - carryOnAt > 600 { carryOn = false; carrySlow = 0; return true }
         }
-        if carryLate > 0.28, !Playback.noBrake { carryRestFor = now - carryRest < 60 ? min(60, carryRestFor * 2) : 2; carryRest = now + carryRestFor; carryLate = 0; carryRests += 1; NSLog("CELLS carry rests %.0f s (%d)", carryRestFor, carryRests); return true }
+        let brakes: Bool = Playback.box ? carryBrakes(now) : carryLate > 0.28
+        if brakes, !Playback.noBrake { carryRestFor = now - carryRest < 60 ? min(60, carryRestFor * 2) : 2; carryRest = now + carryRestFor; carryLate = 0; carryRests += 1; NSLog("CELLS carry rests %.0f s (%d)", carryRestFor, carryRests); return true }
         return false
     }
     // (28 December, 01:30, the box: the chip takes its clock down until it is busy all the time, and then the one dear frame in four came late: 80 frames a second at 45 km/h. Now the scenery is not drawn in the frame that shows it: the last frame moved out of the old picture is

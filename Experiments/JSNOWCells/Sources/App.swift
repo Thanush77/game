@@ -892,6 +892,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // camera pass then work on S*S of the pixels
         playScale = 1                                       // the screen's full resolution (graphics first)
         if let k = LaunchArgs.all.firstIndex(of: "-screen-scale"), k + 1 < LaunchArgs.all.count, let v = Double(LaunchArgs.all[k + 1]), v >= 0.4, v <= 1 { playScale = CGFloat(v) }
+        else if Playback.box, LaunchArgs.all.contains("-playback") { playScale = 0.65 }          // (the box, 29 December: 300 pixels to the inch; the pictures themselves hold no more. -no-box: the full frame)
         guard let renderer = renderer, let surface = renderer.surface else { fail("SALTLINE needs a surface-light level: -pack NAME-streamed"); return }
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
         guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
