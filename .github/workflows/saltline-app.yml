@@ -10,6 +10,8 @@ permissions:
 concurrency: { group: 'saltline-app-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   build:
+    # (29 December: a job for which no Mac comes free within 15 minutes is thrown out by GitHub: two ask at once, the first to be ready is taken)
+    strategy: { fail-fast: false, matrix: { ask: [1, 2] } }
     runs-on: macos-26
     timeout-minutes: 40
     steps:
@@ -23,6 +25,7 @@ jobs:
             jsnow/Phase0
       - name: Build
         run: |
+          sleep $(( (${{ matrix.ask }} - 1) * 5 ))
           mkdir -p ~/out; xcodebuild -version; H=$PWD/Experiments/JSNOWCells; cd $H; rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/launch-args.txt
           echo '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist
           python3 assemble_sources.py
