@@ -3079,6 +3079,7 @@ final class Playback {
     private var carryAt: Double = 0, carryLate: Double = 0, carryRest: Double = 0, carryRestFor: Double = 2, carryRests = 0
     /// 28 December, 05:25: half an hour on the wire without a stop, and at heat 2 the chip, whose clock iOS then holds down, gave 102 frames a second instead of 120. There the cheaper way belongs: so the usual one as long as it is on time, and
     /// carrying once some 5 of 100 frames have come late over the last seconds, for as long as that is on time (at most ten minutes, then the usual way is asked again). -carry: always; -no-carry: never.
+    private static let noRest: Bool = LaunchArgs.all.contains("-no-rest")          // (the test of 29 December, 01:10: does a lighter frame still fall into the low clock?)
     private var carryOn = false, carrySlow: Double = 0, carryOnAt: Double = 0, carryTurns = 0
     private func carryResting() -> Bool {
         let now: Double = CACurrentMediaTime(), dt: Double = now - carryAt; carryAt = now
@@ -3088,7 +3089,7 @@ final class Playback {
             if !carryOn { if carrySlow > 0.05, speed > 3, shotsNow.isEmpty { carryOn = true; carryOnAt = now; carryLate = 0; carrySlow = 0; carryTurns += 1; NSLog("CELLS carry on (%d)", carryTurns) } else { return true } }
             else if now - carryOnAt > 600 { carryOn = false; carrySlow = 0; return true }
         }
-        if carryLate > 0.28 { carryRestFor = now - carryRest < 60 ? min(60, carryRestFor * 2) : 2; carryRest = now + carryRestFor; carryLate = 0; carryRests += 1; NSLog("CELLS carry rests %.0f s (%d)", carryRestFor, carryRests); return true }
+        if carryLate > 0.28, !Playback.noRest { carryRestFor = now - carryRest < 60 ? min(60, carryRestFor * 2) : 2; carryRest = now + carryRestFor; carryLate = 0; carryRests += 1; NSLog("CELLS carry rests %.0f s (%d)", carryRestFor, carryRests); return true }
         return false
     }
     // (28 December, 01:30, the box: the chip takes its clock down until it is busy all the time, and then the one dear frame in four came late: 80 frames a second at 45 km/h. Now the scenery is not drawn in the frame that shows it: the last frame moved out of the old picture is
@@ -3181,11 +3182,14 @@ final class Playback {
     struct SMU { var used: SIMD4<Float>; var even: SIMD4<Float> }
     private static let moveOnce: Bool = LaunchArgs.all.contains("-move-once")          // (a moved frame is looked up and smeared in one go, and the smear takes one in seven pixels everywhere: as before 25 December, 21:00)
     private var smearColour: MTLTexture?, movedColour: MTLTexture?, smearPipe: MTLRenderPipelineState?, smearPipes: [MTLRenderPipelineState]? = nil, nothing: MTLBuffer?, rates: RoadRate?, ratesAsked = false, rateNow = -1; private(set) var rateShown = -1
+    private static let scaleCrisp: Float = { if let i = LaunchArgs.all.lastIndex(of: "-scale-crisp"), i + 1 < LaunchArgs.all.count, let n = Float(LaunchArgs.all[i + 1]), n >= 0, n <= 2 { return n }; return 0.6 }()
     private func smearSays(_ vp: simd_float4x4, _ target: MTLTexture, _ open: Float, _ dull: Float, ground: Float) -> MB {
         func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
         let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
         let oneR: Float = 1 / max(simd_length_squared(r), 1e-6), oneU: Float = 1 / max(simd_length_squared(u), 1e-6), up: Float = max(0.8, lastPlace.z - ground), give: Float = noEven ? 0 : dull, wide = Float(target.width)
-        return MB(ahead: SIMD4<Float>(f, give), right: SIMD4<Float>(r, oneR), up: SIMD4<Float>(u, oneU), way: SIMD4<Float>(wayAhead * open, up), size: SIMD4<Float>(wide, Float(target.height), wide * 0.04, 39.3700787 / 12))
+        // (29 December, 01:00, the box: a smaller frame, -screen-scale, is stretched over the screen by the display and loses fine contrast by it. Given back before: at 65 of a hundred with 0.6 the phone's own frame is as crisp as the full one, 4.71 against 4.69, and 1.3 of 255 off it on average; without it 3.99 and 2.0. -scale-crisp X: another strength)
+        let crisp: Float = target.width < 2800 && target.width > 1000 ? Playback.scaleCrisp * min(1.2, (1 - Float(target.width) / 2868) / 0.35) : 0
+        return MB(ahead: SIMD4<Float>(f, give + crisp), right: SIMD4<Float>(r, oneR), up: SIMD4<Float>(u, oneU), way: SIMD4<Float>(wayAhead * open, up), size: SIMD4<Float>(wide, Float(target.height), wide * 0.04, 39.3700787 / 12))
     }
     private static let layPlain: Bool = LaunchArgs.all.contains("-lay-plain")
     private func smearPlace(_ used: (Int, Int), _ of: MTLTexture, _ target: MTLTexture, _ rate: RoadRate.Step?, sharpen: Bool, fine: Float) -> SMU {
