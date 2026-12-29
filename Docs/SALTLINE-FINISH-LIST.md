@@ -1,4 +1,11 @@
-# STATE, 29 December, 20:15 (read this first)
+# STATE, 30 December, 02:00 (read this first)
+ON THE PHONE: v94. Started at Andrew's word, 00:09.
+- The grey block on the sea's horizon: the backdrop's far mountains end in an upright edge at (-14007, 8199) m. Air before it now (hz_frag, landEdge; only when that place is in the frame). SEEN on the phone, gone (run 20261230-005931).
+- The dark crowns from 830 m on (v92): much less, NOT gone: brown scraps on the horizon, a blue rectangle in the sea. That stretch is kept out of the video.
+- The box again (v94, 60 %, 20261230-012428 v1): 20 minutes, 119.6 frames/s, no reading under 107.8; 1.95 / 1.71 ms = 23 / 21 of a hundred; heat 2 at the start (it came warm from filming), 1 from 466 s on.
+FILMS for the video: 20261230-002958 (v93), -005931, -011433 (v94), full size of the picture (-screen-scale 1), 85 to 120 frames/s; cut on the Mac: Reports/local/saltline-video/cut.py, in/sheet.py makes picture sheets there (the Mac's upload is slow, some 200 KB/s). -weave at 28 km/h shows the steering; -look-deg D -look-hold holds a side.
+
+# STATE, 29 December, 20:15 (before)
 THE BOX IS DONE (v91, on the phone). Andrew, 20:07: the picture faults later. The 62 frames/s in the proof: he had a film running in a small window over the game.
 PARKED, written but NEVER SEEN ON A PHONE (v92, sources only, not on the Mac): the two faults near the end of the road, traced pixel by pixel (tools/trace_pixel.py FRAME x,y ...; film 20261229-080223 v6-film-1, frame 220):
 - dark torn crowns on the horizon from 830 m on: the last pictures' own headland, turned by the 8 degrees between the road's two ends (frame[1]), 1.5e-6 before the end of the depth, goes before what the first picture has behind its palms (8e-7). Now that goes first, from the horizon to 0.10 over it, left of a third of the picture (pj_backlast, PJ_LAND).
