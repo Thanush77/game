@@ -153,12 +153,14 @@ QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT
 CLOUD=""
 if [[ -f $ROOT/Reports/local/saltline-lane/CLOUD_APP && -z $QUICK ]]; then
   MINE=$(md5 -q $HERE/Sources/CellsApp.swift); CD=$OUT/cloud; mkdir -p $CD; echo "waiting for the cloud's build of $MINE"
-  for i in {1..75}; do
+  KEPT=$ROOT/Reports/local/saltline-lane/cloud-app      # (the last one, kept: the same program is not fetched twice)
+  if [[ -f $KEPT/SOURCE && $(<$KEPT/SOURCE) == $MINE && $(md5 -q $KEPT/app.tgz) == $(<$KEPT/APP) ]]; then P=$DD/Build/Products/Release-iphoneos; mkdir -p $P; rm -rf $P/JSNOWCells.app; tar xzf $KEPT/app.tgz -C $P && CLOUD=1 && echo "the cloud's build was here already"; fi
+  for i in {1..75}; do [[ -n $CLOUD ]] && break
     CS=$(git ls-remote https://github.com/Thanush77/game.git refs/heads/cloud-app 2>/dev/null | cut -c1-40) || true; RAWC=https://raw.githubusercontent.com/Thanush77/game/$CS
     if [[ -n $CS && $(curl -fsSL --retry 2 $RAWC/SOURCE 2>/dev/null) == $MINE ]]; then
-      rm -f $CD/app.tgz; for p in aa ab ac ad ae; do curl -fsSL --retry 3 $RAWC/app.tgz.part$p >> $CD/app.tgz 2>/dev/null || break; done
+      rm -f $CD/app.tgz; for p in aa ab ac ad ae; do curl -fsSL --speed-limit 20000 --speed-time 15 --retry 3 -o $CD/part $RAWC/app.tgz.part$p 2>/dev/null || break; cat $CD/part >> $CD/app.tgz; rm -f $CD/part; done
       if [[ $(md5 -q $CD/app.tgz) == $(curl -fsSL --retry 2 $RAWC/APP) ]]; then
-        P=$DD/Build/Products/Release-iphoneos; mkdir -p $P; rm -rf $P/JSNOWCells.app; tar xzf $CD/app.tgz -C $P && CLOUD=1 && echo "the cloud's build is here ($(date +%H:%M:%S))"; rm -f $CD/app.tgz; break
+        P=$DD/Build/Products/Release-iphoneos; mkdir -p $P; rm -rf $P/JSNOWCells.app; tar xzf $CD/app.tgz -C $P && CLOUD=1 && echo "the cloud's build is here ($(date +%H:%M:%S))"; mkdir -p $KEPT; mv -f $CD/app.tgz $KEPT/app.tgz; print -r -- $MINE > $KEPT/SOURCE; md5 -q $KEPT/app.tgz > $KEPT/APP; break
       fi; echo "the cloud's build came broken; once more"
     fi; sleep 20
   done; [[ -n $CLOUD ]] || echo "no build from the cloud: built here"
