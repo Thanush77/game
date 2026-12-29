@@ -210,9 +210,10 @@ final class SLProof {
         rows += 1; sumFps += fps; sumChip += chip; worst = max(worst, heat)
         if let d = String(format: "%.0f,%.1f,%.2f,%.1f,%.1f,%d,%.2f,%.0f,%.0f\n", t, fps, ms, chip, late, heat, battery, kmh, metres).data(using: .utf8) { try? file?.write(contentsOf: d) }
         guard !SLProof.quiet, let v = view else { return }
-        let l: UILabel = label ?? { let l = UILabel(); l.numberOfLines = 0; l.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold); l.textColor = .white; l.backgroundColor = UIColor(white: 0, alpha: 0.45); l.isUserInteractionEnabled = false; l.textAlignment = .left; v.addSubview(l); label = l; return l }()
+        let l: UILabel = label ?? { let l = UILabel(); l.numberOfLines = 0; l.font = .monospacedDigitSystemFont(ofSize: 17, weight: .semibold); l.textColor = .white; l.backgroundColor = UIColor(white: 0, alpha: 0.45); l.isUserInteractionEnabled = false; l.textAlignment = .left; v.addSubview(l); label = l; return l }()
         let word: String = ["cool", "warm", "hot", "critical"][max(0, min(3, heat))], n = Double(rows)
-        l.text = String(format: "  %.0f frames/s   chip %.0f %%   %@  \n  since start %02d:%02d   mean %.0f   chip %.0f %%  \n  battery %.0f %% (began %.0f %%)  ", fps, chip, word, Int(t) / 60, Int(t) % 60, sumFps / n, sumChip / n, Double(battery) * 100, Double(first) * 100)
+        let full: String = GPUMeasure.current?.share().map { String(format: "%.0f %% of the chip's full power", chip * $0) } ?? "measuring the chip"
+        _ = n; l.text = String(format: "  %.0f FPS   %@  \n  %@   %02d:%02d  ", fps, word, full, Int(t) / 60, Int(t) % 60)
         l.sizeToFit(); l.frame.origin = CGPoint(x: max(12, v.safeAreaInsets.left + 8), y: v.bounds.height * 0.42)
     }
 }

@@ -12174,13 +12174,10 @@ final class Playback {
     vertex PF1 pj_backfar(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF1 r = pf_backs(q, vid, u); if ((q.at.w & 7) != 3 || q.w.x > 0.008) r.position.z = r.position.w * (1.0 - 6e-7); return r; }
     // (now that the last pictures' sky stands as this one's does, what they saw of it goes before anything this one has behind its things: that was made for a camera at its own place, and hung as smears of leaves among the clouds)
     vertex PF1 pj_backlast(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF1 r = pf_backs(q, vid, u); if ((q.at.w & 7) != 3 || q.w.x > 0.008) r.position.z = r.position.w * (1.0 - 6e-7); else {
-            // (between the horizon and the hills' tops, out over the sea, what this picture has behind its palms goes before the turned land of the last ones (1.5e-6): that is another land there, and stood in every gap between the leaves, dark, in the crowns' shape. 29 December, film of 900 m. -join-land-old: as before)
-            const float2 m = float2(q.at.xy) + 0.5 * float(q.at.z) - 0.5 * u.size.xy; const float up = pj_up(m, u); r.position.z = r.position.w * (1.0 - (up > -0.012 ? (PJ_LAND && up < 0.10 && m.x < -0.15 * u.size.x ? 2.2e-6 : 8e-7) : 1.2e-6)); } return r; }
+            // (between the horizon and the hills' tops, out over the sea, what this picture has behind its palms goes before the turned land of the last ones (1.5e-6): that is another land there, and stood in every gap between the leaves, dark, in the crowns' shape. 29 December, film of 900 m.)
+            const float2 m = float2(q.at.xy) + 0.5 * float(q.at.z) - 0.5 * u.size.xy; const float up = pj_up(m, u); r.position.z = r.position.w * (1.0 - (up > -0.012 ? (up < 0.10 && m.x < -0.15 * u.size.x ? 2.2e-6 : 8e-7) : 1.2e-6)); } return r; }
     // ... and that first picture, laid over both views' colours by how much of it there is by now (much)
     // (where the last pictures show nothing any more, the first one's rim was mixed with the black of the empty frame: a dark bar across the road, along the lower edge of its frame, from 11 m before the line on. 26 December, noon; -no-join-rim: as before)
-    #ifndef PJ_LAND
-    #define PJ_LAND true
-    #endif
     #ifndef PJ_OPEN
     #define PJ_OPEN true
     #endif
@@ -15954,7 +15951,7 @@ final class Playback {
                 "gpuMsOnViewFrames": (ms * 1000).rounded() / 1000, "gpuMsMedian": at(0.5), "gpuMs95": at(0.95), "gpuMsWorstViewFrame": (gpuWorst * 1e6).rounded() / 1000, "viewFramesTimed": gpuFrames, "viewsOnGPU": held.count, "loadErrors": loadErrors,
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
-        out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
+        out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { GPUMeasure.current = m; out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
@@ -16104,6 +16101,12 @@ final class GPUMeasure {
             lock.lock(); burstSums = a; burstReads = b; lock.unlock()
             NSLog("CELLS GPU MEASURE full clock: sums %.4f ms, reads %.4f ms (%lld rounds)", a, b, Int64(turn))
         }
+    }
+    /// For the numbers on the screen (SLProof): the share of its full clock the chip runs at, by the dearer of the two gauges; nil until both have been read. (iOS takes the clock down to a fifth, so the plain meter shows some 100 of a hundred for work that is a fifth of what the chip can do.)
+    static weak var current: GPUMeasure?
+    func share() -> Double? {
+        lock.lock(); defer { lock.unlock() }; let a: Double = all.sums.at(0.5) / 10, b: Double = all.reads.at(0.5) / 10; func least(_ x: Double, _ y: Double) -> Double { return x <= 0 ? y : (y <= 0 ? x : min(x, y)) }
+        let fa: Double = least(burstSums, fullSums), fb: Double = least(burstReads, fullReads); if a <= 0 || b <= 0 || fa <= 0 || fb <= 0 { return nil }; return min(1, max(fa / a, fb / b))
     }
     /// plain: the frame's median time as the command buffers give it.
     func status(_ names: [String], plain: Double) -> [String: Any] {
@@ -20274,9 +20277,10 @@ final class SLProof {
         rows += 1; sumFps += fps; sumChip += chip; worst = max(worst, heat)
         if let d = String(format: "%.0f,%.1f,%.2f,%.1f,%.1f,%d,%.2f,%.0f,%.0f\n", t, fps, ms, chip, late, heat, battery, kmh, metres).data(using: .utf8) { try? file?.write(contentsOf: d) }
         guard !SLProof.quiet, let v = view else { return }
-        let l: UILabel = label ?? { let l = UILabel(); l.numberOfLines = 0; l.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold); l.textColor = .white; l.backgroundColor = UIColor(white: 0, alpha: 0.45); l.isUserInteractionEnabled = false; l.textAlignment = .left; v.addSubview(l); label = l; return l }()
+        let l: UILabel = label ?? { let l = UILabel(); l.numberOfLines = 0; l.font = .monospacedDigitSystemFont(ofSize: 17, weight: .semibold); l.textColor = .white; l.backgroundColor = UIColor(white: 0, alpha: 0.45); l.isUserInteractionEnabled = false; l.textAlignment = .left; v.addSubview(l); label = l; return l }()
         let word: String = ["cool", "warm", "hot", "critical"][max(0, min(3, heat))], n = Double(rows)
-        l.text = String(format: "  %.0f frames/s   chip %.0f %%   %@  \n  since start %02d:%02d   mean %.0f   chip %.0f %%  \n  battery %.0f %% (began %.0f %%)  ", fps, chip, word, Int(t) / 60, Int(t) % 60, sumFps / n, sumChip / n, Double(battery) * 100, Double(first) * 100)
+        let full: String = GPUMeasure.current?.share().map { String(format: "%.0f %% of the chip's full power", chip * $0) } ?? "measuring the chip"
+        _ = n; l.text = String(format: "  %.0f FPS   %@  \n  %@   %02d:%02d  ", fps, word, full, Int(t) / 60, Int(t) % 60)
         l.sizeToFit(); l.frame.origin = CGPoint(x: max(12, v.safeAreaInsets.left + 8), y: v.bounds.height * 0.42)
     }
 }
