@@ -2396,6 +2396,7 @@ final class Playback {
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
     /// Where both of the road's two views only guess, the one before and the one after them are asked. -no-third: not
     private static let thirds: Bool = !LaunchArgs.all.contains("-no-third")
+    private static let thirdAll: Bool = LaunchArgs.all.contains("-third-all")
     /// Where one of the two views sees a thing and the other what lies behind it, the thing counts. -no-nearer: the mean of both
     private static let nearer1: Bool = !LaunchArgs.all.contains("-no-nearer")
     private static let thirdKey = 32768, nearKey = 32800
@@ -2898,11 +2899,17 @@ final class Playback {
                 runs(h, u, Playback.nearKey, [0, 1, 3, 4, 6, 7]) { (q: Part) -> Bool in return q.h1 > 0.012 && q.x0 < right }; enc.setDepthStencilState(dw)
             }
             /// What the view before the two and the one after them see for certain, more than some 22 m away, where both of these only guess: the nearer things first.
+            /// Whether any of a block lies above that picture's horizon: what lies below it pt_not throws away in every pixel, after the chip has read and worked it out (29 December: road, sand and verge of two pictures more in every drawn frame, for nothing). -third-all: as before
+            func aboveSea(_ u: U) -> (Part) -> Bool {
+                if Playback.thirdAll { return { (_: Part) -> Bool in return true } }
+                let kx: Float = 2 * u.size.z / u.size.x, ky: Float = 2 * u.size.w / u.size.y, z0: Float = u.forward.z, zx: Float = u.right.z * kx, zy: Float = u.up.z * ky, spare: Float = 24          // (points of the picture: what the wind and the pieces' growing may add)
+                return { (q: Part) -> Bool in return z0 + max(zx * q.x0, zx * q.x1) + abs(zx) * spare - min(zy * (q.y0 - spare), zy * (q.y1 + spare)) >= -0.0012 }
+            }
             func askThirds() {
                 guard Playback.thirds, let always = depthFar else { return }
                 var asked: [(Held, U)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { asked.append((h, scene(views[j], 1))) } }
                 enc.setDepthStencilState(always)
-                for (lo, hi) in [(Float(0.012), Float(0.045)), (0.003, 0.012), (-1, 0.003)] { for (h, u0) in asked { var u: U = u0; say(&u); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi } } }
+                for (lo, hi) in [(Float(0.012), Float(0.045)), (0.003, 0.012), (-1, 0.003)] { for (h, u0) in asked { var u: U = u0; say(&u); let over: (Part) -> Bool = aboveSea(u0); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi && over(q) } } }
                 if laid, let s = seaSheet, let p = pipe("ws_vert", "ws_guess", format) { s.lay(enc, p, always, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
                 enc.setDepthStencilState(dw)
             }
