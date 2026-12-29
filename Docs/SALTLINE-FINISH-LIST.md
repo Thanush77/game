@@ -1,4 +1,10 @@
-# STATE, 29 December, 18:10 (read this first)
+# STATE, 29 December, 20:00 (read this first)
+THE PROOF ON THE FINAL VERSION (v91, 60 of a hundred, run 20261229-192901 v1): 20 minutes by itself, camera untouched. After the first minute 118.8 frames/s on average; 84 of 2285 half-second readings under 115, 44 under 100, the lowest 61.5. Heat 0 for the first 17 minutes, 1 from 1008 s on. Battery reading 75 to 70 of a hundred (the phone reports steps of five: not a measure).
+Work at full clock 1.26 ms (sums) / 1.85 ms (reads) = 15 / 22 of a hundred of the 8.33 ms. The two gauges lie far apart in this run (in this morning's proof of v86 1.91 / 1.64 = 23 / 20): their mean is 1.55 ms = 19 of a hundred, this morning's 1.78 = 21.
+So for a claim: "under a quarter of the chip's full power", every single reading at this size being 15 to 23; not "under 20".
+Andrew, 18:37: phone tests start only when he says start.
+
+# STATE, 29 December, 18:10 (before)
 ON THE PHONE: v91 = v87 + thirds' blocks under the horizon left out + ws_guess stopping early + no rests from carrying in the box. Usual size 60 of a hundred.
 CLEAN COMPARISONS (camera untouched, 120 s each, sums / reads at full clock, share of late frames after 30 s):
 - 65 %: v89 2.10 / 1.88, 17 to 24 % late; -third-all 2.06 / 1.86, 20 %. v90 2.15 / 1.62, 27 %; -third-all 1.99 / 1.78, 12 %. v91 2.07 / 1.84, 20 %, again 2.06 / 1.84, 20 %; -no-third 1.90 / 1.63, 5.5 %. So 65 % does not hold 120 frames/s (some 95 to 118).
