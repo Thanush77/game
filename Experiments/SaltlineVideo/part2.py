@@ -34,7 +34,7 @@ def split(t,cl):
         box(f,x,44,x+560,262,(8,10,14),.62); text(f,x+28,60,l,'InterDisplay-SemiBold',38,c); text(f,x+28,108,s,'InterDisplay-Bold',72); text(f,x+28,200,"of the chip's full power",'Inter-Medium',28,(205,212,222))
     return f
 def graph(t):
-    f=np.full((H,W,3),(18,13,10),np.uint8); u=ease((t-68)/.5); X0,X1,Y0,Y1=230,1690,250,800; g=np.clip((t-69.0)/7.2,0,1); lo,hi=40,130
+    f=np.full((H,W,3),(18,13,10),np.uint8); u=ease((t-68)/.5); X0,X1,Y0,Y1=230,1690,250,800; g=np.clip((t-69.0)/7.2,0,1); lo,hi=55,130
     X=lambda s:X0+(X1-X0)*s/1200; Y=lambda v:Y1-(Y1-Y0)*(v-lo)/(hi-lo)
     text(f,X0,96,'Frames per second, 20 minutes of driving, same phone','InterDisplay-SemiBold',44,k=u)
     for v in(60,90,120): cv2.line(f,(X0,int(Y(v))),(X1,int(Y(v))),(62,52,46),2); text(f,X0-24,Y(v)-22,str(v),'Inter-Medium',34,(170,178,190),u,right=True)
