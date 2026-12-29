@@ -13859,6 +13859,79 @@ final class Playback {
     /// Where one of the two views sees a thing and the other what lies behind it, the thing counts. -no-nearer: the mean of both
     private static let nearer1: Bool = !LaunchArgs.all.contains("-no-nearer")
     private static let thirdKey = 32768, nearKey = 32800
+    /// Of a third picture (askThirds) only the pieces that something hides in both of the two on the screen: whatever either of them sees it shows for certain, and there the third was thrown away in every pixel. The world stands still, so this is found out once for each three pictures,
+    /// beside the drawing. 29 December, the box: a third of all pieces sent, 0.2 ms of 1.9, for a few leaves' tips. Until it is ready, and with -third-all: all of them, as before.
+    struct ThirdLean { let pieces: MTLBuffer; let runs: [(Int, Int)]; let kept: Int; let of: Int
+        static let bands: [(Float, Float)] = [(0.012, 0.045), (0.003, 0.012), (-1, 0.003)]          // (1/depth, the nearer things first)
+        static let groups: [Int] = [0, 1, 2, 3, 6, 7, 8, 9] }          // (kinds 0, 1, 3, 4, without and with the picture's rim)
+    private var thirdLeans: [String: ThirdLean] = [:], thirdWork: Set<String> = [], thirdSays: (Int, Int, Double) = (0, 0, 0); private let thirdQueue = DispatchQueue(label: "saltline.thirds", qos: .userInitiated)
+    private func leanThird(_ j: Int, _ a: Int, _ b: Int) -> ThirdLean? {
+        if Playback.thirdAll || min(j, a, b) < 0 || max(j, a, b) >= views.count || a == b { return nil }
+        let key: String = views[j].name + "|" + views[a].name + "|" + views[b].name
+        lock.lock(); if let t = thirdLeans[key] { lock.unlock(); return t }
+        guard !thirdWork.contains(key), thirdWork.count < 6, let h = held[views[j].name], let ha = held[views[a].name], let hb = held[views[b].name], h.starts.count == 17, ha.starts.count == 17, hb.starts.count == 17 else { lock.unlock(); return nil }
+        thirdWork.insert(key); if thirdLeans.count > 24 { thirdLeans.removeAll(keepingCapacity: true) }; lock.unlock()
+        let v: View = views[j], va: View = views[a], vb: View = views[b]
+        thirdQueue.async { [weak self] in
+            guard let me = self else { return }; let t: Double = CACurrentMediaTime(); let made: ThirdLean? = me.thinOut(h, v, (ha, va), (hb, vb)); me.lock.lock(); me.thirdWork.remove(key)
+            // (the store of a picture that has gone is filled with the next one: had that begun meanwhile, what was read is worth nothing)
+            let still: Bool = me.held[v.name]?.pieces === h.pieces && me.held[va.name]?.pieces === ha.pieces && me.held[vb.name]?.pieces === hb.pieces
+            if still, let m = made { me.thirdLeans[key] = m; me.thirdSays = (m.kept, m.of, (CACurrentMediaTime() - t) * 1000) }; me.lock.unlock()
+        }
+        return nil
+    }
+    /// ... for the pair after this one and the one before it too, so that they are there when the car is.
+    private func leanThird(ahead a: Int, _ b: Int) { let d: Int = b - a; if d == 0 { return }; for k in [d, 2 * d, -d] { _ = leanThird(a + k - 1, a + k, b + k); _ = leanThird(b + k + 1, a + k, b + k) } }
+    private func thinOut(_ h: Held, _ v: View, _ one: (Held, View), _ two: (Held, View)) -> ThirdLean? {
+        let W = Float(size.0), H = Float(size.1), cell: Float = 8, nx: Int = size.0 / 8 + 1, ny: Int = size.1 / 8 + 1, kx: Float = 2 * tanH / W, ky: Float = 2 * tanV / H, wide: Float = grow
+        // how near the nearest thing is in each cell of 8 x 8 points of a picture
+        func nearest(_ q: Held) -> [Float] {
+            var out = [Float](repeating: 0, count: nx * ny); let src = UnsafeRawPointer(q.pieces.contents())
+            out.withUnsafeMutableBufferPointer { o in
+                for g in 0..<16 where g != 10 && g != 11 { for p in q.starts[g]..<q.starts[g + 1] { let part: Part = q.parts[p]; for i in part.first..<(part.first + part.count) {
+                    let at: Int = i &* 20; let x = Float(src.load(fromByteOffset: at, as: UInt16.self)), y = Float(src.load(fromByteOffset: at &+ 2, as: UInt16.self)), s = Float(src.load(fromByteOffset: at &+ 4, as: UInt16.self))
+                    let n: Float = src.load(fromByteOffset: at &+ 8, as: Float.self), a: Float = src.load(fromByteOffset: at &+ 12, as: Float.self), b: Float = src.load(fromByteOffset: at &+ 16, as: Float.self), most: Float = n + (abs(a) + abs(b)) * s * 0.5
+                    let x0: Int = max(0, Int((x - wide) / cell)), x1: Int = min(nx - 1, Int((x + s + wide) / cell)), y0: Int = max(0, Int((y - wide) / cell)), y1: Int = min(ny - 1, Int((y + s + wide) / cell)); if x0 > x1 || y0 > y1 { continue }
+                    for cy in y0...y1 { for cx in x0...x1 { let k: Int = cy &* nx &+ cx; if o[k] < most { o[k] = most } } }
+                } } }
+            }
+            return out
+        }
+        let grids: [([Float], View)] = [(nearest(one.0), one.1), (nearest(two.0), two.1)]; let src = UnsafeRawPointer(h.pieces.contents())
+        var lists = [[Int32]](repeating: [], count: 24), of = 0; let z0: Float = v.forward.z, zx: Float = v.right.z * kx, zy: Float = v.up.z * ky, spare: Float = 24
+        // the third picture's rays in the axes of each of the two: (x, y, how far) = off * h + base + right * x + up * y
+        let turns: [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>, SIMD3<Float>)] = grids.map { (g: ([Float], View)) -> (SIMD3<Float>, SIMD3<Float>, SIMD3<Float>, SIMD3<Float>) in
+            let o: View = g.1; func into(_ d: SIMD3<Float>) -> SIMD3<Float> { return SIMD3<Float>(simd_dot(d, o.right) / kx, -simd_dot(d, o.up) / ky, simd_dot(d, o.forward)) }
+            return (into(v.pos - o.pos), into(v.forward), into(v.right * kx), into(v.up * -ky)) }
+        func seen(_ n: Int, _ x: Float, _ y: Float, _ s: Float, _ mid: Float, _ a: Float, _ b: Float, _ grid: UnsafeBufferPointer<Float>) -> Bool {
+            let t = turns[n]; var lo = SIMD2<Float>(repeating: 1e9), hi = SIMD2<Float>(repeating: -1e9), far: Float = 1e9; let r: Float = s * 0.5 + wide
+            for c in 0..<4 {
+                let cx: Float = c & 1 == 0 ? -r : r, cy: Float = c & 2 == 0 ? -r : r; let d: Float = max(0, mid + a * cx + b * cy), p: SIMD3<Float> = t.0 * d + t.1 + t.2 * (x + cx) + t.3 * (y + cy); if p.z < 0.05 { return false }
+                let e = SIMD2<Float>(p.x / p.z, p.y / p.z); lo = simd_min(lo, e); hi = simd_max(hi, e); far = min(far, d / p.z)
+            }
+            if lo.x < -0.46 * W || lo.y < -0.46 * H || hi.x > 0.46 * W || hi.y > 0.46 * H || hi.x - lo.x > 400 || hi.y - lo.y > 400 { return false }          // (at that picture's rim it is not sure of itself)
+            let x0 = Int((lo.x + W * 0.5) / cell), x1 = Int((hi.x + W * 0.5) / cell), y0 = Int((lo.y + H * 0.5) / cell), y1 = Int((hi.y + H * 0.5) / cell), most: Float = far * 1.12 + 0.0008
+            for cy in max(0, y0)...min(ny - 1, y1) { for cx in max(0, x0)...min(nx - 1, x1) { if grid[cy &* nx &+ cx] > most { return false } } }
+            return true
+        }
+        grids[0].0.withUnsafeBufferPointer { ga in grids[1].0.withUnsafeBufferPointer { gb in
+            for (n, g) in ThirdLean.groups.enumerated() { for p in h.starts[g]..<h.starts[g + 1] {
+                let q: Part = h.parts[p]; guard let band = ThirdLean.bands.firstIndex(where: { (r: (Float, Float)) -> Bool in return q.h1 > r.0 && q.h1 <= r.1 }) else { continue }
+                if z0 + max(zx * q.x0, zx * q.x1) + abs(zx) * spare - min(zy * (q.y0 - spare), zy * (q.y1 + spare)) < -0.0012 { continue }          // (under the horizon: aboveSea)
+                of += q.count
+                for i in q.first..<(q.first + q.count) {
+                    let at: Int = i &* 20, s = Float(src.load(fromByteOffset: at &+ 4, as: UInt16.self)); let x: Float = Float(src.load(fromByteOffset: at, as: UInt16.self)) + s * 0.5 - W * 0.5, y: Float = Float(src.load(fromByteOffset: at &+ 2, as: UInt16.self)) + s * 0.5 - H * 0.5
+                    let mid: Float = src.load(fromByteOffset: at &+ 8, as: Float.self), a: Float = src.load(fromByteOffset: at &+ 12, as: Float.self), b: Float = src.load(fromByteOffset: at &+ 16, as: Float.self)
+                    if seen(0, x, y, s, mid, a, b, ga) || seen(1, x, y, s, mid, a, b, gb) { continue }
+                    lists[band * 8 + n].append(Int32(i))
+                }
+            } }
+        } }
+        let kept: Int = lists.reduce(0) { (n: Int, l: [Int32]) -> Int in return n + l.count }
+        guard let out = device.makeBuffer(length: max(1, kept) * 20, options: .storageModeShared) else { return nil }; let dst: UnsafeMutableRawPointer = out.contents(); var runs: [(Int, Int)] = [], k = 0
+        for l in lists { runs.append((k, l.count)); for i in l { dst.advanced(by: k &* 20).copyMemory(from: src.advanced(by: Int(i) &* 20), byteCount: 20); k &+= 1 } }
+        return ThirdLean(pieces: out, runs: runs, kept: kept, of: of)
+    }
     /// The poles and the palms' trunks beside this kilometre (where they stand, metres; half as thick as they are and 12 cm more), found in the 334 driving pictures: whatever stands alone from 0.9 to 4.5 m over the road
     private static let columns: [Float] = [99.66, 3534.27, 0.28, 93.5, 3545.65, 0.36, 103.92, 3553.75, 0.27, 106.22, 3585.55, 0.35, 106.61, 3589.21, 0.33, 112.21, 3592.72, 0.28, 119.67, 3631.87, 0.27, 125.85, 3671.15, 0.28, 120.62, 3678.78, 0.33, 122.45, 3688.34, 0.36, 130.63, 3710.6, 0.28, 125.36, 3720.17, 0.33, 133.29, 3750.1, 0.27, 127, 3752.11, 0.34, 133.42, 3789.63, 0.27, 127.81, 3797.3, 0.37, 131.19, 3829.16, 0.28, 129.24, 3848.97, 0.28, 124.2, 3888.32, 0.29, 110.71, 3911.27, 0.36, 110.94, 3914.51, 0.37, 117.85, 3927.64, 0.28, 106.72, 3944.89, 0.38, 106.47, 3946.64, 0.33, 110.71, 3966.85, 0.28, 103.15, 4006.23, 0.28, 95.88, 4045.57, 0.28, 89.33, 4085.25, 0.29, 84.06, 4125.14, 0.28, 82.13, 4145.19, 0.29, 71.02, 4162.42, 0.34, 80.04, 4185.58, 0.28, 81.02, 4226.21, 0.28, 77.41, 4255.24, 0.39, 82.32, 4266.09, 0.27, 85.45, 4266.43, 0.28, 82.2, 4287.09, 0.38, 92.24, 4306.17, 0.28, 100.75, 4345.54, 0.29, 104.66, 4371.2, 0.32, 110.78, 4384.54, 0.27, 106.25, 4409.04, 0.36, 122.29, 4423.09, 0.28, 128.54, 4442.2, 0.27, 134.72, 4478, 0.4, 141.91, 4480.11, 0.3]
     /// The four of them nearest to a place, within 40 m; before them how many they are.
@@ -14210,8 +14283,6 @@ final class Playback {
             c0.z = z * c0.w; c1.z = z * c1.w; c2.z = z * c2.w - u.p.z * u.p.w; c3.z = z * c3.w
             u.clip = simd_float4x4(columns: (c0, c1, c2, c3)); return u
         }
-        /// Nearer in the depth test by a hair, the same for everything: tells the sky one is sure of from the sky one guesses, which both lie at the very end (askThirds).
-        func skyLift(_ u: inout U, _ by: Float) { u.clip.columns.0.z -= by * u.clip.columns.0.w; u.clip.columns.1.z -= by * u.clip.columns.1.w; u.clip.columns.2.z -= by * u.clip.columns.2.w; u.clip.columns.3.z -= by * u.clip.columns.3.w }
         var seaFrom: Float = 1e9          // (the row of the picture, from its middle, where the sea begins)
         var skyFrame: Frame? = nil          // (the last pictures' sky, turned)
         var joining: (View, Frame, simd_float4x4)? = nil          // (the first picture beyond the end, its frame for the view being drawn)
@@ -14296,7 +14367,7 @@ final class Playback {
             }
             func pass(_ h: Held?, _ v: View, _ nearer: Float, _ from: Int, _ upTo: Int, _ rims: Int, _ to: Int) {
                 guard let h = h, h.starts.count == 17 else { return }
-                var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; if to == 3, from != 5, Playback.thirds, !Playback.thirdAll { skyLift(&u, 2e-6) }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
+                var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
                 var safe: Frame? = nil; if to == 3, from != 5, Playback.keepNear, new { let x: (simd_float4x4, Frame) = ahead(v, in: vb); var m: simd_float4x4 = x.0; enc.setFragmentBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 2); safe = x.1 }
                 if let j = joining { let x: (simd_float4x4, Frame) = ahead(v, in: j.0, 0.96); joining = (j.0, x.1, x.0); var m: [simd_float4x4] = [x.0, simd_float4x4()]; let whole: Bool = joinNow >= 1; m[0].columns.3.z = whole ? (to == 1 && Playback.joinSky ? 2 : 1) : 0; skyFrame = nil; seaFrom = Playback.joinSky ? (v.forward.z + 0.004) * Float(size.1) / (2 * tanV * v.up.z) : 1e9
                     if whole, Playback.joinSky {          // (this view as it would see its sky if it were turned the way the first picture is)
@@ -14367,10 +14438,16 @@ final class Playback {
                 return { (q: Part) -> Bool in return z0 + max(zx * q.x0, zx * q.x1) + abs(zx) * spare - min(zy * (q.y0 - spare), zy * (q.y1 + spare)) >= -0.0012 }
             }
             func askThirds() {
-                guard Playback.thirds, let always = depthFar else { return }; let quickly: Bool = !Playback.thirdAll          // (29 December: tested against the depth this view left, a little further off than it is: where that view is certain the same thing lies nearer, and the pixel is thrown away before it is worked out; what it only guesses lies a tenth further. The sky: steps of a millionth, skyLift)
-                var asked: [(Held, U)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { var u1: U = scene(views[j], quickly ? 0.97 : 1); if quickly { skyLift(&u1, 1e-6) }; asked.append((h, u1)) } }
-                enc.setDepthStencilState(quickly ? dw : always)
-                for (lo, hi) in [(Float(0.012), Float(0.045)), (0.003, 0.012), (-1, 0.003)] { for (h, u0) in asked { var u: U = u0; say(&u); let over: (Part) -> Bool = aboveSea(u0); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi && over(q) } } }
+                guard Playback.thirds, let always = depthFar else { return }
+                var asked: [(Held, U, ThirdLean?)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { asked.append((h, scene(views[j], 1), leanThird(j, a, b))) } }; leanThird(ahead: a, b)
+                enc.setDepthStencilState(always)
+                for (band, (lo, hi)) in ThirdLean.bands.enumerated() { for (h, u0, thin) in asked { var u: U = u0; say(&u)
+                    if let t = thin {          // (only what neither of the two sees)
+                        enc.setVertexBuffer(t.pieces, offset: 0, index: 0); enc.setFragmentTexture(h.picture, index: 0)
+                        for (n, g) in ThirdLean.groups.enumerated() { let r: (Int, Int) = t.runs[band * 8 + n]; if r.1 > 0, let p = quick[Playback.thirdKey + g] { enc.setRenderPipelineState(p); pieces(r.0, r.1) } }
+                        continue
+                    }
+                    let over: (Part) -> Bool = aboveSea(u0); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi && over(q) } } }
                 if laid, let s = seaSheet, let p = pipe("ws_vert", "ws_guess", format) { s.lay(enc, p, always, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
                 enc.setDepthStencilState(dw)
             }
@@ -15952,7 +16029,7 @@ final class Playback {
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
-        let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
+        let maps: String = rates?.says ?? "none"; out["thirds"] = ["kept": thirdSays.0, "of": thirdSays.1, "ms": thirdSays.2, "ready": thirdLeans.count]; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
         out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carHolds": Playback.carHolds, "carried": carried, "keys": keysMade, "planned": planned, "notPlanned": notPlanned, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading; if let c = PassClock.shared { out["passes"] = c.says() }
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
