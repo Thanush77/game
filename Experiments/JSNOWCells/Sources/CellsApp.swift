@@ -12449,6 +12449,14 @@ final class Playback {
         return half3(mix(float3(0.27, 0.28, 0.27), clamp(sky, 0.0, 1.0), smoothstep(0.02, 0.10, l.z))); }
     fragment RGM rg_mix(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
         float wa = float(a.a) * float(a.a), wb = float(b.a) * float(b.a), w = wa + wb; RGM o; o.colour = half4(w > 0.0 ? mix(a.rgb, b.rgb, half(wb / w)) : rg_sky(in.position.xy, d), 1.0h); return o; }
+    // Out to sea to the north-west the backdrop's mountains end in an upright edge, like a block set on the horizon: air before them there, thick at the edge and gone six degrees to the right of it; behind all that is nearer
+    // than three kilometres (z: the scenery's depth). (29 December.) h: the edge's direction (x, y), 1 / the width of the air in radians
+    fragment float4 hz_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant float4 &h [[buffer(3)]], depth2d<float> z [[texture(2)]]) {
+        const float far = 1.0 - z.read(uint2(in.position.xy)); if (far > 2.5e-3) { discard_fragment(); return float4(0.0); }
+        const float2 at = (in.position.xy / float2(d.ahead.w, d.right.w) * 2.0 - 1.0) * float2(1.0, -1.0); const float3 v = normalize(d.ahead.xyz + d.right.xyz * at.x + d.up.xyz * at.y);
+        const float side = (h.x * -v.y + h.y * v.x) / max(length(v.xy), 1e-4) * h.z;          // (0 at the edge, 1 where the air ends, to the right)
+        const float k = smoothstep(-0.03, 0.0, side) * (1.0 - smoothstep(0.0, 1.0, side)) * (1.0 - smoothstep(0.025, 0.065, v.z)) * smoothstep(-0.0012, 0.0004, v.z);
+        return float4(183.0 / 255.0, 188.5 / 255.0, 201.0 / 255.0, k); }
     // ---- The same frame, each picture weighed by itself (24 December, evening). Laid over one another by depth, a picture taken eight metres away put its drawn-out
     // leaves before the clean ones of the picture two metres away. Now each picture is drawn alone into colours of the tile (sh_*: its colour; how much it counts there:
     // less towards its rim, less where one of its pixels is drawn out over more than two of the screen's; how near the thing is), then taken into the mean of all (sh_lay)
@@ -13858,6 +13866,7 @@ final class Playback {
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
     /// Where both of the road's two views only guess, the one before and the one after them are asked. -no-third: not
     private static let thirds: Bool = !LaunchArgs.all.contains("-no-third")
+    private static let noLandEdge: Bool = LaunchArgs.all.contains("-no-land-edge")
     private static let thirdAll: Bool = LaunchArgs.all.contains("-third-all")
     /// Where one of the two views sees a thing and the other what lies behind it, the thing counts. -no-nearer: the mean of both
     private static let nearer1: Bool = !LaunchArgs.all.contains("-no-nearer")
@@ -14158,7 +14167,7 @@ final class Playback {
             if small, !hush, !Playback.roadLate, asphalt != nil, let two = other, let far1 = depth {
                 let r3 = MTLRenderPassDescriptor(); r3.colorAttachments[0].texture = into; r3.colorAttachments[0].loadAction = .load; r3.colorAttachments[0].storeAction = .store; r3.colorAttachments[1].texture = two; r3.colorAttachments[1].loadAction = .clear; r3.colorAttachments[1].storeAction = .dontCare
                 r3.depthAttachment.texture = far1; r3.depthAttachment.loadAction = .clear; r3.depthAttachment.storeAction = .dontCare; r3.depthAttachment.clearDepth = 1; r3.renderTargetWidth = shotSize.0; r3.renderTargetHeight = shotSize.1; PassClock.mark(cb, r3, "street, round")
-                if into.width == two.width, into.height == two.height, let e3 = cb.makeRenderCommandEncoder(descriptor: r3) { e3.label = "street"; e3.setCullMode(.none); e3.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(shotSize.0), height: Double(shotSize.1), znear: 0, zfar: 1)); layAsphalt(e3, drawnBy ?? vp, format, open: open > 1e-4 ? open : 0, early: true); e3.endEncoding(); roadIn = true; restTex = nil }
+                if into.width == two.width, into.height == two.height, let e3 = cb.makeRenderCommandEncoder(descriptor: r3) { e3.label = "street"; e3.setCullMode(.none); e3.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(shotSize.0), height: Double(shotSize.1), znear: 0, zfar: 1)); layAsphalt(e3, drawnBy ?? vp, format, open: open > 1e-4 ? open : 0, early: true); landEdge(e3, drawnBy ?? vp, sd, format); e3.endEncoding(); roadIn = true; restTex = nil }
             }
             if small, !hush { let mb: MB = smearSays(vp, target, open, shotDull, ground: carNow.0.z); var lead = SMV()
                 if let w = drawnBy { let h = Drawn(colour: into, depth: sd, used: shotSize, rate: nil, vp: w, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()); lead = mover(vp, from: h, target) ?? SMV() }
@@ -15877,6 +15886,19 @@ final class Playback {
         for q in second { seen(q, to: true) }
         for q in second where !q.soft { draw(q, 5, 5, to: true) }
         for q in first where !q.soft { draw(q, 5, 5, to: false) }
+    }
+    /// The air before the upright end of the far mountains (hz_frag), when that place is in the frame. -no-land-edge: as before.
+    private func landEdge(_ e: MTLRenderCommandEncoder, _ m: simd_float4x4, _ z: MTLTexture, _ format: MTLPixelFormat) {
+        if Playback.noLandEdge { return }
+        let to: SIMD2<Float> = simd_normalize(SIMD2<Float>(-14007 - lastPlace.x, 8199 - lastPlace.y)), wide: Float = 0.105; var low = SIMD2<Float>(repeating: 1e9), high = SIMD2<Float>(repeating: -1e9)
+        for (a, up) in [(Float(0.004), Float(-0.002)), (0.004, 0.067), (-wide, -0.002), (-wide, 0.067)] {
+            let q: SIMD4<Float> = m * SIMD4<Float>(to.x * cos(a) - to.y * sin(a), to.x * sin(a) + to.y * cos(a), up, 0); if q.w < 0.02 { return }
+            let p = SIMD2<Float>((q.x / q.w * 0.5 + 0.5) * Float(shotSize.0), (0.5 - q.y / q.w * 0.5) * Float(shotSize.1)); low = simd_min(low, p); high = simd_max(high, p)
+        }
+        let x0: Int = max(0, Int(low.x) - 2), y0: Int = max(0, Int(low.y) - 2), x1: Int = min(shotSize.0, Int(high.x) + 2), y1: Int = min(shotSize.1, Int(high.y) + 2); guard x1 > x0, y1 > y0, let p = pipe("pb_full", "hz_frag", format, blend: 1), let dn = depthNone else { return }
+        var ways: [SIMD4<Float>] = Playback.axes(m, Float(shotSize.0), Float(shotSize.1)), h = SIMD4<Float>(to.x, to.y, 1 / 0.1, 0)
+        e.setRenderPipelineState(p); e.setDepthStencilState(dn); e.setScissorRect(MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)); e.setFragmentBytes(&ways, length: 48, index: 2); e.setFragmentBytes(&h, length: 16, index: 3); e.setFragmentTexture(z, index: 2)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.setScissorRect(MTLScissorRect(x: 0, y: 0, width: shotSize.0, height: shotSize.1))
     }
     private func drawPieces(_ enc: MTLRenderCommandEncoder, _ ib: MTLBuffer, _ first: Int, _ n: Int) {
         var at: Int = first, left: Int = n
