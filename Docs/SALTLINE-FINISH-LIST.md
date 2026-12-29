@@ -1,4 +1,17 @@
-# STATE, 29 December, 11:25 (read this first)
+# STATE, 29 December, 15:12 (read this first)
+ON THE PHONE: v89 (60 of a hundred as the usual size). ITS PICTURE HAS NOT BEEN SEEN YET, and its numbers are spoiled: see below.
+THE BOX (1.67 ms), means of sums / reads at full clock, own drive, nobody touching the camera unless said:
+- v87 60 %: 1.76 / 1.61. 62 %: 1.94 / 1.68. 65 %: 1.90 / 1.71 and 1.85 / 1.87. 70 %: 2.60 / 2.02. So 60 is about at the box, 65 some 10 % over it. The same thing measured twice differs by up to 0.15 ms: nothing smaller counts as a gain.
+- v87 62 % -no-third: 1.72 / 1.71, 0.2 % of frames late (with: 4 to 7 %). Asking the pictures before and after for what both only guess costs some 0.2 ms.
+- 65 % films (20261229-125848 v4) against the full frame (20261229-080223 v6), 90 km/h: change from frame to frame 6.99 against 6.93; hardly to be told apart enlarged. -scale-crisp 0.85 makes edges hard; about 0.7 at most.
+- -way-rate-most 4, -car-hold 7: no gain. By passes (-pass-clock): the shutter 13 %, the car with its shadow 11 %, the scenery (not marked: by what is left over) more than half.
+- v88: thirds' blocks under the horizon left out: no gain to be measured (1.93 / 1.79 at 62 %).
+- THE RESTS (carryBrakes) harm: v88 62 % with -no-brake 120 frames/s for 150 s, no frame late; with them 92 to 118. Off in the box since v89 (-brake: as before).
+- v89: thirds tested by depth (askThirds, skyLift; -third-all: as before). NOT MEASURED: in 20261229-143024 v1 the camera was swung for two thirds of the drive, v2 was cut off, 3 to 5 did not run.
+Reader: `python3 in/straight.py RUN...` (lane folder): how much of a drive looked straight ahead, and that part's work and late frames alone. Look there first: a hand on the phone spoils the means.
+NEXT: 62 % / -third-all / -no-third / 62 % again, 120 s each, phone untouched; films at 300 and 900 m with and without -third-all; then the size, then 20 minutes of proof.
+
+# STATE, 29 December, 11:25 (before)
 ON THE PHONE: v86, THE BOX as the usual way: a frame of 60 of a hundred of the screen (1720 x 792), its fine contrast given back (-scale-crisp), every second frame carried along. -no-box: as before.
 PROOF (run 20261229-105236, v1: 20 minutes by itself, charging): 119.3 frames/s on average after the first minute (101 of some 2300 readings under 115, 3 under 100), heat 0 to the end. Work at full clock 1.91 ms (sums) / 1.64 ms (reads) = 23 / 20 of a hundred of the 8.33 ms; the box is 1.67. Before (-no-box, 20261229-080223 v4): 4.28 / 3.25; v80 after 20 minutes: heat 2, 102 frames/s.
 - 55 of a hundred (20261229-103927 v2, 2 minutes): 1.50 / 1.67, steady 120; softer. Drawn anew every fourth frame at 65: 1.51 / 1.33 but 97 to 120 frames/s.
