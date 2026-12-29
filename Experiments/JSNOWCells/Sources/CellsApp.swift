@@ -14210,6 +14210,8 @@ final class Playback {
             c0.z = z * c0.w; c1.z = z * c1.w; c2.z = z * c2.w - u.p.z * u.p.w; c3.z = z * c3.w
             u.clip = simd_float4x4(columns: (c0, c1, c2, c3)); return u
         }
+        /// Nearer in the depth test by a hair, the same for everything: tells the sky one is sure of from the sky one guesses, which both lie at the very end (askThirds).
+        func skyLift(_ u: inout U, _ by: Float) { u.clip.columns.0.z -= by * u.clip.columns.0.w; u.clip.columns.1.z -= by * u.clip.columns.1.w; u.clip.columns.2.z -= by * u.clip.columns.2.w; u.clip.columns.3.z -= by * u.clip.columns.3.w }
         var seaFrom: Float = 1e9          // (the row of the picture, from its middle, where the sea begins)
         var skyFrame: Frame? = nil          // (the last pictures' sky, turned)
         var joining: (View, Frame, simd_float4x4)? = nil          // (the first picture beyond the end, its frame for the view being drawn)
@@ -14294,7 +14296,7 @@ final class Playback {
             }
             func pass(_ h: Held?, _ v: View, _ nearer: Float, _ from: Int, _ upTo: Int, _ rims: Int, _ to: Int) {
                 guard let h = h, h.starts.count == 17 else { return }
-                var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
+                var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; if to == 3, from != 5, Playback.thirds, !Playback.thirdAll { skyLift(&u, 2e-6) }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
                 var safe: Frame? = nil; if to == 3, from != 5, Playback.keepNear, new { let x: (simd_float4x4, Frame) = ahead(v, in: vb); var m: simd_float4x4 = x.0; enc.setFragmentBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 2); safe = x.1 }
                 if let j = joining { let x: (simd_float4x4, Frame) = ahead(v, in: j.0, 0.96); joining = (j.0, x.1, x.0); var m: [simd_float4x4] = [x.0, simd_float4x4()]; let whole: Bool = joinNow >= 1; m[0].columns.3.z = whole ? (to == 1 && Playback.joinSky ? 2 : 1) : 0; skyFrame = nil; seaFrom = Playback.joinSky ? (v.forward.z + 0.004) * Float(size.1) / (2 * tanV * v.up.z) : 1e9
                     if whole, Playback.joinSky {          // (this view as it would see its sky if it were turned the way the first picture is)
@@ -14365,9 +14367,9 @@ final class Playback {
                 return { (q: Part) -> Bool in return z0 + max(zx * q.x0, zx * q.x1) + abs(zx) * spare - min(zy * (q.y0 - spare), zy * (q.y1 + spare)) >= -0.0012 }
             }
             func askThirds() {
-                guard Playback.thirds, let always = depthFar else { return }
-                var asked: [(Held, U)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { asked.append((h, scene(views[j], 1))) } }
-                enc.setDepthStencilState(always)
+                guard Playback.thirds, let always = depthFar else { return }; let quickly: Bool = !Playback.thirdAll          // (29 December: tested against the depth this view left, a little further off than it is: where that view is certain the same thing lies nearer, and the pixel is thrown away before it is worked out; what it only guesses lies a tenth further. The sky: steps of a millionth, skyLift)
+                var asked: [(Held, U)] = []; for j in [a - 1, b + 1] where j >= 0 && j < views.count && j != a && j != b { lock.lock(); let h1: Held? = held[views[j].name]; lock.unlock(); if let h = h1, h.starts.count == 17 { var u1: U = scene(views[j], quickly ? 0.97 : 1); if quickly { skyLift(&u1, 1e-6) }; asked.append((h, u1)) } }
+                enc.setDepthStencilState(quickly ? dw : always)
                 for (lo, hi) in [(Float(0.012), Float(0.045)), (0.003, 0.012), (-1, 0.003)] { for (h, u0) in asked { var u: U = u0; say(&u); let over: (Part) -> Bool = aboveSea(u0); runs(h, u, Playback.thirdKey, [0, 1, 3, 4]) { (q: Part) -> Bool in return q.h1 > lo && q.h1 <= hi && over(q) } } }
                 if laid, let s = seaSheet, let p = pipe("ws_vert", "ws_guess", format) { s.lay(enc, p, always, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
                 enc.setDepthStencilState(dw)
@@ -14555,7 +14557,7 @@ final class Playback {
         carryPoor = rate < 106 ? carryPoor + 1 : 0; if carryPoor >= 3 { carryPoor = 0; return true }
         return false
     }
-    private static let noBrake: Bool = LaunchArgs.all.contains("-no-brake")          // (the test of 29 December, 01:10: does a lighter frame still fall into the low clock?)
+    private static let noBrake: Bool = LaunchArgs.all.contains("-no-brake") || (box && !LaunchArgs.all.contains("-brake"))          // (the box, 29 December: the rests are dearer than carrying on, and brought the very clock they were to save it from: 81 frames a second with, 120 without)          // (the test of 29 December, 01:10: does a lighter frame still fall into the low clock?)
     private var carryOn = false, carrySlow: Double = 0, carryOnAt: Double = 0, carryTurns = 0
     private func carryResting() -> Bool {
         let now: Double = CACurrentMediaTime(), dt: Double = now - carryAt; carryAt = now
