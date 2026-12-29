@@ -1,4 +1,13 @@
-# STATE, 29 December, 15:12 (read this first)
+# STATE, 29 December, 18:10 (read this first)
+ON THE PHONE: v91 = v87 + thirds' blocks under the horizon left out + ws_guess stopping early + no rests from carrying in the box. Usual size 60 of a hundred.
+CLEAN COMPARISONS (camera untouched, 120 s each, sums / reads at full clock, share of late frames after 30 s):
+- 65 %: v89 2.10 / 1.88, 17 to 24 % late; -third-all 2.06 / 1.86, 20 %. v90 2.15 / 1.62, 27 %; -third-all 1.99 / 1.78, 12 %. v91 2.07 / 1.84, 20 %, again 2.06 / 1.84, 20 %; -no-third 1.90 / 1.63, 5.5 %. So 65 % does not hold 120 frames/s (some 95 to 118).
+- 62 %: v90 1.83 / 1.71, 5 % late; v91 1.85 / 1.70, 8 % late (109 to 119 frames/s).
+WHAT DID NOT HELP, each measured: thirds tested by depth (v89), only the hidden pieces of the thirds sent (v90: they are 5,000 of 134,000, and 95 % are needed), ws_guess leaving at once (v91). askThirds as a whole does cost some 0.2 ms: which part of it is still not known. Leaving it out brings back the scraps behind poles and trunks.
+The lane file CLOUD_APP is now CLOUD_APP.off: a program already on the Mac was waited for 25 minutes again. If it is put back: let the script take its own last build when the sources are the same.
+NEXT: the 20-minute proof at 60 % on v91 (-film 0 -gpu-measure -proof-quiet, 1200 s).
+
+# STATE, 29 December, 15:12 (before)
 ON THE PHONE: v89 (60 of a hundred as the usual size). ITS PICTURE HAS NOT BEEN SEEN YET, and its numbers are spoiled: see below.
 THE BOX (1.67 ms), means of sums / reads at full clock, own drive, nobody touching the camera unless said:
 - v87 60 %: 1.76 / 1.61. 62 %: 1.94 / 1.68. 65 %: 1.90 / 1.71 and 1.85 / 1.87. 70 %: 2.60 / 2.02. So 60 is about at the box, 65 some 10 % over it. The same thing measured twice differs by up to 0.15 ms: nothing smaller counts as a gain.
