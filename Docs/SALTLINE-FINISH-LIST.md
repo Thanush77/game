@@ -1,4 +1,13 @@
-# STATE, 28 December, 07:00 (read this first)
+# STATE, 29 December, 11:25 (read this first)
+ON THE PHONE: v86, THE BOX as the usual way: a frame of 60 of a hundred of the screen (1720 x 792), its fine contrast given back (-scale-crisp), every second frame carried along. -no-box: as before.
+PROOF (run 20261229-105236, v1: 20 minutes by itself, charging): 119.3 frames/s on average after the first minute (101 of some 2300 readings under 115, 3 under 100), heat 0 to the end. Work at full clock 1.91 ms (sums) / 1.64 ms (reads) = 23 / 20 of a hundred of the 8.33 ms; the box is 1.67. Before (-no-box, 20261229-080223 v4): 4.28 / 3.25; v80 after 20 minutes: heat 2, 102 frames/s.
+- 55 of a hundred (20261229-103927 v2, 2 minutes): 1.50 / 1.67, steady 120; softer. Drawn anew every fourth frame at 65: 1.51 / 1.33 but 97 to 120 frames/s.
+- NOTE for any claim: iOS takes the chip's clock down to some 22 of a hundred, so a plain "GPU busy" gauge shows nearly 100. The 20 of a hundred are of the chip's full power.
+- Picture, 60 against full, phone films at 90 km/h: change from frame to frame 7.06 against 6.93; enlarged, edges (rail, palm trunks, car) a little rougher.
+- The cloud builds the app (workflow saltline-app, branch cloud-app; lane file CLOUD_APP): on the phone within a minute or two when a machine is free.
+OPEN: a dip at about 40 s after starting (94 frames/s for a few seconds: iOS lowers the clock); dark torn patches behind the palms seaward of 900 m; the older points below.
+
+# STATE, 28 December, 07:00 (before)
 ON THE PHONE: v82. Signed until 3 January, 23:11.
 - The screen itself calls for each frame (CAMetalDisplayLink, latency 2), the usual way now; -no-metal-link: as before.
 - The usual drawing while it is on time; CARRYING (sw_guide, sw_lay, every second frame) by itself once some 5 of 100 frames come late (carryResting, carryOn), which is what a warm phone needs. Heat 2 after 15 to 30 minutes on the wire: v80 102 frames/s, v82 117 to 120 (20261228-044559 v1 against 20261228-055554 v1 and v2). -carry: always, -no-carry: never.
