@@ -1,4 +1,12 @@
-# STATE, 29 December, 20:00 (read this first)
+# STATE, 29 December, 20:15 (read this first)
+THE BOX IS DONE (v91, on the phone). Andrew, 20:07: the picture faults later. The 62 frames/s in the proof: he had a film running in a small window over the game.
+PARKED, written but NEVER SEEN ON A PHONE (v92, sources only, not on the Mac): the two faults near the end of the road, traced pixel by pixel (tools/trace_pixel.py FRAME x,y ...; film 20261229-080223 v6-film-1, frame 220):
+- dark torn crowns on the horizon from 830 m on: the last pictures' own headland, turned by the 8 degrees between the road's two ends (frame[1]), 1.5e-6 before the end of the depth, goes before what the first picture has behind its palms (8e-7). Now that goes first, from the horizon to 0.10 over it, left of a third of the picture (pj_backlast, PJ_LAND).
+- the dark "roof" in the sea at the left: a hole, pf_mix's colour for what no picture ever saw (0.17 0.20 0.14). The live sea of the beginning ended at 0.97 of the first picture's width; ws_guess alone now reaches 2.2 (seaBeyond; -join-edge-old: as before).
+- the grey blocks over the sea's horizon (400 m): not seen in the straight-ahead film of 300 to 398 m; to be looked for with the camera turned.
+Phone tests only when Andrew says start.
+
+# STATE, 29 December, 20:00 (before)
 THE PROOF ON THE FINAL VERSION (v91, 60 of a hundred, run 20261229-192901 v1): 20 minutes by itself, camera untouched. After the first minute 118.8 frames/s on average; 84 of 2285 half-second readings under 115, 44 under 100, the lowest 61.5. Heat 0 for the first 17 minutes, 1 from 1008 s on. Battery reading 75 to 70 of a hundred (the phone reports steps of five: not a measure).
 Work at full clock 1.26 ms (sums) / 1.85 ms (reads) = 15 / 22 of a hundred of the 8.33 ms. The two gauges lie far apart in this run (in this morning's proof of v86 1.91 / 1.64 = 23 / 20): their mean is 1.55 ms = 19 of a hundred, this morning's 1.78 = 21.
 The low readings are nearly all two stretches of exactly 62 frames/s, at 604 to 606 s and 629 to 647 s, with the chip's work as before (7.8 to 9.4 ms): the calls came at 60 a second, the game was not too slow for them. Why is not known (a banner, the screen's own rate). One dear moment, 23 ms, at 926 s. Without them some 119.8 frames/s.

@@ -714,9 +714,14 @@ final class Playback {
     // (what lies behind that picture's own things: what another view saw of the sky, the hills and the sea stands where it is; its mere guesses, leaves smeared over the sky when seen from so far before it, only where nothing else is)
     vertex PF1 pj_backfar(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF1 r = pf_backs(q, vid, u); if ((q.at.w & 7) != 3 || q.w.x > 0.008) r.position.z = r.position.w * (1.0 - 6e-7); return r; }
     // (now that the last pictures' sky stands as this one's does, what they saw of it goes before anything this one has behind its things: that was made for a camera at its own place, and hung as smears of leaves among the clouds)
-    vertex PF1 pj_backlast(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF1 r = pf_backs(q, vid, u); if ((q.at.w & 7) != 3 || q.w.x > 0.008) r.position.z = r.position.w * (1.0 - 6e-7); else r.position.z = r.position.w * (1.0 - (pj_up(float2(q.at.xy) + 0.5 * float(q.at.z) - 0.5 * u.size.xy, u) > -0.012 ? 8e-7 : 1.2e-6)); return r; }
+    vertex PF1 pj_backlast(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { const device PBQ &q = quads[vid >> 2]; PF1 r = pf_backs(q, vid, u); if ((q.at.w & 7) != 3 || q.w.x > 0.008) r.position.z = r.position.w * (1.0 - 6e-7); else {
+            // (between the horizon and the hills' tops, out over the sea, what this picture has behind its palms goes before the turned land of the last ones (1.5e-6): that is another land there, and stood in every gap between the leaves, dark, in the crowns' shape. 29 December, film of 900 m. -join-land-old: as before)
+            const float2 m = float2(q.at.xy) + 0.5 * float(q.at.z) - 0.5 * u.size.xy; const float up = pj_up(m, u); r.position.z = r.position.w * (1.0 - (up > -0.012 ? (PJ_LAND && up < 0.10 && m.x < -0.15 * u.size.x ? 2.2e-6 : 8e-7) : 1.2e-6)); } return r; }
     // ... and that first picture, laid over both views' colours by how much of it there is by now (much)
     // (where the last pictures show nothing any more, the first one's rim was mixed with the black of the empty frame: a dark bar across the road, along the lower edge of its frame, from 11 m before the line on. 26 December, noon; -no-join-rim: as before)
+    #ifndef PJ_LAND
+    #define PJ_LAND true
+    #endif
     #ifndef PJ_OPEN
     #define PJ_OPEN true
     #endif
@@ -2808,7 +2813,8 @@ final class Playback {
         /// The live sea and beach of the kilometre's beginning, as that lies beyond the end.
         func seaBeyond(_ v: View, _ frag: String, _ state: MTLDepthStencilState? = nil) {
             guard let s = seaSheet, let look = state ?? depthLook, let p = pipe("ws_next", frag, format) else { return }
-            let o: View = views[0], to: (simd_float4x4, SIMD3<Float>) = thither(v), m: simd_float4x4 = to.0, eye: SIMD3<Float> = to.1; let wide: Float = tanH * 0.97, f: SIMD2<Float> = simd_normalize(SIMD2<Float>(o.forward.x, o.forward.y)); let within: [SIMD4<Float>] = [SIMD4<Float>(o.pos, 0), SIMD4<Float>(f.x, f.y, 0, 0), SIMD4<Float>(o.right * wide, 0)]
+            let o: View = views[0], to: (simd_float4x4, SIMD3<Float>) = thither(v), m: simd_float4x4 = to.0, eye: SIMD3<Float> = to.1; let wide: Float = tanH * (frag == "ws_guess" && !LaunchArgs.all.contains("-join-edge-old") ? 2.2 : 0.97)          // (where nothing at all is shown it may reach past that picture's own rim: at the left, between its horizon and the lower one of the last pictures, nobody showed anything, and a dark roof seemed to stand in the sea. 29 December)
+            let f: SIMD2<Float> = simd_normalize(SIMD2<Float>(o.forward.x, o.forward.y)); let within: [SIMD4<Float>] = [SIMD4<Float>(o.pos, 0), SIMD4<Float>(f.x, f.y, 0, 0), SIMD4<Float>(o.right * wide, 0)]
             s.lay(enc, p, look, vp: m, axes: Playback.axes(m, Float(target.width), Float(target.height)), eye: eye, clock: clock, live: seaIn * joinNow, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22, within: within); enc.setDepthStencilState(dw)
         }
         let one: Bool = next == nil && (new && way.one || new && lone != 0)
