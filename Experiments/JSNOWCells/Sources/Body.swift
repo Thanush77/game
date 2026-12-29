@@ -284,14 +284,18 @@ final class CarBody {
         BZP o; o.colour = bz_look(in, u, pic, map, road, part, s, asks); o.which = much.y > 0.5 ? mask : (~mask & 15u); return o; }
     // the finished picture of the car over the road
     vertex BZM bz_full(uint v [[vertex_id]]) { BZM r; r.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 0.1, 1.0); return r; }
-    fragment BZO bz_lay(BZM in [[stage_in]], constant uint2 &from [[buffer(0)]], texture2d<half> car [[texture(0)]]) { half4 c = car.read(uint2(in.position.xy) - from);          // (from: where the car's picture begins on the screen)
-        if (c.a + c.r + c.g + c.b < 0.004h) discard_fragment(); BZO o; o.colour = c; return o; }
+    fragment BZO bz_lay(BZM in [[stage_in]], constant uint4 &from [[buffer(0)]], texture2d<half> car [[texture(0)]]) { const uint2 p = uint2(in.position.xy) - from.xy; half4 c = car.read(p);          // (from: where the car's picture begins on the screen)
+        if (c.a + c.r + c.g + c.b < 0.004h) discard_fragment();
+        // (from.z: thousandths of the fine contrast that a smaller frame loses to the screen, given back inside the car, never at its outline)
+        if (from.z > 0u && c.a > 0.99h && all(p > uint2(0u))) { const half4 a = car.read(p - uint2(0u, 1u)), b = car.read(p - uint2(1u, 0u)), g = car.read(p + uint2(1u, 0u)), k = car.read(p + uint2(0u, 1u)); if (min(min(a.a, b.a), min(g.a, k.a)) > 0.99h) c.rgb = clamp(c.rgb + (c.rgb - (a.rgb + b.rgb + g.rgb + k.rgb) * 0.25h) * half(float(from.z) * 0.001), 0.0h, 1.0h); }
+        BZO o; o.colour = c; return o; }
     // (the car's picture of the frame before, shifted: m: where a pixel of now was then; the part of the screen it filled; where the picture begins. By Catmull and Rom's curve, so that it stays as sharp as it was)
     fragment BZO bz_slide(BZM in [[stage_in]], constant float4 *m [[buffer(0)]], texture2d<half> car [[texture(0)]], sampler s [[sampler(0)]]) {
         const float3 at = float3(in.position.xy, 1.0); const float2 p = float2(dot(m[0].xyz, at), dot(m[1].xyz, at)); if (any(p < m[2].xy + 1.0) || any(p > m[2].zw - 1.0)) discard_fragment();
         const float2 q = p - m[3].xy, z = floor(q - 0.5) + 0.5, f = q - z, w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), both = w1 + w2, c0 = z + w2 / both, one = m[3].zw;
         const float a = both.x * w0.y, b = w0.x * both.y, e = both.x * both.y, g = w3.x * both.y, k = both.x * w3.y;
-        const half4 c = clamp((car.sample(s, float2(c0.x, z.y - 1.0) * one, level(0.0)) * half(a) + car.sample(s, float2(z.x - 1.0, c0.y) * one, level(0.0)) * half(b) + car.sample(s, c0 * one, level(0.0)) * half(e) + car.sample(s, float2(z.x + 2.0, c0.y) * one, level(0.0)) * half(g) + car.sample(s, float2(c0.x, z.y + 2.0) * one, level(0.0)) * half(k)) / half(a + b + e + g + k), 0.0h, 1.0h);
+        const half4 A = car.sample(s, float2(c0.x, z.y - 1.0) * one, level(0.0)), B = car.sample(s, float2(z.x - 1.0, c0.y) * one, level(0.0)), E = car.sample(s, c0 * one, level(0.0)), G = car.sample(s, float2(z.x + 2.0, c0.y) * one, level(0.0)), K = car.sample(s, float2(c0.x, z.y + 2.0) * one, level(0.0));
+        half4 c = clamp((A * half(a) + B * half(b) + E * half(e) + G * half(g) + K * half(k)) / half(a + b + e + g + k), 0.0h, 1.0h); if (m[0].w > 0.001 && min(min(min(A.a, B.a), min(G.a, K.a)), c.a) > 0.99h) c.rgb = clamp(c.rgb + (E.rgb - (A.rgb + B.rgb + G.rgb + K.rgb) * 0.25h) * half(m[0].w) * 0.7h, 0.0h, 1.0h);
         if (c.a + c.r + c.g + c.b < 0.004h) discard_fragment(); BZO o; o.colour = c; return o; }
     """
 }
@@ -391,7 +395,9 @@ extension Playback {
             if carTurn { let still: Bool = speed < 0.25 && way.keepCar; carSame = still && r.same(u, from: env.0, env.1) && b.isLike(target); shadeSame = still && r.sameShade(u) || r.nearShade(u) }
             if carSame { b.box = b.boxDrawn; carKept += 1; return true }
             // (the frame that draws the scenery takes the car from the frame before, shifted to where it stands now; the moved frame after it draws the car afresh: 27 December, the box. -car-each: in every frame, as before)
-            if hold, !Playback.carEach, let old = carWas, b.isLike(target), let m = CarBody.slides(from: old, to: body, Float(target.width), Float(target.height)) { b.slide = m; carWas = nil; carHeld += 1; return true }
+            // (the box, 29 December: for three frames out of four, as long as the shift stands to half a pixel, and the new drawing never in a frame that draws the scenery: the car stands all but still before the camera that follows it. -car-hold N: another number, 1 as before)
+            if hold || carRun < Playback.carHolds, !Playback.carEach, let old = carWas, b.isLike(target), let m = CarBody.slides(from: old, to: body, Float(target.width), Float(target.height)) { b.slide = m; carRun += 1; if carRun >= Playback.carHolds + (Playback.carHolds > 1 ? 1 : 0) || Playback.carHolds == 1 { carWas = nil }; carHeld += 1; return true }
+            carRun = 0
             carWas = body
             if !shadeSame { r.shadow(cb, &u, body: b) } else { r.asShaded(&u) }; r.remember(u, from: env.0, env.1); b.boxDrawn = b.box; b.tight = way.smallCar
             return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil, mark: way.wheelMark && r.canMark && u.spin.z >= 0.05 && !r.veiled(u)) { enc, marks in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b, marks: marks) }
@@ -402,11 +408,11 @@ extension Playback {
     func laySolid(_ enc: MTLRenderCommandEncoder, _ target: MTLTexture) {
         guard let b = solid, let p = b.picture, let dw = depthWrite else { return }
         if let m = b.slide, let sm = sampler {
-            var q: [SIMD4<Float>] = [m.0, m.1, SIMD4<Float>(Float(b.boxDrawn.x), Float(b.boxDrawn.y), Float(b.boxDrawn.x + b.boxDrawn.width), Float(b.boxDrawn.y + b.boxDrawn.height)), SIMD4<Float>(Float(b.from.x), Float(b.from.y), 1 / Float(p.width), 1 / Float(p.height))]
+            let crisp: Float = Playback.crispFor(target.width); var q: [SIMD4<Float>] = [SIMD4<Float>(m.0.x, m.0.y, m.0.z, crisp), m.1, SIMD4<Float>(Float(b.boxDrawn.x), Float(b.boxDrawn.y), Float(b.boxDrawn.x + b.boxDrawn.width), Float(b.boxDrawn.y + b.boxDrawn.height)), SIMD4<Float>(Float(b.from.x), Float(b.from.y), 1 / Float(p.width), 1 / Float(p.height))]
             enc.setRenderPipelineState(b.slid); enc.setDepthStencilState(dw); enc.setFragmentTexture(p, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.setFragmentBytes(&q, length: 64, index: 0); enc.setScissorRect(b.box); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height)); return
         }
-        enc.setRenderPipelineState(b.lay); enc.setDepthStencilState(dw); enc.setFragmentTexture(p, index: 0); var from = b.from; enc.setFragmentBytes(&from, length: 8, index: 0); enc.setScissorRect(b.box); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        enc.setRenderPipelineState(b.lay); enc.setDepthStencilState(dw); enc.setFragmentTexture(p, index: 0); var from = SIMD4<UInt32>(b.from.x, b.from.y, UInt32(Playback.crispFor(target.width) * 1000), 0); enc.setFragmentBytes(&from, length: 16, index: 0); enc.setScissorRect(b.box); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height))
     }
     /// The body on its springs: a turn and a rise, nothing else (the numbers of `alive`: change them together).

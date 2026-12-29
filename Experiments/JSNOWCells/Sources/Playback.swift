@@ -3193,13 +3193,14 @@ final class Playback {
     struct SMU { var used: SIMD4<Float>; var even: SIMD4<Float> }
     private static let moveOnce: Bool = LaunchArgs.all.contains("-move-once")          // (a moved frame is looked up and smeared in one go, and the smear takes one in seven pixels everywhere: as before 25 December, 21:00)
     private var smearColour: MTLTexture?, movedColour: MTLTexture?, smearPipe: MTLRenderPipelineState?, smearPipes: [MTLRenderPipelineState]? = nil, nothing: MTLBuffer?, rates: RoadRate?, ratesAsked = false, rateNow = -1; private(set) var rateShown = -1
+    static func crispFor(_ wide: Int) -> Float { return wide < 2800 && wide > 1000 ? scaleCrisp * min(1.2, (1 - Float(wide) / 2868) / 0.35) : 0 }
     private static let scaleCrisp: Float = { if let i = LaunchArgs.all.lastIndex(of: "-scale-crisp"), i + 1 < LaunchArgs.all.count, let n = Float(LaunchArgs.all[i + 1]), n >= 0, n <= 2 { return n }; return 0.6 }()
     private func smearSays(_ vp: simd_float4x4, _ target: MTLTexture, _ open: Float, _ dull: Float, ground: Float) -> MB {
         func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
         let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
         let oneR: Float = 1 / max(simd_length_squared(r), 1e-6), oneU: Float = 1 / max(simd_length_squared(u), 1e-6), up: Float = max(0.8, lastPlace.z - ground), give: Float = noEven ? 0 : dull, wide = Float(target.width)
         // (29 December, 01:00, the box: a smaller frame, -screen-scale, is stretched over the screen by the display and loses fine contrast by it. Given back before: at 65 of a hundred with 0.6 the phone's own frame is as crisp as the full one, 4.71 against 4.69, and 1.3 of 255 off it on average; without it 3.99 and 2.0. -scale-crisp X: another strength)
-        let crisp: Float = target.width < 2800 && target.width > 1000 ? Playback.scaleCrisp * min(1.2, (1 - Float(target.width) / 2868) / 0.35) : 0
+        let crisp: Float = Playback.crispFor(target.width)
         return MB(ahead: SIMD4<Float>(f, give + crisp), right: SIMD4<Float>(r, oneR), up: SIMD4<Float>(u, oneU), way: SIMD4<Float>(wayAhead * open, up), size: SIMD4<Float>(wide, Float(target.height), wide * 0.04, 39.3700787 / 12))
     }
     private static let layPlain: Bool = LaunchArgs.all.contains("-lay-plain")
@@ -3212,7 +3213,8 @@ final class Playback {
         enc.setFragmentBuffer(rate?.forward ?? nothing, offset: 0, index: 3); enc.setFragmentBuffer(rate?.back ?? nothing, offset: 0, index: 4)
     }
     private var smearFormat = MTLPixelFormat.invalid
-    private static let roadLate: Bool = LaunchArgs.all.contains("-road-late"); static let carEach: Bool = LaunchArgs.all.contains("-car-each"); var carWas: simd_float4x4? = nil, carHeld = 0
+    private static let roadLate: Bool = LaunchArgs.all.contains("-road-late"); static let carEach: Bool = LaunchArgs.all.contains("-car-each"); var carWas: simd_float4x4? = nil, carHeld = 0, carRun = 0
+    static let carHolds: Int = { if let i = LaunchArgs.all.lastIndex(of: "-car-hold"), i + 1 < LaunchArgs.all.count, let n = Int(LaunchArgs.all[i + 1]), n >= 1, n <= 7 { return n }; return Playback.box ? 3 : 1 }()
     private static let noTiles: Bool = !LaunchArgs.all.contains("-tiles")          // (measured: the blocks cost as much as they save)
     private var tileA: MTLTexture?, tileB: MTLTexture?
     private func smearWarm(_ format: MTLPixelFormat) {
@@ -4483,7 +4485,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carried": carried, "keys": keysMade, "planned": planned, "notPlanned": notPlanned, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "carHolds": Playback.carHolds, "carried": carried, "keys": keysMade, "planned": planned, "notPlanned": notPlanned, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading; if let c = PassClock.shared { out["passes"] = c.says() }
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
