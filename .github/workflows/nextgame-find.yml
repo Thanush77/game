@@ -15,4 +15,4 @@ jobs:
       - run: pip install -q pillow && python Experiments/NextGame/find.py
       - run: |
           cd ~/out && git init -q . && git add -A && git -c user.name=nextgame -c user.email=nextgame@users.noreply.github.com commit -qm find
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/nextgame-find
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/nextgame-find2
