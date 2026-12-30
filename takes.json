@@ -1,0 +1,386 @@
+[
+{
+"voice": "deep",
+"line": "a1",
+"text": "Everything you just saw, ran on an iPhone.",
+"file": "deep-a1.flac",
+"sec": 2.674,
+"heard": "Everything you just saw ran on an iPhone."
+},
+{
+"voice": "deep",
+"line": "a2",
+"text": "No cloud. No rented GPU.",
+"file": "deep-a2.flac",
+"sec": 2.267,
+"heard": "No cloud, no rented GPU."
+},
+{
+"voice": "deep",
+"line": "a3",
+"text": "And the phone barely noticed.",
+"file": "deep-a3.flac",
+"sec": 1.826,
+"heard": "and the phone barely noticed."
+},
+{
+"voice": "deep",
+"line": "c1",
+"text": "Every big game does this to your phone.",
+"file": "deep-c1.flac",
+"sec": 2.329,
+"heard": "Every big game does this to your phone."
+},
+{
+"voice": "deep",
+"line": "c2",
+"text": "It burns.",
+"file": "deep-c2.flac",
+"sec": 0.962,
+"heard": "It burns."
+},
+{
+"voice": "deep",
+"line": "c3",
+"text": "It stutters.",
+"file": "deep-c3.flac",
+"sec": 1.047,
+"heard": "It stutters."
+},
+{
+"voice": "deep",
+"line": "c4",
+"text": "It gives up.",
+"file": "deep-c4.flac",
+"sec": 0.961,
+"heard": "It gives up."
+},
+{
+"voice": "deep",
+"line": "m1",
+"text": "So we changed the rules.",
+"file": "deep-m1.flac",
+"sec": 1.679,
+"heard": "So we changed the rules."
+},
+{
+"voice": "deep",
+"line": "m2",
+"text": "The heavy work is ready, before you press play.",
+"file": "deep-m2.flac",
+"sec": 2.806,
+"heard": "The heavy work is ready before you press play."
+},
+{
+"voice": "deep",
+"line": "m3",
+"text": "Your phone just plays.",
+"file": "deep-m3.flac",
+"sec": 1.654,
+"heard": "Your phone just plays."
+},
+{
+"voice": "deep",
+"line": "d1",
+"text": "Same phone. Same road.",
+"file": "deep-d1.flac",
+"sec": 1.739,
+"heard": "Same phone, same road."
+},
+{
+"voice": "deep",
+"line": "d2",
+"text": "The normal way takes around half of the chip.",
+"file": "deep-d2.flac",
+"sec": 2.486,
+"heard": "The normal whey takes around half of the chip."
+},
+{
+"voice": "deep",
+"line": "d3",
+"text": "Hallow takes less than a quarter.",
+"file": "deep-d3.flac",
+"sec": 2.052,
+"heard": "Hallo takes less than a quarter."
+},
+{
+"voice": "deep",
+"line": "e1",
+"text": "For twenty minutes straight.",
+"file": "deep-e1.flac",
+"sec": 1.422,
+"heard": "for 20 minutes straight."
+},
+{
+"voice": "deep",
+"line": "e2",
+"text": "About a hundred and twenty frames, every second.",
+"file": "deep-e2.flac",
+"sec": 2.94,
+"heard": "about 120 frames every second."
+},
+{
+"voice": "deep",
+"line": "s1",
+"text": "And storage?",
+"file": "deep-s1.flac",
+"sec": 1.094,
+"heard": "and storage."
+},
+{
+"voice": "deep",
+"line": "s2",
+"text": "Your games will live in your own private space, and flow in as you play.",
+"file": "deep-s2.flac",
+"sec": 4.222,
+"heard": "Your games will live in your own private space and flow in as you play."
+},
+{
+"voice": "deep",
+"line": "g1",
+"text": "This is Hallow.",
+"file": "deep-g1.flac",
+"sec": 1.328,
+"heard": "This is Hallo."
+},
+{
+"voice": "deep",
+"line": "g2",
+"text": "A whole console, made of software, for your iPhone.",
+"file": "deep-g2.flac",
+"sec": 3.23,
+"heard": "a whole console made of software for your iPhone."
+},
+{
+"voice": "deep",
+"line": "h1",
+"text": "And that road was only the beginning.",
+"file": "deep-h1.flac",
+"sec": 2.155,
+"heard": "and that road was only the beginning."
+},
+{
+"voice": "deep",
+"line": "n1",
+"text": "Project Shadowfall.",
+"file": "deep-n1.flac",
+"sec": 1.438,
+"heard": "Project Shadowfall."
+},
+{
+"voice": "deep",
+"line": "n2",
+"text": "We're building it next, for the iPhone. With the same rule.",
+"file": "deep-n2.flac",
+"sec": 3.373,
+"heard": "We're building it next for the iPhone with the same rule."
+},
+{
+"voice": "deep",
+"line": "j1",
+"text": "So, how does it really work?",
+"file": "deep-j1.flac",
+"sec": 1.611,
+"heard": "So how does it really work?"
+},
+{
+"voice": "deep",
+"line": "k2",
+"text": "That's part two.",
+"file": "deep-k2.flac",
+"sec": 1.283,
+"heard": "That's part two."
+},
+{
+"voice": "michael",
+"line": "a1",
+"text": "Everything you just saw, ran on an iPhone.",
+"file": "michael-a1.flac",
+"sec": 2.892,
+"heard": "everything you just saw ran on an iPhone."
+},
+{
+"voice": "michael",
+"line": "a2",
+"text": "No cloud. No rented GPU.",
+"file": "michael-a2.flac",
+"sec": 2.426,
+"heard": "No cloud, no rented GPU."
+},
+{
+"voice": "michael",
+"line": "a3",
+"text": "And the phone barely noticed.",
+"file": "michael-a3.flac",
+"sec": 1.726,
+"heard": "and the phone barely noticed."
+},
+{
+"voice": "michael",
+"line": "c1",
+"text": "Every big game does this to your phone.",
+"file": "michael-c1.flac",
+"sec": 2.241,
+"heard": "Every big game does this to your phone."
+},
+{
+"voice": "michael",
+"line": "c2",
+"text": "It burns.",
+"file": "michael-c2.flac",
+"sec": 0.939,
+"heard": "It burns."
+},
+{
+"voice": "michael",
+"line": "c3",
+"text": "It stutters.",
+"file": "michael-c3.flac",
+"sec": 0.921,
+"heard": "It stutters."
+},
+{
+"voice": "michael",
+"line": "c4",
+"text": "It gives up.",
+"file": "michael-c4.flac",
+"sec": 0.986,
+"heard": "It gives up."
+},
+{
+"voice": "michael",
+"line": "m1",
+"text": "So we changed the rules.",
+"file": "michael-m1.flac",
+"sec": 1.681,
+"heard": "so we change the rules."
+},
+{
+"voice": "michael",
+"line": "m2",
+"text": "The heavy work is ready, before you press play.",
+"file": "michael-m2.flac",
+"sec": 2.913,
+"heard": "The heavy work is ready before you press play."
+},
+{
+"voice": "michael",
+"line": "m3",
+"text": "Your phone just plays.",
+"file": "michael-m3.flac",
+"sec": 1.518,
+"heard": "Your phone just plays."
+},
+{
+"voice": "michael",
+"line": "d1",
+"text": "Same phone. Same road.",
+"file": "michael-d1.flac",
+"sec": 1.688,
+"heard": "Same phone, same road."
+},
+{
+"voice": "michael",
+"line": "d2",
+"text": "The normal way takes around half of the chip.",
+"file": "michael-d2.flac",
+"sec": 2.533,
+"heard": "The normal whey takes around half of the chip."
+},
+{
+"voice": "michael",
+"line": "d3",
+"text": "Hallow takes less than a quarter.",
+"file": "michael-d3.flac",
+"sec": 1.821,
+"heard": "Hallo takes less than a quarter."
+},
+{
+"voice": "michael",
+"line": "e1",
+"text": "For twenty minutes straight.",
+"file": "michael-e1.flac",
+"sec": 1.333,
+"heard": "for 20 minutes straight."
+},
+{
+"voice": "michael",
+"line": "e2",
+"text": "About a hundred and twenty frames, every second.",
+"file": "michael-e2.flac",
+"sec": 2.99,
+"heard": "about 120 frames every second."
+},
+{
+"voice": "michael",
+"line": "s1",
+"text": "And storage?",
+"file": "michael-s1.flac",
+"sec": 0.992,
+"heard": "and storage."
+},
+{
+"voice": "michael",
+"line": "s2",
+"text": "Your games will live in your own private space, and flow in as you play.",
+"file": "michael-s2.flac",
+"sec": 4.531,
+"heard": "your games will live in your own private space and flow in as you play."
+},
+{
+"voice": "michael",
+"line": "g1",
+"text": "This is Hallow.",
+"file": "michael-g1.flac",
+"sec": 1.19,
+"heard": "This is Hallo."
+},
+{
+"voice": "michael",
+"line": "g2",
+"text": "A whole console, made of software, for your iPhone.",
+"file": "michael-g2.flac",
+"sec": 3.317,
+"heard": "a whole console made of software for your iPhone."
+},
+{
+"voice": "michael",
+"line": "h1",
+"text": "And that road was only the beginning.",
+"file": "michael-h1.flac",
+"sec": 2.123,
+"heard": "and that road was only the beginning."
+},
+{
+"voice": "michael",
+"line": "n1",
+"text": "Project Shadowfall.",
+"file": "michael-n1.flac",
+"sec": 1.317,
+"heard": "Project Shadowfall."
+},
+{
+"voice": "michael",
+"line": "n2",
+"text": "We're building it next, for the iPhone. With the same rule.",
+"file": "michael-n2.flac",
+"sec": 3.58,
+"heard": "We're building it next for the iPhone with the same rule."
+},
+{
+"voice": "michael",
+"line": "j1",
+"text": "So, how does it really work?",
+"file": "michael-j1.flac",
+"sec": 1.544,
+"heard": "So how does it really work?"
+},
+{
+"voice": "michael",
+"line": "k2",
+"text": "That's part two.",
+"file": "michael-k2.flac",
+"sec": 1.205,
+"heard": "That's part two."
+}
+]

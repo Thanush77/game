@@ -1,0 +1,62 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Collecting en-core-web-sm==3.8.0
+  Downloading en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 99.1 MB/s  0:00:00
+Installing collected packages: en-core-web-sm
+Successfully installed en-core-web-sm-3.8.0
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_sm')
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+deep-a1.flac 2.674 | Everything you just saw ran on an iPhone.
+deep-a2.flac 2.267 | No cloud, no rented GPU.
+deep-a3.flac 1.826 | and the phone barely noticed.
+deep-c1.flac 2.329 | Every big game does this to your phone.
+deep-c2.flac 0.962 | It burns.
+deep-c3.flac 1.047 | It stutters.
+deep-c4.flac 0.961 | It gives up.
+deep-m1.flac 1.679 | So we changed the rules.
+deep-m2.flac 2.806 | The heavy work is ready before you press play.
+deep-m3.flac 1.654 | Your phone just plays.
+deep-d1.flac 1.739 | Same phone, same road.
+deep-d2.flac 2.486 | The normal whey takes around half of the chip.
+deep-d3.flac 2.052 | Hallo takes less than a quarter.
+deep-e1.flac 1.422 | for 20 minutes straight.
+deep-e2.flac 2.94 | about 120 frames every second.
+deep-s1.flac 1.094 | and storage.
+deep-s2.flac 4.222 | Your games will live in your own private space and flow in as you play.
+deep-g1.flac 1.328 | This is Hallo.
+deep-g2.flac 3.23 | a whole console made of software for your iPhone.
+deep-h1.flac 2.155 | and that road was only the beginning.
+deep-n1.flac 1.438 | Project Shadowfall.
+deep-n2.flac 3.373 | We're building it next for the iPhone with the same rule.
+deep-j1.flac 1.611 | So how does it really work?
+deep-k2.flac 1.283 | That's part two.
+michael-a1.flac 2.892 | everything you just saw ran on an iPhone.
+michael-a2.flac 2.426 | No cloud, no rented GPU.
+michael-a3.flac 1.726 | and the phone barely noticed.
+michael-c1.flac 2.241 | Every big game does this to your phone.
+michael-c2.flac 0.939 | It burns.
+michael-c3.flac 0.921 | It stutters.
+michael-c4.flac 0.986 | It gives up.
+michael-m1.flac 1.681 | so we change the rules.
+michael-m2.flac 2.913 | The heavy work is ready before you press play.
+michael-m3.flac 1.518 | Your phone just plays.
+michael-d1.flac 1.688 | Same phone, same road.
+michael-d2.flac 2.533 | The normal whey takes around half of the chip.
+michael-d3.flac 1.821 | Hallo takes less than a quarter.
+michael-e1.flac 1.333 | for 20 minutes straight.
+michael-e2.flac 2.99 | about 120 frames every second.
+michael-s1.flac 0.992 | and storage.
+michael-s2.flac 4.531 | your games will live in your own private space and flow in as you play.
+michael-g1.flac 1.19 | This is Hallo.
+michael-g2.flac 3.317 | a whole console made of software for your iPhone.
+michael-h1.flac 2.123 | and that road was only the beginning.
+michael-n1.flac 1.317 | Project Shadowfall.
+michael-n2.flac 3.58 | We're building it next for the iPhone with the same rule.
+michael-j1.flac 1.544 | So how does it really work?
+michael-k2.flac 1.205 | That's part two.
