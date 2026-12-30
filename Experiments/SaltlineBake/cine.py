@@ -1,7 +1,7 @@
 # Cinematic pictures of the drive for the film (30 December): the real road and car, path traced, through a camera that rides beside the car.
-# Runs inside bake.py's namespace after the parts. CINE_SHOT=A..E, CINE="first,count,step" (frames, 24 a second), CINE_W, CINE_H.
+# Runs inside bake.py's namespace after the parts. CINE_SHOT=A..E, CINE="first,count,step" (frames, 30 a second), CINE_W, CINE_H.
 import re as _re, numpy as _np
-_nm=os.environ['CINE_SHOT']; _f0,_fn,_fs=[int(v) for v in os.environ['CINE'].split(',')]; _FPS=24.0
+_nm=os.environ['CINE_SHOT']; _f0,_fn,_fs=[int(v) for v in os.environ['CINE'].split(',')]; _FPS=30.0
 _ease=lambda x:(lambda q:q*q*(3-2*q))(min(1,max(0,x)))
 _FP=S['film']; _P=_np.array([q['car'] for q in _FP],float); _Y=_np.unwrap(_np.array([q['yaw'] for q in _FP],float)); _K=_np.arange(len(_P)); _ip=lambda A_,x:_np.interp(x,_K,A_)
 _wt=_np.hanning(13)[1:-1]; _wt/=_wt.sum(); _of=(_np.arange(11)-5)*.8
@@ -9,11 +9,10 @@ def _car(i):       # where the car is, i metres along, and where it points (a li
     return Vector([float((_ip(_P[:,k],i+_of)*_wt).sum()) for k in range(3)]),float((_ip(_Y,i+_of)*_wt).sum())
 # a shot: frames, metres a second, the metre it starts at, lens (mm), f-stop (0: all sharp), and for u from 0 to 1 the camera's place
 # and the point it looks at, both as (ahead, to the left, up) of the car's middle on the road
-_SH={'A':(60,30.,22.,26,4.0,lambda u:(3.5-.7*u,-2.15,.42+.04*u),lambda u:(.45,.1,.56)),          # low, ahead and to the right: the nose, the sea behind
-     'B':(60,30.,22.,40,2.8,lambda u:(.25+.5*u,5.3,.62),lambda u:(.15,0,.56)),                    # level with it from the other lane: its whole side
-     'C':(66,30.,18.,24,0.0,lambda u:(-9-9*u,.8,2.6+12.5*u*u*(3-2*u)),lambda u:(15,2.5,.3)),      # behind and rising: the coast opens
-     'D':(60,30.,22.,35,2.8,lambda u:(-4.7+.6*u,-1.55,.72),lambda u:(2.2,.5,.66)),                # low behind its right corner: the road and the sea ahead
-     'E':(54,32.,24.,30,4.0,lambda u:(13.5-12.6*u,1.55,.28),lambda u:(.2,0,.52))}                 # on the road ahead: it comes, and goes by
+_SH={'A':(91,30.,22.,26,4.0,lambda u:(4.4-.8*u,-2.5,.45+.04*u),lambda u:(.5,.1,.55)),             # low, ahead and to the right: the nose, the sea behind
+     'B':(46,30.,40.,40,2.8,lambda u:(.3+.4*u,6.2,.62),lambda u:(.15,0,.56)),                      # level with it from the other lane: its whole side
+     'C':(113,30.,18.,24,0.0,lambda u:(-8-7*u,.8,2.4+11*u*u*(3-2*u)),lambda u:(6,1.5,0)),          # behind and rising: the coast opens
+     'D':(46,30.,40.,35,2.8,lambda u:(-5.4+.6*u,-1.75,.8),lambda u:(2.2,.5,.66))}                  # low behind its right corner: the road and the sea ahead
 _NF,_SPD,_I0,_LENS,_FST,_CAM,_AT=_SH[_nm]
 # the slab of air is left out (it costs most of a frame's time); the distance takes its haze afterwards from the depth, as the still frames did before the slab
 _hid=0
