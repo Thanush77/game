@@ -22,7 +22,12 @@ jobs:
     env: { BLENDER: blender-4.2.3-linux-x64 }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: Experiments/NextGame }
+        with:
+          sparse-checkout: |
+            Experiments/NextGame
+            Experiments/SaltlineGame/game/models/car
+      - uses: actions/checkout@v4
+        with: { ref: nextgame-hero, path: hero }
       - uses: actions/cache@v4
         with: { path: '~/blender', key: '${{ env.BLENDER }}' }
       - uses: actions/cache@v4
@@ -30,9 +35,9 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null; pip install -q opencv-python-headless numpy OpenEXR
           [ -x ~/blender/blender ] || { curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender; }
-          python3 Experiments/NextGame/get.py ~/a; mkdir -p ~/o ~/j; set -- ${{ matrix.l }}; S=$1; F=$2; W=$3; H=$4; P=$5; shift 5; export "X_=1" "$@"
-          ~/blender/blender -b --python Experiments/NextGame/scene.py -- ~/a ~/o $S $F $W $H $P > ~/log.txt 2>&1 || true
-          grep -vE '^Fra:|^Saved|^ Time|^$' ~/log.txt | tail -60 | cut -c1-600 | tee ~/j/log-$S-${F//,/_}.txt
+          python3 Experiments/NextGame/get.py ~/a; mkdir -p ~/o ~/j; set -- ${{ matrix.l }}; S=$1; F=$2; W=$3; H=$4; P=$5; shift 5; export HEROB=$PWD/hero/hero.blend CARP=$PWD/Experiments/SaltlineGame/game/models/car/CarConcept.gltf "$@"
+          ~/blender/blender -b --python Experiments/NextGame/city.py -- ~/a ~/o $S $F $W $H $P > ~/log.txt 2>&1 || true
+          grep -vE '^Fra:|^Saved|^ Time|^$' ~/log.txt | grep -vE 'INFO|^Info' | tail -90 | cut -c1-600 | tee ~/j/log-$S-${F//,/_}.txt
           python3 Experiments/NextGame/grade.py ~/o ~/j || true; echo "N=$S-${F//,/_}-$RANDOM" >> $GITHUB_ENV
       - uses: actions/upload-artifact@v4
         if: always()

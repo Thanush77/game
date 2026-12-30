@@ -113,9 +113,9 @@ ts=B.copy(); ts.data=B.data.copy(); ts.name='shirt'; S.collection.objects.link(t
 for kind,kw in(('SUBSURF',dict(levels=2,render_levels=2)),('SMOOTH',dict(factor=.5,iterations=10)),('DISPLACE',dict(strength=.0075,mid_level=0))): m=ts.modifiers.new('m',kind); [setattr(m,k,v) for k,v in kw.items()]; bpy.ops.object.modifier_apply(modifier='m')
 q4=co(ts); from mathutils import noise as NZ; nn=np.empty(len(q4)*3,np.float32); ts.data.vertices.foreach_get('normal',nn); nn=nn.reshape(-1,3); rest4=q4.copy()
 for i,p_ in enumerate(q4): lowk=np.clip((1.30-p_[2])/.22,0,1); f1=NZ.noise(V((p_[0]*7+p_[2]*4,p_[1]*7,p_[2]*13)))+.5*NZ.noise(V((p_[0]*15-p_[2]*9,p_[1]*15,p_[2]*24+5))); q4[i]+=nn[i]*(max(-.4,f1)*(.0050+.0085*lowk)+.003*lowk)
-ts.data.vertices.foreach_set('co',q4.ravel()); ts.data.update(); q4=rest4; at=ts.data.attributes.new('rest','FLOAT_VECTOR','POINT'); at.data.foreach_set('vector',q4.ravel()); ts.data.polygons.foreach_set('use_smooth',[True]*len(ts.data.polygons)); weigh(ts)
+ts.data.vertices.foreach_set('co',q4.ravel()); ts.data.update(); q4=rest4; at=ts.data.attributes.new('rest','FLOAT_VECTOR','POINT'); at.data.foreach_set('vector',q4.ravel()); ts.data.polygons.foreach_set('use_smooth',[True]*len(ts.data.polygons)); nl=np.array([0.0 if ('Leg' in n or 'Foot' in n or 'Toe' in n) else 1 for n in names],np.float32); weigh(ts,nl)
 # belt
-be=part('belt',lambda c:.998<c.z<1.052 and abs(c.x)<.25,.019,.005); weigh(be)
+nl2=np.array([1.0 if n in('Hips','Spine') else 0 for n in names],np.float32); be=part('belt',lambda c:.998<c.z<1.052 and abs(c.x)<.25,.019,.005); weigh(be,nl2)
 def mt(n,col,ro,met=0,bump=None):
     m=bpy.data.materials.new(n); m.use_nodes=True; T=m.node_tree; Pn=T.nodes['Principled BSDF']; Pn.inputs['Base Color'].default_value=(*col,1); Pn.inputs['Roughness'].default_value=ro; Pn.inputs['Metallic'].default_value=met
     if bump: tc=T.nodes.new('ShaderNodeTexCoord'); nt=T.nodes.new(bump[0]); nt.inputs['Scale'].default_value=bump[1]; T.links.new(tc.outputs['Object'],nt.inputs[0]); b=T.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value=bump[2]; b.inputs['Distance'].default_value=.002; T.links.new(nt.outputs[0],b.inputs['Height']); T.links.new(b.outputs[0],Pn.inputs['Normal'])
@@ -178,7 +178,7 @@ for o in ss: o.location=(-.02,.245,1.06); o.rotation_euler=(0,math.radians(68),m
 R.data.pose_position='POSE'; bpy.context.view_layer.update()
 for o,b in((ho,'Head'),(ss[0],'Hips'),(ss[1],'Hips')): mw=o.matrix_world.copy(); o.parent=R; o.parent_type='BONE'; o.parent_bone=b; bpy.context.view_layer.update(); o.matrix_world=mw
 # what the clothes hide goes away, so that nothing pokes through
-bm=bmesh.new(); bm.from_mesh(B.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<.97 and abs(v.co.x)<.32],context='VERTS'); bm.to_mesh(B.data); bm.free(); B.data.update()
+bm=bmesh.new(); bm.from_mesh(B.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if (v.co.z<.97 and abs(v.co.x)<.32) or (v.co.z<1.37 and abs(v.co.x)<.19)],context='VERTS'); bm.to_mesh(B.data); bm.free(); B.data.update()
 B.data.polygons.foreach_set('use_smooth',[True]*len(B.data.polygons)); G.data.polygons.foreach_set('use_smooth',[True]*len(G.data.polygons))
 for s in B.material_slots:
     Pn=next((n for n in s.material.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
