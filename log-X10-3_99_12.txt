@@ -1,0 +1,40 @@
+CAR tyre Mesh_89 (0, 0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_91 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_93 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_95 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyres with tread: 4 of 1 shapes
+CAR glass lets the light in
+STEP car
+WHEELS ['WheelFrontL', 'WheelFrontR', 'WheelRearL', 'WheelRearR']
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 02:05.52 (Saving: 00:00.08)
+DONE X10 3 125.6 s
+Time: 02:16.62 (Saving: 00:00.08)
+DONE X10 15 136.7 s
+Time: 02:50.18 (Saving: 00:00.09)
+DONE X10 27 170.2 s
+Time: 04:04.50 (Saving: 00:00.09)
+DONE X10 39 244.5 s
+Time: 03:53.81 (Saving: 00:00.09)
+DONE X10 51 233.8 s
+Time: 03:50.99 (Saving: 00:00.09)
+DONE X10 63 231.0 s
+Time: 03:57.27 (Saving: 00:00.09)
+DONE X10 75 237.3 s
+Time: 03:31.28 (Saving: 00:00.08)
+DONE X10 87 211.3 s
+Time: 03:40.13 (Saving: 00:00.09)
+DONE X10 99 220.2 s
+Time: 03:21.21 (Saving: 00:00.09)
+DONE X10 111 201.2 s
+Time: 03:25.84 (Saving: 00:00.08)
+DONE X10 123 205.9 s
+Time: 03:37.20 (Saving: 00:00.09)
+DONE X10 135 217.2 s
+Time: 03:18.45 (Saving: 00:00.08)
+DONE X10 147 198.5 s
+Time: 02:48.60 (Saving: 00:00.09)
+DONE X10 159 168.6 s
+Time: 03:00.55 (Saving: 00:00.09)
+DONE X10 171 180.6 s
+Blender quit

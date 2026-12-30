@@ -1,0 +1,40 @@
+DONE X13 78 39.8 s
+Time: 00:41.66 (Saving: 00:00.05)
+DONE X13 81 41.7 s
+Time: 00:43.38 (Saving: 00:00.06)
+DONE X13 84 43.4 s
+Time: 00:44.48 (Saving: 00:00.06)
+DONE X13 87 44.5 s
+Time: 00:45.35 (Saving: 00:00.06)
+DONE X13 90 45.4 s
+Time: 00:46.51 (Saving: 00:00.06)
+DONE X13 93 46.5 s
+Time: 00:46.87 (Saving: 00:00.06)
+DONE X13 96 46.9 s
+Time: 00:46.33 (Saving: 00:00.06)
+DONE X13 99 46.4 s
+Time: 00:46.29 (Saving: 00:00.06)
+DONE X13 102 46.3 s
+Time: 00:46.19 (Saving: 00:00.06)
+DONE X13 105 46.2 s
+Time: 00:45.88 (Saving: 00:00.06)
+DONE X13 108 45.9 s
+Time: 00:46.55 (Saving: 00:00.06)
+DONE X13 111 46.6 s
+Time: 00:46.22 (Saving: 00:00.05)
+DONE X13 114 46.2 s
+Time: 00:45.23 (Saving: 00:00.06)
+DONE X13 117 45.3 s
+Time: 00:45.94 (Saving: 00:00.06)
+DONE X13 120 46.0 s
+Time: 00:45.61 (Saving: 00:00.05)
+DONE X13 123 45.6 s
+Time: 00:45.84 (Saving: 00:00.06)
+DONE X13 126 45.9 s
+Time: 00:45.94 (Saving: 00:00.06)
+DONE X13 129 46.0 s
+Time: 00:45.50 (Saving: 00:00.06)
+DONE X13 132 45.5 s
+Time: 00:46.03 (Saving: 00:00.06)
+DONE X13 135 46.1 s
+Blender quit
