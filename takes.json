@@ -1,0 +1,92 @@
+[
+{
+"voice": "cb-mo-1",
+"line": "y1",
+"text": "And we are already working on two bigger games.",
+"file": "cb-mo-1-y1.flac",
+"sec": 2.453,
+"heard": "and we are already working on two bigger games.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "y1b",
+"text": "We are also working on what comes next.",
+"file": "cb-mo-1-y1b.flac",
+"sec": 2.19,
+"heard": "We are also working on what comes next.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "y2",
+"text": "A vast open-world city.",
+"file": "cb-mo-1-y2.flac",
+"sec": 1.806,
+"heard": "a vast open world city.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "y3",
+"text": "And an epic action adventure.",
+"file": "cb-mo-1-y3.flac",
+"sec": 1.833,
+"heard": "and an epic action adventure.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "y4",
+"text": "Both with modern, high-end graphics.",
+"file": "cb-mo-1-y4.flac",
+"sec": 2.37,
+"heard": "both with modern high-end graphics.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "y1",
+"text": "And we are already working on two bigger games.",
+"file": "kk-mo-y1.flac",
+"sec": 2.707,
+"heard": "and we are already working on two bigger games.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "y1b",
+"text": "We are also working on what comes next.",
+"file": "kk-mo-y1b.flac",
+"sec": 2.286,
+"heard": "We are also working on what comes next.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "y2",
+"text": "A vast open-world city.",
+"file": "kk-mo-y2.flac",
+"sec": 1.882,
+"heard": "A vast open world city.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "y3",
+"text": "And an epic action adventure.",
+"file": "kk-mo-y3.flac",
+"sec": 1.976,
+"heard": "and an epic action-adventure.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "y4",
+"text": "Both with modern, high-end graphics.",
+"file": "kk-mo-y4.flac",
+"sec": 2.354,
+"heard": "both with modern, high-end graphics.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+}
+]
