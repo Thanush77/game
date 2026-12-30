@@ -85,7 +85,7 @@ def bossturn(t):
     if SHOT=='D': w=math.sin(t*5.2); return kf(t,(0,14),(1.3,10),(1.7,-8),(2.1,16)),4,kf(t,(0,0),(1.6,10),(2.0,-20)),kf(t,(0,4),(1.6,4),(1.95,30)),-26*w-14,-26,26*w-14,-26,9*w,-24*w,26*max(0,w),24*w,26*max(0,-w)
     if SHOT=='F': return kf(t,(0,-10),(.5,-18),(.85,16),(1.8,20)),kf(t,(0,0),(.9,8)),kf(t,(0,0),(.5,8),(.9,-24),(1.8,-28)),kf(t,(0,0),(.5,0),(.8,36),(1.8,31)),kf(t,(0,-10),(.9,-38)),-34,kf(t,(0,-10),(.9,-38)),-34,4*math.sin(t*38)*ease((t-.7)*4),0,0,0,0
     return kf(t,(0,-4),(2.4,-15)),-6,-15,26,kf(t,(0,-50),(2.4,-105)),-42,kf(t,(0,-20),(2.4,-66)),-50,kf(t,(0,8),(2.4,-6)),0,0,0,0
-MON=dict(E=[('scary',lambda t:(kf(t,(0,.4),(.95,.25),(1.25,.9)),kf(t,(0,6.6),(.9,4.0),(1.25,5.2),(3.2,5.6)),0),lambda t:0,1.0),('crawler',lambda t:(kf(t,(0,-6.5),(1.65,-1.5),(2.2,-3.4)),kf(t,(0,9),(1.65,4.9),(2.2,6.4)),kf(t,(0,0),(1.1,0),(1.45,.9),(1.75,.5),(2.2,0))),lambda t:32,1.0),('scary',lambda t:(kf(t,(0,3.8),(2.6,.7),(3.2,1.3)),kf(t,(0,12),(2.6,5.5),(3.2,6.6)),0),lambda t:-22,1.08)],
+MON=dict(E=[('scary',lambda t:(kf(t,(0,.4),(.95,.25),(1.25,.9)),kf(t,(0,6.6),(.9,4.0),(1.25,5.2),(3.2,5.6)),0),lambda t:0,1.0),('crawler',lambda t:(kf(t,(0,-6.5),(1.65,-1.5),(2.2,-3.4)),kf(t,(0,9),(1.65,4.9),(2.2,6.4)),kf(t,(0,0),(1.1,0),(1.45,.9),(1.75,.5),(2.2,0))),lambda t:32,1.0),('scary',lambda t:(kf(t,(0,4.6),(2.6,1.0),(3.2,1.6)),kf(t,(0,15),(1.6,10),(2.6,5.5),(3.2,6.6)),0),lambda t:-22,1.08)],
  D=[('crawler',lambda t:(-3.4+t*.6,26-t*7.6,0),lambda t:4,1.0),('crawler',lambda t:(6.2-t*.9,31-t*8.2,0),lambda t:-6,1.1),('scary',lambda t:(-1.2+t*.2,24-t*3.6,0),lambda t:2,1.05)]).get(SHOT,[])
 
 SRC=dict(combo=dict(Hips='Hips',Spine='Spine',Spine1='Spine1',Spine2='Spine2',Neck='Neck',Head='Head',**{f'{s}{b}':f'{s}{b}' for s in('Left','Right') for b in ['Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot','ToeBase']+[f'Hand{f}{i}' for f in('Index','Middle','Ring','Pinky','Thumb') for i in(1,2,3)]}),
@@ -111,6 +111,8 @@ if HERO:
         AL[p]=(rest(ka,nx)-rest(ka,p)).rotation_difference(rest(xa,n2)-rest(xa,MAP[p])) if nx and n2 and nx in ka.data.bones else None
     for p in MAP:
         if AL[p] is None: AL[p]=AL.get(p[:-1]+'2') if p[-1]=='3' else Q()
+    for p in MAP:
+        if p in('Hips','Spine','Spine1','Spine2','Neck','Head') or p.endswith(('Shoulder','Foot','ToeBase')): AL[p]=Q()
     qr=lambda o,n:(o.matrix_world@o.data.bones[n].matrix_local).to_quaternion(); R1={p:qr(ka,p) for p in MAP}; R2={p:qr(xa,q) for p,q in MAP.items()}; rs=rest(ka,'Hips').z/rest(xa,MAP['Hips']).z; print('hip ratio',rs)
     def pts(o): e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m=e.to_mesh(); p=np.empty(len(m.vertices)*3); m.vertices.foreach_get('co',p); p=p.reshape(-1,3); e.to_mesh_clear(); w=np.array(e.matrix_world); return p@w[:3,:3].T+w[:3,3]
     if lib_=='combo': sw=next(o for o in X['mesh'] if o.name.startswith('Object_8'))
@@ -260,7 +262,9 @@ def tint(objs,val,sat,col=None,wet=0):
             if not P: continue
             for l in [l for l in T.links if l.to_socket==P.inputs['Base Color']]:
                 src=l.from_socket; hs=T.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=sat; hs.inputs['Value'].default_value=val; T.links.new(src,hs.inputs['Color']); mx=T.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs[0].default_value=1; mx.inputs[7].default_value=(*(col or (1,1,1)),1); T.links.new(hs.outputs[0],mx.inputs[6]); T.links.new(mx.outputs[2],P.inputs['Base Color'])
-            P.inputs['Coat Weight'].default_value=wet; P.inputs['Coat Roughness'].default_value=.16; P.inputs['Subsurface Weight'].default_value=.06; P.inputs['Subsurface Scale'].default_value=.02
+            P.inputs['Coat Weight'].default_value=wet*.5; P.inputs['Coat Roughness'].default_value=.24
+            for l in [l for l in T.links if l.to_socket==P.inputs['Metallic']]: T.links.remove(l)
+            P.inputs['Metallic'].default_value=0; P.inputs['Subsurface Weight'].default_value=.06; P.inputs['Subsurface Scale'].default_value=.02
 def veins(objs,scale,thick,k_,col=(.42,.10,1)):
     for o in objs:
         for sl in o.material_slots:
@@ -294,8 +298,8 @@ def sparks(t):
         for b in range(9):
             tb=t-b/FPS*.9
             if tb<0: continue
-            r3=np.random.default_rng(int(round(tb*FPS))+900); n=26; pt=np.array(tm(tb)[1]); pt[2]=.012; v=r3.normal([.1,-1.6,1.1],[.8,.9,.7],(n,3)); u=t-tb; q=pt+v*u+np.array([0,0,-4.9])*u*u; ok=(q[:,2]>0)&(r3.uniform(.05,.32,n)>u); P0.append(q[ok]); D_.append((v+np.array([0,0,-9.8])*u)[ok]*.014)
-    P0=np.concatenate(P0) if P0 else np.zeros((0,3)); D_=np.concatenate(D_) if D_ else np.zeros((0,3)); setstreaks(spk,P0,D_,np.full(len(P0),.0011))
+            r3=np.random.default_rng(int(round(tb*FPS))+900); n=26; pt=np.array(tm(tb)[1]); pt[2]=.012; v=r3.normal([.1,-1.6,1.1],[.8,.9,.7],(n,3)); u=t-tb; q=pt+v*u+np.array([0,0,-4.9])*u*u; ok=(q[:,2]>0)&(r3.uniform(.05,.32,n)>u); P0.append(q[ok]); D_.append((v+np.array([0,0,-9.8])*u)[ok]*.022)
+    P0=np.concatenate(P0) if P0 else np.zeros((0,3)); D_=np.concatenate(D_) if D_ else np.zeros((0,3)); setstreaks(spk,P0,D_,np.full(len(P0),.00045 if SHOT=='B' else .0011))
 # dust in the sunlight, and what flies off a monster when the blade goes through
 mo,T,P=tree('mote'); P.inputs['Base Color'].default_value=(.8,.76,.7,1); emb.data.materials[0]=mo; NE=700; e0=rg.uniform([-9,-9,0],[9,16,6],(NE,3)); ev=rg.normal([.35,-.2,.05],[.25,.25,.12],(NE,3)); eph=rg.uniform(0,6.3,(NE,3)); er=rg.uniform(.0008,.0022,NE)
 def embers(t):
@@ -341,7 +345,7 @@ def view(t):     # place, look at, lens, shake, focus distance, f-number
     if SHOT=='C': p=V((kf(t,(0,.34),(2.4,.12)),kf(t,(0,1.05),(2.4,.74)),1.70)); return p,V((0,.02,1.735)),62,sh(t,.007,1.6),(p-V((0,.085,1.74))).length,1.8
     if SHOT=='D': p=V((2.5-t*.35,-5.2-t*.25,1.05)); return p,V((.7,16,kf(t,(0,3.4),(2.4,5.2)))),30,sh(t,.05+.35*sum(math.exp(-(t-h[0])*6) for h in STEP if t>=h[0]),11),None,8
     if SHOT=='E': an=rad(-66+t*24); c_=V((0,3.5,1.25)); return c_+V((math.sin(an)*4.6,-math.cos(an)*4.6,-.35+t*.12)),c_+V((0,.2,.05)),27,sh(t,.05+.2*sum(math.exp(-(t-h[0])*7) for h in HIT if t>=h[0]),12),None,8
-    if SHOT=='F': p=V((1.9-t*.4,3.3+t*.9,3.3)); return p,V((.05,9.9,7.5-.3*ease((t-.6)*3))),38,sh(t,.03+.20*ease((t-.7)*5),14),(p-V((0,9,7.4))).length,4
+    if SHOT=='F': p=V((2.3-t*.4,2.6+t*.9,4.0)); return p,V((.05,9.9,8.75-.35*ease((t-.6)*3))),36,sh(t,.03+.20*ease((t-.7)*5),14),(p-V((0,9.3,8.7))).length,5.6
     p=V((-5.0+t*.45,1.6+t*.35,2.0+t*.3)); return p,V((-.1,8.4,5.9+t*.35)),26,sh(t,.03,3),None,8
 for i,t in enumerate(TS):
     p,l,ln,sk,fo,fn=view(t); cam.location=p+sk*.4; cam.rotation_mode='QUATERNION'; q=(l+sk*2*((l-p).length/6)-cam.location).to_track_quat('-Z','Y')@Q((0,0,1),rad(sk.x*3)); cam.rotation_quaternion=q; cam.keyframe_insert('location',frame=i-1); cam.keyframe_insert('rotation_quaternion',frame=i-1)
