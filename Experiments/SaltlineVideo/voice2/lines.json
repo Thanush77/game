@@ -1,12 +1,7 @@
 {"lines": [
-["w0", "The game is Saltline."],
-["w1", "It runs on Hallow."],
-["w1b", "It runs on Hallo."],
-["w2", "This is Hallow."],
-["w2b", "This is Hallo."],
-["c1", "It is built to be easy on a phone's processor."],
-["c1b", "It is friendly to the processor in your iPhone."],
-["c1c", "Built for the processor in your phone."],
-["s3", "And your games get their own private space."],
-["e2", "More is coming soon."]
+["y1", "And we are already working on two bigger games."],
+["y1b", "We are also working on what comes next."],
+["y2", "A vast open-world city."],
+["y3", "And an epic action adventure."],
+["y4", "Both with modern, high-end graphics."]
 ]}
