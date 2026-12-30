@@ -41,7 +41,7 @@ for i, (l, t) in enumerate(VO):
     for j, (w_, u) in enumerate(P): TX.append((t + u * d - .04, (t + P[j + 1][1] * d - .04) if j + 1 < len(P) else min(t + d + .35, nx - .05, max(sb, t + d)), line(w_, 'InterDisplay-Medium', 40)))
 REC = line('Running and recorded on an iPhone', 'InterDisplay-SemiBold', 34); RECs = line('Recorded on an iPhone', 'InterDisplay-Medium', 25, (176, 184, 198), 0, 0)
 ST = [(line(w_, 'InterDisplay-Bold', 104), t) for w_, t in (('Render', 9.35 + .75), ('Trailer', 9.35 + 1.45), ('Concept', 9.35 + 2.35))]
-NOTE = line('Measured with the game drawing at 60 % of the screen\u2019s resolution, scaled up. The clips in this film were recorded at full resolution. The test began with a warm phone.', 'InterDisplay-Medium', 23, (178, 188, 204), 0, .8)
+NOTE = [line(x, 'InterDisplay-Medium', 27, (188, 198, 214), 0, .8) for x in ('Measured with the game drawing at 60 % of the screen\u2019s resolution, scaled up; the test began with a warm phone.', 'The clips in this film were recorded at full resolution.')]
 CR = [line(x, 'InterDisplay-Medium', 25, (150, 158, 172), 0, 0) for x in ("Car: \u2018Car Concept\u2019, Khronos Group, CC BY 4.0, changed.", 'Plants, rocks and skies: Poly Haven (CC0).   Sounds: OpenGameArt (CC0).   Voice: computer voice.', 'The phone, results and storage scenes are 3D animation. Average measured on the test drive: 119.6 frames per second.')]
 yy_ = np.mgrid[0:H, 0:W][0].astype(np.float32); SHADE = np.clip((yy_ - 860) / 220, 0, 1)[..., None] ** 1.4 * .6
 class Seq:
@@ -77,9 +77,10 @@ def at(t, cl={}):
     T = [x for x in TX if x[0] <= t < x[1]]
     if T:
         a_, b_, L = T[-1]; k = min(1, (t - a_) / .14) * min(1, (b_ - t) / .12)
-        if kind == 'seq': f = (f * (1 - SHADE * k)).astype(np.uint8)
-        put(f, L, W / 2, 984 if kind != 'black' else 984, k, True)
-    if n == 'Y1': put(f, NOTE, W / 2, 1016, ease((q - 3.6) / .5) * (1 - ease((q - 13.6) / .3)), True)
+        up = n == 'Y2' and (q < 2.8 or 8.0 < q < 15.6)          # there the scene has its own words at the foot of the picture
+        if kind == 'seq': f = (f * (1 - (SHADE[::-1] if up else SHADE) * k)).astype(np.uint8)
+        put(f, L, W / 2, 40 if up else 984, k, True)
+    if n == 'Y1': [put(f, L, W / 2, 972 + 38 * i, ease((q - 3.6) / .5) * (1 - ease((q - 13.6) / .3)), True) for i, L in enumerate(NOTE)]
     if n == 's18': f = (f * (1 - ease((q - 7.3) / 1.5))).astype(np.uint8) if q > 7.3 else f
     if n == 'end':
         for i, L in enumerate(CR): put(f, L, W / 2, 480 + 46 * i, ease((q - .5) / .5) * (1 - ease((q - 3.5) / .5)), True)
