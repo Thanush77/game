@@ -1,0 +1,758 @@
+[
+{
+"voice": "cb-mo-1",
+"line": "a1",
+"text": "What if I told you this game is running on a phone?",
+"file": "cb-mo-1-a1.flac",
+"sec": 2.476,
+"heard": "What if I told you this game is running on a phone?",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "a2",
+"text": "Modern, triple-A level graphics, at a smooth one hundred and twenty frames per second.",
+"file": "cb-mo-1-a2.flac",
+"sec": 4.835,
+"heard": "modern triple-A level graphics at a smooth 120 frames per second.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "a2b",
+"text": "Triple-A level graphics. A smooth one hundred and twenty frames per second.",
+"file": "cb-mo-1-a2b.flac",
+"sec": 4.72,
+"heard": "triple A level graphics, a smooth 120 frames per second.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "a5",
+"text": "Open it. Choose your game. And play.",
+"file": "cb-mo-1-a5.flac",
+"sec": 2.23,
+"heard": "Open it, choose your game and play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "b1",
+"text": "Phones were never built for games like this.",
+"file": "cb-mo-1-b1.flac",
+"sec": 2.458,
+"heard": "Phones were never built for games like this.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "b2",
+"text": "They overheat.",
+"file": "cb-mo-1-b2.flac",
+"sec": 0.935,
+"heard": "a overheat.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "b3",
+"text": "Frame rates collapse.",
+"file": "cb-mo-1-b3.flac",
+"sec": 1.343,
+"heard": "frame rates collapse.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "b4",
+"text": "And the game falls apart.",
+"file": "cb-mo-1-b4.flac",
+"sec": 1.554,
+"heard": "and the gain falls apart.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "d2",
+"text": "The conventional way takes around half of the phone's graphics power.",
+"file": "cb-mo-1-d2.flac",
+"sec": 3.541,
+"heard": "The conventional way takes around half of the phone's graphics power.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "d3",
+"text": "Hallow takes less than a quarter.",
+"file": "cb-mo-1-d3.flac",
+"sec": 1.601,
+"heard": "Halo takes less than a quarter.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "d3b",
+"text": "Hallo takes less than a quarter.",
+"file": "cb-mo-1-d3b.flac",
+"sec": 1.673,
+"heard": "Hallo takes less than a quarter.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "e1",
+"text": "Around one hundred and twenty frames per second, for twenty minutes straight.",
+"file": "cb-mo-1-e1.flac",
+"sec": 4.154,
+"heard": "around 120 frames per second for 20 minutes straight.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "f6",
+"text": "And the phone cooled down as it played.",
+"file": "cb-mo-1-f6.flac",
+"sec": 1.898,
+"heard": "and the foam cooled down as it played.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "g1",
+"text": "We built that idea into an app.",
+"file": "cb-mo-1-g1.flac",
+"sec": 1.934,
+"heard": "we built that idea into an app.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "g2",
+"text": "We call it Hallow.",
+"file": "cb-mo-1-g2.flac",
+"sec": 1.269,
+"heard": "We call it Hallo.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "g2b",
+"text": "We call it Hallo.",
+"file": "cb-mo-1-g2b.flac",
+"sec": 1.162,
+"heard": "We call it halo.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "h1",
+"text": "A console, made entirely of software.",
+"file": "cb-mo-1-h1.flac",
+"sec": 3.024,
+"heard": "a console made entirely of software.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "i1",
+"text": "So we started with a different idea.",
+"file": "cb-mo-1-i1.flac",
+"sec": 1.766,
+"heard": "So we started with a different idea.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "i2",
+"text": "Do the heavy work before you press play.",
+"file": "cb-mo-1-i2.flac",
+"sec": 2.053,
+"heard": "Do the heavy work before you press play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "i3",
+"text": "Then all your phone has to do is play.",
+"file": "cb-mo-1-i3.flac",
+"sec": 2.459,
+"heard": "then all your phone has to do is play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "j1",
+"text": "So, how does it really work?",
+"file": "cb-mo-1-j1.flac",
+"sec": 1.4,
+"heard": "So how does it really work?",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "k1",
+"text": "That's part two.",
+"file": "cb-mo-1-k1.flac",
+"sec": 0.832,
+"heard": "That's part two.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "k2",
+"text": "Hallow. Console-class gaming, on the phone you already own.",
+"file": "cb-mo-1-k2.flac",
+"sec": 4.149,
+"heard": "Hallo, console class gaming on the phone you already own.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "k2b",
+"text": "Hallo. Console-class gaming, on the phone you already own.",
+"file": "cb-mo-1-k2b.flac",
+"sec": 3.729,
+"heard": "Hello, Console Class Gaming on the phone you already own.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "k3",
+"text": "Follow along, so you don't miss it.",
+"file": "cb-mo-1-k3.flac",
+"sec": 1.784,
+"heard": "follow along so you don't miss it.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "m1",
+"text": "It was built to remove two limits from triple-A gaming.",
+"file": "cb-mo-1-m1.flac",
+"sec": 2.894,
+"heard": "It was built to remove two limits from AAA Gaming.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "m2",
+"text": "Your processor. And your storage.",
+"file": "cb-mo-1-m2.flac",
+"sec": 2.861,
+"heard": "your processor and your storage.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "n1",
+"text": "No console. No gaming PC. No cloud.",
+"file": "cb-mo-1-n1.flac",
+"sec": 3.174,
+"heard": "No console, no gaming PC, no cloud.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "n2",
+"text": "Only the phone you already own.",
+"file": "cb-mo-1-n2.flac",
+"sec": 1.948,
+"heard": "only the phone you already own.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "p0",
+"text": "A bold claim. So we measured it.",
+"file": "cb-mo-1-p0.flac",
+"sec": 2.116,
+"heard": "a bold claim, so we measured it.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "p1",
+"text": "The proof is Saltline.",
+"file": "cb-mo-1-p1.flac",
+"sec": 1.499,
+"heard": "The proof is salt line.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "p2",
+"text": "Our own game, built to modern triple-A visual standards.",
+"file": "cb-mo-1-p2.flac",
+"sec": 4.003,
+"heard": "our own game built to modern AAA visual standards.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "p2b",
+"text": "Our own game, with modern triple-A level graphics.",
+"file": "cb-mo-1-p2b.flac",
+"sec": 2.977,
+"heard": "our own game with modern AAA level graphics.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "r1",
+"text": "This is real gameplay, recorded on an iPhone.",
+"file": "cb-mo-1-r1.flac",
+"sec": 3.339,
+"heard": "This is real gameplay, recorded on an iPhone.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "r1b",
+"text": "And Saltline is only the beginning.",
+"file": "cb-mo-1-r1b.flac",
+"sec": 1.763,
+"heard": "and salt line is only the beginning.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "s1",
+"text": "Your games will live in your own private space, and arrive as you play.",
+"file": "cb-mo-1-s1.flac",
+"sec": 4.607,
+"heard": "Your gains will live in your own private space and arrive as you play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "s2",
+"text": "So storage is never the limit.",
+"file": "cb-mo-1-s2.flac",
+"sec": 2.013,
+"heard": "So storage is never the limit.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "x1",
+"text": "Next: a vast, open-world city.",
+"file": "cb-mo-1-x1.flac",
+"sec": 2.454,
+"heard": "Next, a vast open world city.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "x12a",
+"text": "Next: a vast open-world city, and an epic action adventure.",
+"file": "cb-mo-1-x12a.flac",
+"sec": 4.025,
+"heard": "next a vast open world city and an epic action adventure.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "x2",
+"text": "And an epic action adventure.",
+"file": "cb-mo-1-x2.flac",
+"sec": 1.823,
+"heard": "and an epic action adventure.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "x3",
+"text": "Both with the breathtaking visuals of modern triple-A games.",
+"file": "cb-mo-1-x3.flac",
+"sec": 3.403,
+"heard": "both with the breathtaking visuals of modern AAA games.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-1",
+"line": "x3b",
+"text": "Both with breathtaking, triple-A visuals.",
+"file": "cb-mo-1-x3b.flac",
+"sec": 2.691,
+"heard": "both with breathtaking AAA visuals.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "a1",
+"text": "What if I told you this game is running on a phone?",
+"file": "kk-mo-a1.flac",
+"sec": 2.894,
+"heard": "What if I told you this game is running on a phone?",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "a2",
+"text": "Modern, triple-A level graphics, at a smooth one hundred and twenty frames per second.",
+"file": "kk-mo-a2.flac",
+"sec": 5.354,
+"heard": "modern AAA-level graphics at a smooth 120 frames per second.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "a2b",
+"text": "Triple-A level graphics. A smooth one hundred and twenty frames per second.",
+"file": "kk-mo-a2b.flac",
+"sec": 4.773,
+"heard": "AAA-level graphics, a smooth 120 frames per second.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "a5",
+"text": "Open it. Choose your game. And play.",
+"file": "kk-mo-a5.flac",
+"sec": 2.172,
+"heard": "Open it, choose your game, and play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "b1",
+"text": "Phones were never built for games like this.",
+"file": "kk-mo-b1.flac",
+"sec": 2.586,
+"heard": "Phones were never built for games like this.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "b2",
+"text": "They overheat.",
+"file": "kk-mo-b2.flac",
+"sec": 1.226,
+"heard": "they overheat.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "b3",
+"text": "Frame rates collapse.",
+"file": "kk-mo-b3.flac",
+"sec": 1.388,
+"heard": "frame rates collapse.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "b4",
+"text": "And the game falls apart.",
+"file": "kk-mo-b4.flac",
+"sec": 1.593,
+"heard": "and the game falls apart.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "d2",
+"text": "The conventional way takes around half of the phone's graphics power.",
+"file": "kk-mo-d2.flac",
+"sec": 3.929,
+"heard": "The conventional way takes around half of the phone's graphics power.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "d3",
+"text": "Hallow takes less than a quarter.",
+"file": "kk-mo-d3.flac",
+"sec": 2.057,
+"heard": "Hallo takes less than a quarter.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "d3b",
+"text": "Hallo takes less than a quarter.",
+"file": "kk-mo-d3b.flac",
+"sec": 2.056,
+"heard": "Hallo takes less than a quarter.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "e1",
+"text": "Around one hundred and twenty frames per second, for twenty minutes straight.",
+"file": "kk-mo-e1.flac",
+"sec": 4.122,
+"heard": "around 120 frames per second for 20 minutes straight.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "f6",
+"text": "And the phone cooled down as it played.",
+"file": "kk-mo-f6.flac",
+"sec": 2.37,
+"heard": "and the phone cooled down as it played.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "g1",
+"text": "We built that idea into an app.",
+"file": "kk-mo-g1.flac",
+"sec": 2.124,
+"heard": "We built that idea into an app.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "g2",
+"text": "We call it Hallow.",
+"file": "kk-mo-g2.flac",
+"sec": 1.34,
+"heard": "We call it Hallo.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "g2b",
+"text": "We call it Hallo.",
+"file": "kk-mo-g2b.flac",
+"sec": 1.346,
+"heard": "We call it Hallo.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "h1",
+"text": "A console, made entirely of software.",
+"file": "kk-mo-h1.flac",
+"sec": 2.637,
+"heard": "a console made entirely of software.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "i1",
+"text": "So we started with a different idea.",
+"file": "kk-mo-i1.flac",
+"sec": 2.34,
+"heard": "So we started with a different idea.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "i2",
+"text": "Do the heavy work before you press play.",
+"file": "kk-mo-i2.flac",
+"sec": 2.425,
+"heard": "Do the heavy work before you press play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "i3",
+"text": "Then all your phone has to do is play.",
+"file": "kk-mo-i3.flac",
+"sec": 2.342,
+"heard": "then all your phone has to do is play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "j1",
+"text": "So, how does it really work?",
+"file": "kk-mo-j1.flac",
+"sec": 1.609,
+"heard": "So how does it really work?",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "k1",
+"text": "That's part two.",
+"file": "kk-mo-k1.flac",
+"sec": 1.283,
+"heard": "That's part two.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "k2",
+"text": "Hallow. Console-class gaming, on the phone you already own.",
+"file": "kk-mo-k2.flac",
+"sec": 3.526,
+"heard": "Halo Console Class Gaming on the phone you already own.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "k2b",
+"text": "Hallo. Console-class gaming, on the phone you already own.",
+"file": "kk-mo-k2b.flac",
+"sec": 3.527,
+"heard": "Halo Console Class Gaming on the phone you already own.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "k3",
+"text": "Follow along, so you don't miss it.",
+"file": "kk-mo-k3.flac",
+"sec": 1.866,
+"heard": "Follow along so you don't miss it.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "m1",
+"text": "It was built to remove two limits from triple-A gaming.",
+"file": "kk-mo-m1.flac",
+"sec": 3.054,
+"heard": "It was built to remove two limits from AAA gaming.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "m2",
+"text": "Your processor. And your storage.",
+"file": "kk-mo-m2.flac",
+"sec": 2.054,
+"heard": "your processor, and your storage.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "n1",
+"text": "No console. No gaming PC. No cloud.",
+"file": "kk-mo-n1.flac",
+"sec": 3.254,
+"heard": "No console, no gaming PC, no cloud.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "n2",
+"text": "Only the phone you already own.",
+"file": "kk-mo-n2.flac",
+"sec": 1.851,
+"heard": "only the phone you already own.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "p0",
+"text": "A bold claim. So we measured it.",
+"file": "kk-mo-p0.flac",
+"sec": 2.094,
+"heard": "a bold claim, so we measured it.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "p1",
+"text": "The proof is Saltline.",
+"file": "kk-mo-p1.flac",
+"sec": 1.672,
+"heard": "The proof is salt line.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "p2",
+"text": "Our own game, built to modern triple-A visual standards.",
+"file": "kk-mo-p2.flac",
+"sec": 3.479,
+"heard": "our own game built to modern triple of visual standards.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "p2b",
+"text": "Our own game, with modern triple-A level graphics.",
+"file": "kk-mo-p2b.flac",
+"sec": 3.237,
+"heard": "our own game with modern triple-A level graphics.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "r1",
+"text": "This is real gameplay, recorded on an iPhone.",
+"file": "kk-mo-r1.flac",
+"sec": 2.993,
+"heard": "This is real gameplay, recorded on an iPhone.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "r1b",
+"text": "And Saltline is only the beginning.",
+"file": "kk-mo-r1b.flac",
+"sec": 2.233,
+"heard": "and salt line is only the beginning.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "s1",
+"text": "Your games will live in your own private space, and arrive as you play.",
+"file": "kk-mo-s1.flac",
+"sec": 4.232,
+"heard": "Your games will live in your own private space and arrive as you play.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "s2",
+"text": "So storage is never the limit.",
+"file": "kk-mo-s2.flac",
+"sec": 2.09,
+"heard": "So storage is never the limit.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "x1",
+"text": "Next: a vast, open-world city.",
+"file": "kk-mo-x1.flac",
+"sec": 2.305,
+"heard": "next to vast open world city.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "x12a",
+"text": "Next: a vast open-world city, and an epic action adventure.",
+"file": "kk-mo-x12a.flac",
+"sec": 4.197,
+"heard": "Next, a vast open world city and an epic action adventure.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "x2",
+"text": "And an epic action adventure.",
+"file": "kk-mo-x2.flac",
+"sec": 1.976,
+"heard": "and an epic action-adventure.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "x3",
+"text": "Both with the breathtaking visuals of modern triple-A games.",
+"file": "kk-mo-x3.flac",
+"sec": 3.878,
+"heard": "both with the breathtaking visuals of modern AAA games.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "kk-mo",
+"line": "x3b",
+"text": "Both with breathtaking, triple-A visuals.",
+"file": "kk-mo-x3b.flac",
+"sec": 2.638,
+"heard": "both with breathtaking AAA visuals.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+}
+]
