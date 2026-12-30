@@ -14,7 +14,7 @@ def _car(i): return Vector([_ip(_P[:,k],i) for k in range(3)]),float(_ip(_Y,i))
 _wt=_np.hanning(47)[1:-1]; _wt/=_wt.sum(); _of=_np.arange(45)-22
 def _win(i):       # the piece of road that stands on the phone: smoothed, so it glides
     y=float((_ip(_Y,i+_of)*_wt).sum()); c=[float((_ip(_P[:,k],i+_of)*_wt).sum()) for k in(0,1)]; return Vector((c[0]-math.sin(y)*_OFF,c[1]+math.cos(y)*_OFF,0)),y
-_L=float(os.environ.get('DIO_L','138')); _W=_L*6.94/15.44; _OFF=float(os.environ.get('DIO_OFF','15.5')); _R=.85/15.44*_L; _ZS=-1.1; _KP=_L/15.44; _L*=.972; _W=_W-.028*_L; _R*=.93
+_L=float(os.environ.get('DIO_L','138')); _W=_L*6.94/15.44; _OFF=float(os.environ.get('DIO_OFF','17')); _R=.85/15.44*_L; _ZS=-1.1; _KP=_L/15.44; _L*=.972; _W=_W-.028*_L; _R*=.93
 # what is far away, and the air, is not on the phone
 _own=set(car_objs)|{rig}; _mid=_P[:160].mean(0); _hid=0; _seg=_P[::8,:2]
 bpy.context.view_layer.update()
@@ -51,7 +51,7 @@ for l in list(_wo.inputs['Volume'].links): _wt_.links.remove(l)
 _bg=_wt_.nodes.new('ShaderNodeBackground'); _tc=_wt_.nodes.new('ShaderNodeTexCoord'); _sp=_wt_.nodes.new('ShaderNodeSeparateXYZ'); _wt_.links.new(_tc.outputs['Generated'],_sp.inputs[0]); _cr=_wt_.nodes.new('ShaderNodeValToRGB'); _mr=_wt_.nodes.new('ShaderNodeMapRange'); _mr.inputs[1].default_value=-1; _mr.inputs[2].default_value=.3; _wt_.links.new(_sp.outputs[2],_mr.inputs[0]); _wt_.links.new(_mr.outputs[0],_cr.inputs[0]); _cr.color_ramp.elements[0].color=(.0002,.0005,.0014,1); _cr.color_ramp.elements[1].color=(.0045,.011,.030,1); _wt_.links.new(_cr.outputs[0],_bg.inputs[0])
 _lp=_wt_.nodes.new('ShaderNodeLightPath'); _mx=_wt_.nodes.new('ShaderNodeMixShader'); _wt_.links.new(_lp.outputs['Is Camera Ray'],_mx.inputs[0]); _wt_.links.new(_was,_mx.inputs[1]); _wt_.links.new(_bg.outputs[0],_mx.inputs[2]); _wt_.links.new(_mx.outputs[0],_wo.inputs['Surface'])
 # the phone it stands on
-_e,_m,_t=_ns['phone'](); _e.scale=(_KP,)*3; _T=_m.node_tree; [_T.links.remove(l) for l in list(_ns['P_'](_m).inputs['Emission Color'].links)]; _ns['P_'](_m).inputs['Emission Color'].default_value=(.25,.62,1,1); _ns['P_'](_m).inputs['Emission Strength'].default_value=9
+_e,_m,_t=_ns['phone'](); _e.scale=(_KP,)*3; _T=_m.node_tree; [_T.links.remove(l) for l in list(_ns['P_'](_m).inputs['Emission Color'].links)]; _ns['P_'](_m).inputs['Emission Color'].default_value=(.25,.62,1,1); _ns['P_'](_m).inputs['Emission Strength'].default_value=5
 # its cut sides: water like glass, earth in layers
 def _smat(n,c,r,em=None,k=0,noise=False):
     m=_ns['mat'](n,c,r,0,em,k)

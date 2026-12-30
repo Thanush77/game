@@ -48,6 +48,8 @@ jobs:
         run: |
           set -- ${{ matrix.l }}; export DIO=$2 DIO_W=$3 DIO_H=$4 DIO_SCR=$PWD/scr
           AREA=1 LOOK_RICH=1 node Experiments/SaltlineBake/export_section.mjs $1 $(($1 + 300)) ~/section | tail -1 | cut -c1-200
+          # (seen from above, the scanned rock shelves lie on the beach like carpets: a plain beach and the sea instead)
+          python3 -c "import json,os,collections as c;p=os.path.expanduser('~/section/section.json');d=json.load(open(p));n=len(d['items']);print(c.Counter(q['m'] for q in d['items'] if q['m'].startswith('coast')));d['items']=[q for q in d['items'] if not q['m'].startswith('coast')];print(n,len(d['items']));json.dump(d,open(p,'w'))"
           python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3; mkdir -p ~/out ~/j
           ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $5 1024 > ~/bake.log 2>&1 || true
           grep -E 'STEP|DONE|DIO|Error|Traceback' ~/bake.log | tail -60 | cut -c1-200 | tee ~/j/log-X11-$1-${2//,/_}.txt; grep -A14 Traceback ~/bake.log | tail -60 | cut -c1-300 | tee -a ~/j/log-X11-$1-${2//,/_}.txt; tail -5 ~/bake.log | cut -c1-200
