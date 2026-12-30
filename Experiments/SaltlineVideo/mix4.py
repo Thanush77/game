@@ -48,7 +48,7 @@ for t in np.arange(2.0, 15.3, 1.1): put(F, t, heart(.26 + .008 * t))
 for t in (X['hB'], X['hC'], X['hD']): put(F, t - .22, whoosh(.3, .5, 500, 4000)); put(F, t, boom(.9, 100, 30, 1.6)); put(F, t, fx('100-cc0-metal--metal_hit_02', .2, .7, big))
 put(F, X['X9'] + .7, whoosh(2.4, .42, 180, 1500)); put(F, X['X9'] + 2.0, boom(1.0)); put(F, X['k1'] + 1.75, riser(1.28, .62)); put(F, X['k1'], boom(.5, 70, 30, 1.0))
 # ---- 2. the game: Legionnaire, from its first blow, its bars on the cuts
-le = rd('/home/claude/w/snd/music-legionnaire.ogg'); a0 = 1.38 - .04; L = seg(le, a0, a0 + (Bk(9) - LB) + .07); L = fade(L, .004, .05); put(M, LB - .04, L, 1.0); put(M, Bk(9) + .02, tail(seg(le, a0 + (Bk(9) - LB) - .5, a0 + (Bk(9) - LB) + .05), 2.2, .55))
+le = rd('/home/claude/w/snd/music-legionnaire.ogg'); a0 = 1.38 - .04; L = seg(le, a0, a0 + (Bk(9) - LB) + .07); L = fade(L, .004, .05); put(M, LB - .04, L, 1.5); put(M, Bk(9) + .02, tail(seg(le, a0 + (Bk(9) - LB) - .5, a0 + (Bk(9) - LB) + .05), 2.2, .8))
 cuts = [a for nm, a, b, k in J['seg'] if nm[0] == 'g' and nm[1:].isdigit()]
 for a in cuts:
     onbar = abs((a - LB) / P - round((a - LB) / P)) < .01; put(F, a - .17, whoosh(.3, .30 if onbar else .2, 600, 5000), 1, rng.uniform(-.4, .4))
@@ -57,7 +57,7 @@ put(F, Bk(4), boom(1.7, 110, 24, 3.0)); put(F, Bk(4), fx('100-cc0-metal--metal_s
 en = engine(8.4, [70, 120, 160, 150, 190, 170, 200, 175, 160], .050); put(F, LB, fade(en, .3, .6)); en = engine(11.2, [150, 190, 210, 180, 220, 200, 230, 190, 150], .045); put(F, Bk(5), fade(en, .2, .5))
 # ---- 3. the story: Titan, the film's second = its own - D
 ti = rd('/home/claude/w/snd/music-titan.ogg'); t0 = 43.4; T = seg(ti, t0 + D, min(len(ti) / SR, END + D)); T = fade(T, 2.2, 1.5)
-gt = np.interp(t0 + np.arange(len(T)) / SR, [43.4, 47, 62, 75.5, 83, 98, 105.5, 114.3, 115.2, 118.6, 118.99, 123.9, 127.5, 131.7, 139.9, 143.7, 143.76, END], [1.3, 1.3, 1.25, 1.0, .82, .62, .58, .56, .34, .34, 1.08, 1.0, .78, .95, .8, .8, 1.05, 1.0]); put(M, t0, T * gt[:, None])
+gt = np.interp(t0 + np.arange(len(T)) / SR, [43.4, 47, 62, 75.5, 83, 98, 105.5, 114.3, 115.2, 118.6, 118.99, 123.9, 127.5, 131.7, 139.9, 143.7, 143.76, END], [1.3, 1.3, 1.25, 1.0, .82, .62, .58, .56, .34, .34, 1.3, 1.2, .85, 1.05, .8, .8, 1.25, 1.2]); put(M, t0, T * gt[:, None])
 for s_, k in (('X1', .9), ('X2', .8), ('X7', 1.0), ('X5', .8), ('X6', .7), ('heat', .6), ('X11', .7), ('X4', .7), ('X13', .7), ('crazy', .8), ('trust', .9), ('how', 1.3), ('rules', .7), ('first', 1.0), ('ask', .9)): put(F, X[s_], boom(k))
 for s_ in ('X3', 'X5', 'X6', 'heat', 'X4', 'X13'): put(F, X[s_] + .15, fx('100-cc0-metal--metal_hit_02', .13, .9))
 put(F, X['k2'] + .25, boom(.6, 70, 30, 1.2))
@@ -102,7 +102,7 @@ VW = np.tanh(np.stack([V + R_ * .5, V + np.roll(R_, 211) * .5], 1) * 1.05)
 act = lfilter([1 - .9997], [1, -.9997], (np.abs(V) > .012).astype(float)); act = np.minimum(1, act * 4); act = np.maximum(act, np.roll(act, -int(.12 * SR)))
 rms = lambda x: round(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9), 1); s = lambda T, a, b: rms(T[int(a * SR):int(b * SR)])
 print('music', {k: s(M, v, v + 1.5) for k, v in X.items() if k[0] != 'g' or k in ('g0', 'g7', 'g12')}); print('ours ', {k: s(F, v, v + 1.5) for k, v in X.items() if k[0] != 'g' or k in ('g0', 'g7', 'g12')}); print('lines not there yet:', miss)
-mx = (M * (1 - .62 * act)[:, None] + F * (1 - .40 * act)[:, None] * .9) * .70 + VW
+mx = (M * (1 - .72 * act)[:, None] + F * (1 - .45 * act)[:, None] * .9) * .70 + VW * 1.08
 def limit(mx):
     g = np.minimum(1, .93 / np.maximum(1e-6, np.abs(mx).max(1))); g = uniform_filter1d(minimum_filter1d(g, int(.010 * SR)), int(.010 * SR)); return np.clip(mx * g[:, None], -.98, .98), g.min()
 def save(mx, name='full4.wav'): w = wave.open(name, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mx * 32767).astype('<i2').tobytes()); w.close()
