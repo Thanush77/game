@@ -89,7 +89,7 @@ if LOOK and float(os.environ.get('LOOK_ORBIT', '0') or 0) != 0:
     _as = float(os.environ.get('LOOK_ASIDE', '0') or 0); _dd = _t - co.location; _lf = Vector((-_dd.y, _dd.x, 0)).normalized()
     co.rotation_euler = (_dd + _lf * _as + Vector((0, 0, float(os.environ.get('LOOK_LIFT', '0') or 0)))).to_track_quat('-Z', 'Y').to_euler()
 if os.environ.get('DIO'):      # (30 December: the video's picture of the road on a phone)
-    _dp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dio.py'); exec(compile(open(_dp).read(),_dp,'exec'),globals())
+    _dp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dio.py'); exec(compile(open(_dp).read(),_dp,'exec'),dict(globals()))
 # ---------------------------------------------------------------- a capture for the baked far view (23 December)
 # The phone cannot path-trace; the cloud can. A capture is the scene path-traced from a point on the road as a band right round
 # (or as one ordinary view, to check against), with the place in the world of everything each pixel shows. From such captures

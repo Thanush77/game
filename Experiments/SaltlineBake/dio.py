@@ -81,7 +81,7 @@ def _camera(t):
     i=_I0+_SPD*t; p,y=_car(i); c,yw=_win(i); k=_ease((t-.9)/2.1); k=k*k*(3-2*k)*.5+k*.5
     a=yw+math.radians(_kf(t,(0,158),(1.0,140),(3.1,66),(5.5,38))); el=math.radians(_kf(t,(0,24),(1.0,27),(2.4,47),(5.5,33))); d=math.exp(math.log(9.5)*(1-k)+math.log(218)*k)*(1-.05*_ease((t-3)/2.5)); at=(p+Vector((0,0,.7)))*(1-k)+(c+Vector((0,0,3.5)))*k
     return at+Vector((math.cos(a)*math.cos(el),math.sin(a)*math.cos(el),math.sin(el)))*d,at,_kf(t,(0,30),(1,30),(3.2,50),(5.5,50))
-scn.render.resolution_x,scn.render.resolution_y=int(os.environ.get('DIO_W','1600')),int(os.environ.get('DIO_H','900')); scn.render.resolution_percentage=100; scn.render.use_persistent_data=True; scn.render.use_motion_blur=True; scn.render.motion_blur_shutter=1.0; scn.cycles.use_adaptive_sampling=True; scn.cycles.adaptive_threshold=.04; scn.cycles.transparent_max_bounces=max(24,scn.cycles.transparent_max_bounces); scn.camera=co; cam.dof.use_dof=False; cam.clip_start=.1; cam.sensor_width=36
+scn.render.resolution_x,scn.render.resolution_y=int(os.environ.get('DIO_W','1600')),int(os.environ.get('DIO_H','900')); scn.render.resolution_percentage=100; scn.render.image_settings.file_format='JPEG'; scn.render.image_settings.quality=94; scn.render.use_persistent_data=True; scn.render.use_motion_blur=True; scn.render.motion_blur_shutter=1.0; scn.cycles.use_adaptive_sampling=True; scn.cycles.adaptive_threshold=.04; scn.cycles.transparent_max_bounces=max(24,scn.cycles.transparent_max_bounces); scn.camera=co; cam.dof.use_dof=False; cam.clip_start=.1; cam.sensor_width=36
 for _k in range(_fn):
     _n_=_f0+_k*_fs
     if _n_>=_NF: break
