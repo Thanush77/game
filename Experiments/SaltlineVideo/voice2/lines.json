@@ -1,7 +1,9 @@
 {"lines": [
-["y1", "And we are already working on two bigger games."],
-["y1b", "We are also working on what comes next."],
-["y2", "A vast open-world city."],
-["y3", "And an epic action adventure."],
-["y4", "Both with modern, high-end graphics."]
+["o3", "At a smooth one hundred and twenty frames per second."],
+["u1", "It is user-friendly."],
+["u2", "And it is built to be easy on an iPhone's processor, while keeping the kind of graphics modern games save for much bigger hardware."],
+["u3", "And the frame rate too."],
+["r2", "Around one hundred and twenty frames per second."],
+["s4", "Your games will live in your own private storage, instead of filling up your iPhone."],
+["s5", "So running out of space is one less thing to worry about."]
 ]}
