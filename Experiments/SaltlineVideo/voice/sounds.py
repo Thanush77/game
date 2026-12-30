@@ -2,7 +2,7 @@
 import urllib.request as U,re,os,sys,subprocess,zipfile,io,json
 O=sys.argv[1]; os.makedirs(O,exist_ok=True); H={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36'}; log=[]
 def get(u): return U.urlopen(U.Request(u,headers=H),timeout=120).read()
-for n in('crusader','terminus','vanguard','legionnaire','titan','the-long-dark','incursion','goliath','monarch','apotheosis'):
+for n in():
     for u in(f'https://www.scottbuckley.com.au/library/{n}/',):
         try:
             h=get(u).decode('utf8','ignore'); m=[x for x in re.findall(r'href="([^"]+\.mp3[^"]*)"',h)]+re.findall(r'src="([^"]+\.mp3[^"]*)"',h); log.append((n,m[:4],re.findall(r'CC-?BY[^<]{0,40}',h)[:1]))
@@ -10,10 +10,12 @@ for n in('crusader','terminus','vanguard','legionnaire','titan','the-long-dark',
         except Exception as e: log.append((n,str(e)[:200]))
 for n in('80-cc0-creture-sfx-2','80-cc0-creature-sfx','80-cc0-rpg-sfx','rpg-sound-pack','swishes-sound-pack','20-sword-sound-effects-attacks-and-clashes','battle-sound-effects','cinematic-hits','100-cc0-metal-and-wood-sfx','big-explosion','dark-ambiences'):
     try:
-        h=get('https://opengameart.org/content/'+n).decode('utf8','ignore'); lic=re.findall(r'>(CC0|CC-BY[^<]*|GPL[^<]*|OGA-BY[^<]*)<',h)[:3]; m=sorted(set(re.findall(r'https://opengameart\.org/sites/default/files/[^"]+\.(?:zip|7z|ogg|wav|mp3|flac)',h))); log.append((n,m[:6],lic))
+        h=get('https://opengameart.org/content/'+n).decode('utf8','ignore'); lic=re.findall(r'>(CC0|CC-BY[^<]*|GPL[^<]*|OGA-BY[^<]*)<',h)[:3]; m=sorted(set(x for x in re.findall(r'https://opengameart\.org/sites/default/files/[^"\'<>\s]+\.(?:zip|7z|ogg|wav|mp3|flac)(?=["\'])',h) if '/styles/' not in x and 'preview' not in x and 'prev.' not in x)); log.append((n,m[:6],lic))
         if 'CC0' not in lic: continue
         for u in m[:3]:
-            b=get(u); d=f'/tmp/s/{n}'; os.makedirs(d,exist_ok=True); f=d+'/'+os.path.basename(u); open(f,'wb').write(b)
+            try: b=get(u)
+            except Exception as e: log.append((u,str(e))); continue
+            d=f'/tmp/s/{n}'; os.makedirs(d,exist_ok=True); f=d+'/'+os.path.basename(u); open(f,'wb').write(b)
             if f.endswith('.zip'): zipfile.ZipFile(f).extractall(d)
             elif f.endswith('.7z'): subprocess.run(['7z','x','-y','-o'+d,f],stdout=subprocess.DEVNULL)
         k=0

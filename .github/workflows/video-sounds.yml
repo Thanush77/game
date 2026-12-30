@@ -14,4 +14,4 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg p7zip-full >/dev/null; python3 Experiments/SaltlineVideo/voice/sounds.py ~/out
       - run: |
           cd ~/out && git init -q . && git add -A && git -c user.name=video -c user.email=video@users.noreply.github.com commit -qm sounds
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/video-sounds
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/video-sfx
