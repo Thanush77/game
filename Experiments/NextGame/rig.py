@@ -99,14 +99,14 @@ for side in(1,-1):
     sm=lambda a:np.stack([np.convolve(np.pad(a[:,c],6,'edge'),np.hanning(13)/np.hanning(13).sum(),'valid') for c in range(a.shape[1])],1); tb=sm(np.array(tb,float));tp=sm(np.array(tp,float)); I=p[:,0]*side>=0
     f=lambda t,c: np.interp(nz[I],hs,t[:,c]); bc=(f(tb,0)+f(tb,1))/2; bw=(f(tb,1)-f(tb,0))/2; pc=(f(tp,0)+f(tp,1))/2; pw=(f(tp,1)-f(tp,0))/2+1e-6; by=(f(tb,2)+f(tb,3))/2; bh=(f(tb,3)-f(tb,2))/2; py=(f(tp,2)+f(tp,3))/2; ph=(f(tp,3)-f(tp,2))/2+1e-6; ez=np.interp(nz[I],[.08,.2,.5,.86,1.0,1.05],[.030,.026,.022,.016,.012,.009]); up=np.clip((nz[I]-.84)/.04,0,1)
     xl=bc+(p[I,0]-pc)*(bw+ez)/pw; xu=p[I,0]/(np.abs(f(tp,1) if side>0 else f(tp,0))+1e-6)*(np.abs(f(tb,1) if side>0 else f(tb,0))+ez); new[I,0]=xl*(1-up)+xu*up; new[I,1]=by+(p[I,1]-py)*(bh+ez)/ph
-G.data.vertices.foreach_set('co',new.astype(np.float32).ravel()); G.data.update(); legs=np.array([1.0 if ('Leg' in n or n in('Hips','Spine')) else 0 for n in names],np.float32); weigh(G,legs)
+G.data.vertices.foreach_set('co',new.astype(np.float32).ravel()); G.data.update(); legs=np.array([1.0 if ('Leg' in n or n in('Hips','Spine')) else 0 for n in names],np.float32); weigh(G,legs); feet=np.array([1.0 if ('Leg' in n or 'Foot' in n or 'Toe' in n) else 0 for n in names],np.float32)
 # boots: his own feet, thicker, with a sole
 import bmesh
 def part(name,keep,grow,vox=None):
     o=B.copy(); o.data=B.data.copy(); o.name=name; S.collection.objects.link(o); o.modifiers.clear(); bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not keep(v.co)],context='VERTS'); bm.to_mesh(o.data); bm.free(); o.data.update(); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
     for kind,kw in(('SOLIDIFY',dict(thickness=grow*2,offset=0)),('REMESH',dict(mode='VOXEL',voxel_size=vox or .006)),('SMOOTH',dict(factor=.6,iterations=9))): m=o.modifiers.new('m',kind); [setattr(m,k,v) for k,v in kw.items()]; bpy.ops.object.modifier_apply(modifier='m')
     o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); return o
-bt=part('boots',lambda c:c.z<.27,.011); q3=co(bt); k=np.clip((.062-q3[:,2])/.03,0,1); q3[:,2]=q3[:,2]*(1-k)+(-.004)*k; bt.data.vertices.foreach_set('co',q3.ravel()); bt.data.update(); weigh(bt,legs)
+bt=part('boots',lambda c:c.z<.27,.011); q3=co(bt); k=np.clip((.062-q3[:,2])/.03,0,1); q3[:,2]=q3[:,2]*(1-k)+(-.004)*k; bt.data.vertices.foreach_set('co',q3.ravel()); bt.data.update(); weigh(bt,feet)
 wr=part('wraps',lambda c:.47<abs(c.x)<.715 and c.z>1.0,.0045,.005); weigh(wr)
 # a close black shirt: his own body, a little further out; the shader cuts sleeves and collar cleanly
 ts=B.copy(); ts.data=B.data.copy(); ts.name='shirt'; S.collection.objects.link(ts); ts.modifiers.clear(); bm=bmesh.new(); bm.from_mesh(ts.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<.96 or v.co.z>1.60 or abs(v.co.x)>.46],context='VERTS'); bm.to_mesh(ts.data); bm.free(); bpy.ops.object.select_all(action='DESELECT'); ts.select_set(True); bpy.context.view_layer.objects.active=ts
@@ -127,42 +127,43 @@ def mth(op,a,b,c=None):
         if isinstance(x,(int,float)): n.inputs[i].default_value=x
         else: T.links.new(x,n.inputs[i])
     return n.outputs[0]
-X,Y,Z=sp.outputs; ax=mth('ABSOLUTE',X,None); arm=mth('ADD',mth('MULTIPLY',mth('SUBTRACT',ax,.20),.852),mth('MULTIPLY',mth('SUBTRACT',1.485,Z),.523)); sl=mth('LESS_THAN',arm,.150); neck=mth('LESS_THAN',Z,mth('ADD',1.512,mth('MULTIPLY',mth('ADD',Y,.02),.36))); ok=mth('MULTIPLY',sl,mth('MAXIMUM',neck,mth('GREATER_THAN',ax,.13))); T.links.new(ok,Pn.inputs['Alpha'])
-ln=mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',arm,.140),None),.0016); dg=mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',mth('ADD',X,mth('MULTIPLY',mth('SUBTRACT',Z,1.30),.62)),.02),None),.0014); cb=mth('MAXIMUM',ln,mth('MULTIPLY',dg,mth('LESS_THAN',Y,.03))); mx=NN('ShaderNodeMix'); mx.data_type='RGBA'; T.links.new(cb,mx.inputs[0]); mx.inputs[6].default_value=(.012,.012,.014,1); mx.inputs[7].default_value=(.01,.06,.55,1); T.links.new(mx.outputs[2],Pn.inputs['Base Color'])
+X,Y,Z=sp.outputs; ax=mth('ABSOLUTE',X,None); arm=mth('ADD',mth('MULTIPLY',mth('SUBTRACT',ax,.20),.852),mth('MULTIPLY',mth('SUBTRACT',1.485,Z),.523)); low=mth('LESS_THAN',Z,1.24); sl=mth('MAXIMUM',mth('LESS_THAN',arm,.150),mth('MAXIMUM',mth('LESS_THAN',ax,.185),low)); neck=mth('LESS_THAN',Z,mth('ADD',1.546,mth('MULTIPLY',mth('ADD',Y,.02),.36))); ok=mth('MULTIPLY',sl,mth('MAXIMUM',neck,mth('GREATER_THAN',ax,.112))); T.links.new(ok,Pn.inputs['Alpha'])
+ln=mth('MULTIPLY',mth('MULTIPLY',mth('GREATER_THAN',ax,.19),mth('GREATER_THAN',Z,1.24)),mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',arm,.140),None),.0016)); dg=mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',mth('ADD',X,mth('MULTIPLY',mth('SUBTRACT',Z,1.30),.62)),.02),None),.0014); cb=mth('MAXIMUM',ln,mth('MULTIPLY',dg,mth('LESS_THAN',Y,.03))); mx=NN('ShaderNodeMix'); mx.data_type='RGBA'; T.links.new(cb,mx.inputs[0]); mx.inputs[6].default_value=(.012,.012,.014,1); mx.inputs[7].default_value=(.01,.06,.55,1); T.links.new(mx.outputs[2],Pn.inputs['Base Color'])
 wv=NN('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value=9; wv.inputs['Detail'].default_value=3; wv.inputs['Distortion'].default_value=.8; T.links.new(at.outputs['Vector'],wv.inputs[0]); w2=NN('ShaderNodeTexNoise'); w2.inputs['Scale'].default_value=900; T.links.new(at.outputs['Vector'],w2.inputs[0]); b1=NN('ShaderNodeBump'); b1.inputs['Strength'].default_value=.55; b1.inputs['Distance'].default_value=.012; T.links.new(wv.outputs[0],b1.inputs['Height']); b2=NN('ShaderNodeBump'); b2.inputs['Strength'].default_value=.25; b2.inputs['Distance'].default_value=.0006; T.links.new(w2.outputs[0],b2.inputs['Height']); T.links.new(b1.outputs[0],b2.inputs['Normal']); T.links.new(b2.outputs[0],Pn.inputs['Normal']); ts.data.materials.clear(); ts.data.materials.append(fm)
 for s_ in G.material_slots:      # charcoal trousers
     T2=s_.material.node_tree; Pn=next(n for n in T2.nodes if n.type=='BSDF_PRINCIPLED'); L0=[l for l in T2.links if l.to_socket==Pn.inputs['Base Color']]
     if L0: hs=T2.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.3; hs.inputs['Value'].default_value=.45; T2.links.new(L0[0].from_socket,hs.inputs['Color']); T2.links.new(hs.outputs[0],Pn.inputs['Base Color'])
 # skin: light goes a little into it, and it is wet
 for s_ in B.material_slots:
-    T2=s_.material.node_tree; Pn=next(n for n in T2.nodes if n.type=='BSDF_PRINCIPLED'); Pn.inputs['Subsurface Weight'].default_value=.18; Pn.inputs['Subsurface Radius'].default_value=(1,.35,.2); Pn.inputs['Subsurface Scale'].default_value=.008; Pn.inputs['Coat Weight'].default_value=.35; Pn.inputs['Coat Roughness'].default_value=.18
+    T2=s_.material.node_tree; Pn=next(n for n in T2.nodes if n.type=='BSDF_PRINCIPLED'); Pn.inputs['Subsurface Weight'].default_value=.18; Pn.inputs['Subsurface Radius'].default_value=(1,.35,.2); Pn.inputs['Subsurface Scale'].default_value=.008; Pn.inputs['Coat Weight'].default_value=.10; Pn.inputs['Coat Roughness'].default_value=.30
     for l in [l for l in T2.links if l.to_socket==Pn.inputs['Base Color']]: hs=T2.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.80; hs.inputs['Value'].default_value=.86; src=l.from_socket; T2.links.new(src,hs.inputs['Color']); T2.links.new(hs.outputs[0],Pn.inputs['Base Color'])
+su=B.modifiers.new('fine','SUBSURF'); su.levels=0; su.render_levels=2
 # hair: grown strand by strand, in locks, falling over the brow
 rg=np.random.default_rng(12); hb=P[(P[:,2]>1.70)]; top=P[:,2].max(); c0=np.array([0,.022,1.795]); print('HEAD',hb.min(0),hb.max(0)); from mathutils.bvhtree import BVHTree
 bv=BVHTree.FromObject(B,bpy.context.evaluated_depsgraph_get()); R.data.pose_position='REST'
 crown=np.array([.012,.075,1.88]); G_=[]; tries=0
-while len(G_)<430 and tries<20000:
+while len(G_)<760 and tries<40000:
     tries+=1; d=rg.normal(0,1,3); d[2]=abs(d[2])*1.0-.12; d/=np.linalg.norm(d); hit=bv.ray_cast(V(c0+d*.3),V(-d),.4)
     if hit[0] is None: continue
-    r=np.array(hit[0]); y=r[1]; hl=1.838 if y<-.045 else np.interp(y,[-.045,-.01,.05,.11,.14],[1.835,1.795,1.79,1.745,1.70])
+    r=np.array(hit[0]); y=r[1]; hl=1.824+.012*abs(r[0])/.05 if y<-.045 else np.interp(y,[-.045,-.01,.05,.11,.14],[1.828,1.79,1.785,1.735,1.70])
     if r[2]<hl or r[2]<1.69: continue
     G_.append((r,np.array(hit[1])))
 print('locks',len(G_)); NP=11; paths=[];rad=[]
 def grow(r,n,L_,seedv,lift,grav):
-    p=r+n*.0005; out=r-crown; out-=n*out.dot(n); out/=np.linalg.norm(out)+1e-6; d=out*.75+n*lift+seedv*.42; d/=np.linalg.norm(d); q=[p.copy()]; st=L_/(NP-1)
+    p=r+n*.0005; out=r-crown; out-=n*out.dot(n); out/=np.linalg.norm(out)+1e-6; ff=np.clip((.055-r[1])/.05,0,1)*np.clip((r[2]-1.80)/.03,0,1); out=out*(1-ff)+np.array([.55,-1,.05])*ff*.9; d=out*.75+n*lift+seedv*.26; d/=np.linalg.norm(d); q=[p.copy()]; st=L_/(NP-1)
     for k in range(NP-1):
         d=d+np.array([0,0,-1])*grav*(.35+k/NP)+seedv*.06; d/=np.linalg.norm(d); p=p+d*st; h=bv.find_nearest(V(p)); 
         if h[0] is not None:
-            nn=np.array(h[1]); gap=(p-np.array(h[0])).dot(nn); lim=.004+.010*min(1,k/4)*(.5+lift)
+            nn=np.array(h[1]); gap=(p-np.array(h[0])).dot(nn); lim=.0025+.013*min(1,k/4)*(.35+lift)
             if gap<lim: p=p+nn*(lim-gap)
         q.append(p.copy())
     return np.array(q)
 for r,n in G_:
-    front=np.clip((-r[1]-.005)/.05,0,1); side=np.clip((1.80-r[2])/.07,0,1); L_=rg.uniform(.075,.105)*(1-.55*side)*(1+.05*front); sv=rg.normal(0,1,3); sv[0]+=.55*front; lift=rg.uniform(.45,.95)*(1-.4*side); g=grow(r,n,L_,sv,lift,rg.uniform(.16,.30)); g[:,2]=np.maximum(g[:,2],np.where((g[:,1]<-.05)&(np.abs(g[:,0])<.07),1.752+.012*rg.random(),0))
+    front=np.clip((-r[1]-.005)/.05,0,1); side=np.clip((1.80-r[2])/.07,0,1); L_=rg.uniform(.062,.092)*(1-.66*side)*(1+.12*front); sv=rg.normal(0,1,3); sv[0]+=.55*front; lift=rg.uniform(.22,.55)*(1-.55*side); g=grow(r,n,L_,sv,lift,rg.uniform(.24,.42)); g[:,2]=np.maximum(g[:,2],np.where((g[:,1]<-.05)&(np.abs(g[:,0])<.07),1.768+.014*rg.random(),0))
     t1=np.cross(n,[0,0,1.0]); t1/=np.linalg.norm(t1)+1e-6; t2=np.cross(n,t1); tw=rg.uniform(0,6)
-    for _ in range(62):
-        a_=rg.uniform(0,6.283); rr=.0085*math.sqrt(rg.random()); u=np.linspace(0,1,NP)[:,None]; off=(t1*math.cos(a_)+t2*math.sin(a_))*rr; w_=(1-u**1.5*.86); ls=rg.uniform(.80,1.04); base=g[0]+off; k=np.linspace(0,ls*(NP-1),NP); gg=np.stack([np.interp(k,range(NP),g[:,c]) for c in range(3)],1); st=gg+off*w_+rg.normal(0,.0006,(1,3))*u*2+np.sin(u*5+tw)*off*.25; h=bv.find_nearest(V(st[0])); st[0]=np.array(h[0]); paths.append(st)
-hc=bpy.data.hair_curves.new('hair'); hc.add_curves([NP]*len(paths)); PP=np.concatenate(paths).astype(np.float32); hc.attributes['position'].data.foreach_set('vector',PP.ravel()); ra=hc.attributes.new('radius','FLOAT','POINT') if 'radius' not in hc.attributes else hc.attributes['radius']; ra.data.foreach_set('value',np.tile(np.linspace(.000075,.00002,NP),len(paths)).astype(np.float32)); ho=bpy.data.objects.new('hair',hc); S.collection.objects.link(ho); hm=bpy.data.materials.new('hair'); hm.use_nodes=True; T=hm.node_tree; T.nodes.clear(); hp=T.nodes.new('ShaderNodeBsdfHairPrincipled'); hp.parametrization='MELANIN'; hp.inputs['Melanin'].default_value=.96; hp.inputs['Roughness'].default_value=.26; hp.inputs['Radial Roughness'].default_value=.35; hp.inputs['Random Roughness'].default_value=.2; oo=T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(hp.outputs[0],oo.inputs[0]); hc.materials.append(hm); print('strands',len(paths))
+    for _ in range(46):
+        a_=rg.uniform(0,6.283); rr=.0120*math.sqrt(rg.random()); u=np.linspace(0,1,NP)[:,None]; off=(t1*math.cos(a_)+t2*math.sin(a_))*rr; w_=(1-u**1.6*.72); ls=rg.uniform(.80,1.04); base=g[0]+off; k=np.linspace(0,ls*(NP-1),NP); gg=np.stack([np.interp(k,range(NP),g[:,c]) for c in range(3)],1); st=gg+off*w_+rg.normal(0,.0013,(1,3))*u*2+np.sin(u*5+tw)*off*.25; h=bv.find_nearest(V(st[0])); st[0]=np.array(h[0]); paths.append(st)
+hc=bpy.data.hair_curves.new('hair'); hc.add_curves([NP]*len(paths)); PP=np.concatenate(paths).astype(np.float32); hc.attributes['position'].data.foreach_set('vector',PP.ravel()); ra=hc.attributes.new('radius','FLOAT','POINT') if 'radius' not in hc.attributes else hc.attributes['radius']; ra.data.foreach_set('value',np.tile(np.linspace(.000055,.000018,NP),len(paths)).astype(np.float32)); ho=bpy.data.objects.new('hair',hc); S.collection.objects.link(ho); hm=bpy.data.materials.new('hair'); hm.use_nodes=True; T=hm.node_tree; T.nodes.clear(); hp=T.nodes.new('ShaderNodeBsdfHairPrincipled'); hp.parametrization='MELANIN'; hp.inputs['Melanin'].default_value=.96; hp.inputs['Roughness'].default_value=.26; hp.inputs['Radial Roughness'].default_value=.35; hp.inputs['Random Roughness'].default_value=.2; oo=T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(hp.outputs[0],oo.inputs[0]); hc.materials.append(hm); print('strands',len(paths))
 # the sheath across his lower back
 ss=[]
 for nm,sc,col in(('sheath',(.026,.013,.30),(.012,.012,.014)),('sheathband',(.029,.016,.012),(.01,.06,.5))): bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=1,depth=2); o=bpy.context.object; o.name=nm; o.scale=sc; o.data.materials.append(mt(nm,col,.3,.3)); ss.append(o)
@@ -177,9 +178,9 @@ for s in B.material_slots:
     if Pn: print('MAT',s.material.name,[(l.to_socket.name,l.from_node.type) for l in s.material.node_tree.links if l.to_node==Pn])
 bpy.ops.wm.save_as_mainfile(filepath=A+'/hero.blend')
 # ---- a look at him
-w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.10,.13,.2,1); w.node_tree.nodes['Background'].inputs[1].default_value=.6
+w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.45,.60,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.55
 def ar(l,c,e,s): x=bpy.data.lights.new('a','AREA'); x.color=c; x.energy=e; x.size=s; o=bpy.data.objects.new('a',x); S.collection.objects.link(o); o.location=l; o.rotation_euler=(V(l)-V((0,0,1.2))).to_track_quat('Z','Y').to_euler()
-ar((-2,-2.6,2.6),(1,.85,.7),120,1); ar((2.4,1.6,2.4),(.2,.6,1),260,1); ar((-2.4,1.8,1.6),(1,.15,.5),200,1)
+sl_=bpy.data.objects.new('sun',bpy.data.lights.new('sun','SUN')); S.collection.objects.link(sl_); sl_.data.energy=4.5; sl_.data.angle=.01; sl_.data.color=(1,.93,.82); sl_.rotation_euler=(math.radians(48),0,math.radians(-52)); bpy.ops.mesh.primitive_plane_add(size=60); bpy.context.object.data.materials.append(mt('g',(.25,.24,.23),.9))
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); S.collection.objects.link(cam); S.camera=cam; S.render.engine='CYCLES'; S.cycles.samples=40; S.cycles.use_denoising=True; S.view_settings.view_transform='AgX'
 def shot(n,p,a,l,W=800,Hh=1000): cam.location=p; cam.rotation_euler=(V(a)-V(p)).to_track_quat('-Z','Y').to_euler(); cam.data.lens=l; S.render.resolution_x=W; S.render.resolution_y=Hh; S.render.image_settings.file_format='JPEG'; S.render.filepath=f'{O}/{n}.jpg'; bpy.ops.render.render(write_still=True)
 shot('rest',(1.2,-3.6,1.3),(0,0,.96),52); shot('face',(.30,-.80,1.70),(0,0,1.755),58,1100,900); shot('side',(-.85,-.15,1.74),(0,0,1.76),55,900,900)

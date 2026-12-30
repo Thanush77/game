@@ -1,0 +1,27 @@
+name: NEXT GAME street
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/NextGame/street.py']
+permissions: { contents: write }
+jobs:
+  street:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { BLENDER: blender-4.2.3-linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/NextGame }
+      - uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - uses: actions/cache@v4
+        with: { path: '~/a', key: 'nextgame-${{ hashFiles(''Experiments/NextGame/get.py'', ''Experiments/NextGame/cast.txt'') }}' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          [ -x ~/blender/blender ] || { curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender; }
+          python3 Experiments/NextGame/get.py ~/a; mkdir -p ~/out; ~/blender/blender -b --python Experiments/NextGame/street.py -- ~/a ~/out > ~/log.txt 2>&1 || true
+          grep -vE '^Fra:|^Saved|^ Time|^$|INFO' ~/log.txt | cut -c1-3500 > ~/out/log.txt; true
+      - if: always()
+        run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=nextgame -c user.email=nextgame@users.noreply.github.com commit -qm hero
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/nextgame-street
