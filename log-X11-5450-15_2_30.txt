@@ -1,0 +1,79 @@
+STEP p10_ground 0.9
+STEP p15_ocean 0.0
+STEP geometry 0.5
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 22.2
+STEP p34_jungle 0.0
+STEP scatter 2.1
+STEP p35_palms 0.0
+STEP p36_plants 11.3
+STEP p37_plantmesh 0.0
+STEP place 0.4
+STEP p38_place 0.0
+STEP p39_litter 0.0
+STEP car 27.3
+STEP p40_car 0.0
+STEP life 1798625921.9
+STEP p41_life 0.0
+STEP alive 0.0
+STEP p42_alive 0.0
+STEP p50_sky 2.1
+STEP sky 17.3
+STEP p55_far 0.0
+STEP far_islets 2.0
+STEP far_built 0.4
+STEP far_life 0.3
+STEP p56_farlife 0.0
+STEP shallows 5.2
+STEP p57_shallows 0.0
+STEP sea core 41.6
+STEP p57s_seacore 0.0
+STEP seathings 0.1
+STEP p58_seathings 0.0
+STEP wind 0.5
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+DIO hidden 142 of 676
+DIO materials cut 228
+Traceback (most recent call last):
+ValueError: too many values to unpack (expected 2)
+STEP dio_0015 204.8
+Traceback (most recent call last):
+ValueError: too many values to unpack (expected 2)
+STEP dio_0045 158.1
+DONE dio
+Traceback (most recent call last):
+  File "/home/runner/work/game/game/Experiments/SaltlineBake/dio.py", line 91, in <module>
+    try: globals()[nm](_t0)
+         ^^^^^^^^^^^^^^^^^^
+  File "p59_wind.py", line 54, in wind_time
+ValueError: too many values to unpack (expected 2)
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+OBJ import of 'terrain.obj' took 49.26 ms
+OBJ import of 'road.obj' took 2.29 ms
+OBJ import of 'rail.obj' took 7.15 ms
+Fra:1 Mem:3336.35M (Peak 7246.99M) | Time:00:24.22 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | terrain
+Fra:1 Mem:3336.35M (Peak 7246.99M) | Time:00:24.22 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | rail
+Fra:1 Mem:3343.90M (Peak 7246.99M) | Time:00:24.22 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Cube
+Fra:1 Mem:3344.49M (Peak 7246.99M) | Time:00:24.22 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | trunk.001
+Fra:1 Mem:3345.27M (Peak 7246.99M) | Time:00:24.22 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | fronds.001
+--
+Traceback (most recent call last):
+  File "/home/runner/work/game/game/Experiments/SaltlineBake/dio.py", line 91, in <module>
+    try: globals()[nm](_t0)
+         ^^^^^^^^^^^^^^^^^^
+  File "p59_wind.py", line 54, in wind_time
+ValueError: too many values to unpack (expected 2)
+Fra:1 Mem:10090.44M (Peak 10150.58M) | Time:00:00.25 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | terrain
+Fra:1 Mem:10090.44M (Peak 10150.58M) | Time:00:00.25 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | rail
+Fra:1 Mem:10094.05M (Peak 10150.58M) | Time:00:00.27 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | rail_laps
+Fra:1 Mem:10092.27M (Peak 10150.58M) | Time:00:00.28 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | pts_studs
+Fra:1 Mem:10093.30M (Peak 10150.58M) | Time:00:00.28 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | pts_palms_0
+Fra:1 Mem:10094.33M (Peak 10150.58M) | Time:00:00.28 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | pts_palms_1
+Fra:1 Mem:10094.33M (Peak 10150.58M) | Time:00:00.28 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | pts_palms_2
+Fra:1 Mem:10094.33M (Peak 10150.58M) | Time:00:00.28 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | pts_palms_3
+Fra:1 Mem:10097.06M (Peak 10150.58M) | Time:00:00.29 | Mem:5198.37M, Peak:5198.37M | Scene, ViewLayer | Synchronizing object | pts_grass_medium_02_0
