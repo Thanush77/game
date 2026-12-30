@@ -1,0 +1,8 @@
+STEP car
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Traceback (most recent call last):
+  File "/home/runner/work/game/game/Experiments/SaltlineVideo/explain/explain.py", line 216, in <module>
+    PC=os.path.join(BK,'parts','p40_car.py'); ns=dict(bpy=bpy,os=os,sys=sys,math=math,time=time,Vector=V,scn=S,S={'car':{'pos':[0,0,0],'yaw':-math.pi/2}},DAY=True,HERO=False,LOOK=True,AREA_RUN=False,ASSETS='',OUT=O,SEC='',mark=lambda k_:print('STEP',k_,flush=True),mix=mix_,img=lambda p_,c_:bpy.data.images.load(p_,check_existing=True),scan_nodes=None,__file__=PC); exec(compile(open(PC).read(),PC,'exec'),ns); rig=ns['rig']; cars=ns['car_objs']; KS=3.1; rig.scale=(.946*KS,)*3; rig.rotation_mode='XY
+                                                                                                                                                                                                                                                                                                                                                                                                                               ~~^^^^^^^
+KeyError: 'rig'
+Blender quit
