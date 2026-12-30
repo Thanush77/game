@@ -45,8 +45,8 @@ AT = {n: a for n, a, b, k, s, o in SEG}
 YE = (255, 205, 70); BL = (95, 178, 255); HOT = (255, 120, 50)
 VO = [
  ('x0', 2.3, 'WHAT IF I TOLD YOU… THIS GAME IS RUNNING ON A PHONE?', 'PHONE?', 'c'),
- ('x1', 6.3, 'NOT A GAMING PC.', None, 's'), ('x2', 7.7, 'NOT A CONSOLE.', None, 's'), ('x3', 9.0, 'NOT STREAMED|FROM THE CLOUD.', None, 's'),
- ('x4', 13.0, 'ONE iPHONE.|THAT\'S IT.', 'iPHONE.', 's'), ('q1', 15.8, 'SOUNDS FAKE, RIGHT?', 'FAKE,', 's'), ('q5', 17.5, 'WATCH THIS.', None, 's'),
+ ('x1', 6.25, 'NOT A GAMING PC.', None, 's'), ('x2', 7.7, 'NOT A CONSOLE.', None, 's'), ('x3', 9.0, 'NOT STREAMED|FROM THE CLOUD.', None, 's'),
+ ('x4', 13.0, 'ONE iPHONE. THAT\'S IT.', 'iPHONE.', 's'), ('q1', 15.8, 'SOUNDS FAKE, RIGHT?', 'FAKE,', 's'), ('q5', 17.5, 'WATCH THIS.', None, 's'),
  ('y1', 18.95, 'THIS IS SALTLINE', 'SALTLINE', 'c'), ('y2', 21.6, 'A GAME WE BUILT OURSELVES, TO PROVE ONE THING', 'ONE', 'c'),
  ('r1', 32.9, None, None, 'c'), ('y3', 38.6, 'EVERY SECOND OF THIS GAMEPLAY WAS RECORDED ON AN iPHONE', 'iPHONE', 'c'),
  ('y5', 44.3, 'HERE\'S WHY THAT SHOULD BE|IMPOSSIBLE.', 'IMPOSSIBLE.', 's'),
@@ -54,7 +54,7 @@ VO = [
  ('m1', 55.45, 'SO WE CHANGED|THE RULES.', 'RULES.', 's'), ('g1', 57.8, None, None, 'c'), ('g2', 59.25, 'A WHOLE CONSOLE. MADE OF SOFTWARE. FOR YOUR iPHONE.', 'SOFTWARE.', 'c'),
  ('q2', 62.15, 'WHAT IF YOUR PHONE NEVER DID THE HARD WORK?', 'NEVER', 'c'), ('m2', 64.75, 'READY BEFORE YOU PRESS PLAY', 'READY', 'c'), ('m3', 67.75, 'YOUR PHONE JUST PLAYS', 'PLAYS', 'c'),
  ('y6', 69.7, 'THAT\'S OUR SECRET. FOR NOW.', 'SECRET.', 'c'), ('y7', 72.7, 'DON\'T TRUST ME.|TRUST THE NUMBERS.', 'NUMBERS.', 's'),
- ('d1', 75.6, 'SAME PHONE. SAME ROAD.', None, 'c'), ('d2', 77.25, None, None, 'c'), ('d3', 79.75, None, None, 'c'),
+ ('d1', 75.55, 'SAME PHONE. SAME ROAD.', None, 'c'), ('d2', 77.3, None, None, 'c'), ('d3', 79.75, None, None, 'c'),
  ('e1', 82.5, '20 MINUTES STRAIGHT', '20', 'c'), ('e2', 84.4, 'ABOUT 120 FRAMES, EVERY SECOND', '120', 'c'),
  ('f5', 88.4, None, None, 'c'), ('f6', 90.85, None, None, 'c'),
  ('w1', 95.6, 'A WHOLE WORLD, INSIDE YOUR PHONE', 'WORLD,', 'c'), ('s1', 98.95, 'AND STORAGE?', None, 'c'), ('s2', 100.2, 'YOUR GAMES WILL LIVE IN YOUR OWN PRIVATE SPACE AND FLOW IN AS YOU PLAY', 'PRIVATE', 'c'),
@@ -121,7 +121,7 @@ for i, (l, t, w, c, how) in enumerate(VO):
     nx = VO[i + 1][1] if i + 1 < len(VO) else END; t1 = min(t + DUR.get(l, 2.2) / .97 + .35, nx - .05)
     if how == 's':
         seg = next(n for n, a, b, k, s_, o in SEG if a <= t < b); big = l in ('q1', 'q5', 'x1', 'x2', 'y5', 'n3'); t1 = min(max(t1, t + 1.0), [b for n, a, b, k, s_, o in SEG if n == seg][0] - .04) if l not in ('q1',) else t1
-        TX.append(('s', Slam(t - .05, t1, w, 168 if big else 132, c, HOT if l == 'y5' else BL if l in ('n3', 'x4') else YE, cy=540 if [k for n, a, b, k, s_, o in SEG if n == seg][0] != 'clip' or seg in ('rules', 'trust', 'crazy', 'never', 'ask') else 345)))
+        TX.append(('s', Slam(t - .05, t1, w, 168 if big else 132, c, HOT if l == 'y5' else BL if l in ('n3', 'x4') else YE, cy=540 if [k for n, a, b, k, s_, o in SEG if n == seg][0] != 'clip' or seg in ('rules', 'trust', 'crazy', 'never', 'ask') else 345) if l != 'x4' else Slam(t - .05, t1, w, 118, c, BL, cy=178)))
     else: TX.append(('c', t - .05, t1, cap(w, c)))
 # words that nobody says
 TX += [('s', Slam(B(5) + .12, B(5) + .12 + .82, 'REAL LIGHT.', 150, None, cy=345)), ('s', Slam(B(5) + .97, B(5) + .97 + .82, 'REAL SHADOWS.', 150, None, cy=345)), ('s', Slam(B(5) + 1.82, B(6) - .04, 'REAL REFLECTIONS.', 150, None, cy=345)),

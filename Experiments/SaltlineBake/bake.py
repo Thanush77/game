@@ -88,6 +88,8 @@ if LOOK and float(os.environ.get('LOOK_ORBIT', '0') or 0) != 0:
     if os.environ.get('LOOK_RISE'): co.location.z = _t.z + float(os.environ['LOOK_RISE'])
     _as = float(os.environ.get('LOOK_ASIDE', '0') or 0); _dd = _t - co.location; _lf = Vector((-_dd.y, _dd.x, 0)).normalized()
     co.rotation_euler = (_dd + _lf * _as + Vector((0, 0, float(os.environ.get('LOOK_LIFT', '0') or 0)))).to_track_quat('-Z', 'Y').to_euler()
+if os.environ.get('CINE'):     # (30 December, evening: cinematic pictures of the drive)
+    _dp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'cine.py'); exec(compile(open(_dp).read(),_dp,'exec'),dict(globals()))
 if os.environ.get('DIO'):      # (30 December: the video's picture of the road on a phone)
     _dp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dio.py'); exec(compile(open(_dp).read(),_dp,'exec'),dict(globals()))
 # ---------------------------------------------------------------- a capture for the baked far view (23 December)
