@@ -1,0 +1,49 @@
+# Renders the teaser on many free machines. Experiments/NextGame/SHOT, one line a job: SHOT first,count,step W H SPP [NAME=value ...]; answer: branch nextgame-<first word of the file's first line>
+name: NEXT GAME shots
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/NextGame/SHOT']
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}', n: '${{ steps.p.outputs.n }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/NextGame }
+      - id: p
+        run: python3 -c "import json;L=[l.strip() for l in open('Experiments/NextGame/SHOT') if l.strip()];print('n='+L[0]);print('m='+json.dumps(L[1:]))" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, matrix: { l: '${{ fromJson(needs.plan.outputs.m) }}' } }
+    env: { BLENDER: blender-4.2.3-linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/NextGame }
+      - uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - uses: actions/cache@v4
+        with: { path: '~/a', key: 'nextgame-${{ hashFiles(''Experiments/NextGame/get.py'', ''Experiments/NextGame/cast.txt'') }}' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null; pip install -q opencv-python-headless numpy
+          [ -x ~/blender/blender ] || { curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender; }
+          python3 Experiments/NextGame/get.py ~/a; mkdir -p ~/o ~/j; set -- ${{ matrix.l }}; S=$1; F=$2; W=$3; H=$4; P=$5; shift 5; export "X_=1" "$@"
+          ~/blender/blender -b --python Experiments/NextGame/scene.py -- ~/a ~/o $S $F $W $H $P > ~/log.txt 2>&1 || true
+          grep -vE '^Fra:|^Saved|^ Time|^$' ~/log.txt | tail -60 | cut -c1-600 | tee ~/j/log-$S-${F//,/_}.txt
+          OPENCV_IO_ENABLE_OPENEXR=1 python3 Experiments/NextGame/grade.py ~/o ~/j; echo "N=$S-${F//,/_}-$RANDOM" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'ng-${{ env.N }}', path: '~/j' }
+  join:
+    needs: [plan, render]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: 'f', merge-multiple: true }
+      - run: |
+          cd f && git init -q . && git add -A && git -c user.name=nextgame -c user.email=nextgame@users.noreply.github.com commit -qm shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/nextgame-${{ needs.plan.outputs.n }}
