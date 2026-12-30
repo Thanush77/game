@@ -26,4 +26,4 @@ jobs:
         if: always()
         run: |
           cd ~/out && git init -q . && git add -A && git -c user.name=saltline-voice -c user.email=voice@users.noreply.github.com commit -qm "voice"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/voice6-${{ matrix.ref }}-${{ matrix.seed }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/voice7-${{ matrix.ref }}-${{ matrix.seed }}
