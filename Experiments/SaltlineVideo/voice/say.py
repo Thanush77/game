@@ -11,7 +11,7 @@ if eng=='kokoro':
     from kokoro import KPipeline
     P={c:KPipeline(lang_code=c) for c in 'ab'}
     def mix(p,w): return sum(p.load_voice(v)*k for v,k in w.items())
-    V={'michael':('a',{'am_michael':1}),'deep':('a',{'am_michael':.55,'am_onyx':.45}),'fenrir':('a',{'am_fenrir':1}),'george':('b',{'bm_george':1})}
+    V={'deep':('a',{'am_michael':.55,'am_onyx':.45}),'michael':('a',{'am_michael':1})}
     for n,(c,w) in V.items():
         v=mix(P[c],w)
         for i,t in L: keep(n,i,t,np.concatenate([np.asarray(r.audio) for r in P[c](t,voice=v,speed=.90)]),24000)
