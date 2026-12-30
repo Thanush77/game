@@ -5,7 +5,7 @@ isl=cv2.erode((a.sum(2)>36).astype(np.uint8),np.ones((9,9)))>0
 def poly(p): m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[(np.array(p)*s).astype(np.int32)],255); return m
 # the beard, without the lips and the nose
 beard=poly([(192,20),(190,150),(206,164),(226,158),(248,140),(268,124),(288,134),(300,135),(312,134.5),(327,133.5),(341,134.5),(352,135),(366,134),(384,124),(404,140),(426,158),(446,164),(462,150),(460,20)])
-lips=poly([(289,105),(300,99.5),(314,97.5),(326,98.5),(338,97.5),(352,99.5),(363,105),(354,111.5),(340,116),(326,115.5),(312,116),(298,111.5)])
+lips=poly([(291,106),(302,102),(314,100.2),(326,100.6),(338,100.2),(350,102),(361,106),(354,111.5),(340,116),(326,115.5),(312,116),(298,111.5)])
 m=((beard>0)&(lips==0)).astype(np.uint8); m=cv2.dilate(m,np.ones((3,3)))
 known=isl&(m==0)&(cv2.dilate(lips,np.ones((int(4*s),int(4*s))))==0)|((lips>0)&False)
 # spread the skin round it into it: coarse to fine
@@ -21,7 +21,7 @@ f=cv2.resize(f,(W,H),interpolation=cv2.INTER_CUBIC)
 n=lambda q:cv2.GaussianBlur(rg.standard_normal((H,W)).astype(np.float32),(0,0),q)*q*2
 tone=1+.035*n(26)+.022*n(9)+.018*n(1.6); yy,xx=np.mgrid[0:H,0:W]/s; shade=1-.09*np.exp(-(((xx-326)/60)**2+((yy-84)/7)**2))-.05*np.exp(-(((xx-326)/16)**2+((yy-126)/6)**2)); f=f*(tone*shade)[...,None]
 st=np.clip(cv2.GaussianBlur((beard>0).astype(np.float32),(0,0),14*K/2)*1.2-.2,0,1)*(.085+.05*n(1.1)); f=f*(1-st[...,None]*np.array([.55,.8,1.0]))     # a day's shadow, hardly seen
-mm=cv2.GaussianBlur(m.astype(np.float32),(0,0),3.6*K)[...,None]; mm=np.clip(mm*1.25,0,1)*np.where(lips[...,None]>0,0,1); lip=cv2.GaussianBlur((lips>0).astype(np.float32),(0,0),1.3*K)[...,None]; o=a*(1-mm)+f*mm; o=o*(1-lip)+np.clip((a*.55+np.array([118,122,196])*.45*(a.sum(2,keepdims=True)/ (a.sum(2,keepdims=True)*.5+200)))*np.array([1.0,1.0,1.04]),0,255)*lip
+mm=cv2.GaussianBlur(m.astype(np.float32),(0,0),3.6*K)[...,None]; mm=np.clip(mm*1.25,0,1)*np.where(lips[...,None]>0,0,1); lip=cv2.GaussianBlur((lips>0).astype(np.float32),(0,0),1.3*K)[...,None]; o=a*(1-mm)+f*mm; yy2=np.mgrid[0:H,0:W][0]/s; det=(a.mean(2,keepdims=True)/(cv2.GaussianBlur(a.mean(2),(0,0),5*K)[...,None]+1))**.5; lc=np.array([104,108,178],np.float32)*(1+.10*np.clip((yy2-107)/6,-1,1))[...,None]*det; lc=lc*(1-.5*np.exp(-((yy2-106.6)/.9)**2))[...,None]; o=o*(1-lip*.92)+lc*lip*.92
 dark=np.clip((150-o[...,2:3])/60,0,1)*np.clip(mm*1.3,0,1)*(1-lip); o=o*(1-dark)+f*dark
 # pores over all the skin
 hp=n(1.0)*2.2+n(2.4)*1.6; o=o+(hp*isl)[...,None]*np.array([.8,.9,1.0])

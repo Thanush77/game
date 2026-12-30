@@ -166,7 +166,7 @@ def grow(r,n,L_,seedv,lift,grav):
         q.append(p.copy())
     return np.array(q)
 for r,n in G_:
-    front=np.clip((-r[1]-.005)/.05,0,1); side=np.clip((1.80-r[2])/.07,0,1); L_=rg.uniform(.062,.092)*(1-.66*side)*(1+.42*front); sv=rg.normal(0,1,3); sv[0]+=.55*front; lift=rg.uniform(.22,.55)*(1-.55*side); g=grow(r,n,L_,sv,lift,rg.uniform(.24,.42)); g[:,2]=np.maximum(g[:,2],np.where((g[:,1]<-.05)&(np.abs(g[:,0])<.07),1.738+.026*rg.random(),0))
+    front=np.clip((-r[1]-.005)/.05,0,1); side=np.clip((1.80-r[2])/.07,0,1); L_=rg.uniform(.062,.092)*(1-.66*side)*(1+.42*front); sv=rg.normal(0,1,3); sv[0]+=.55*front; lift=rg.uniform(.22,.55)*(1-.55*side); g=grow(r,n,L_,sv*(1-.45*front),lift*(1-.6*front),rg.uniform(.24,.42)*(1+1.5*front)); g[:,2]=np.maximum(g[:,2],np.where((g[:,1]<-.05)&(np.abs(g[:,0])<.07),1.738+.026*rg.random(),0))
     t1=np.cross(n,[0,0,1.0]); t1/=np.linalg.norm(t1)+1e-6; t2=np.cross(n,t1); tw=rg.uniform(0,6)
     for _ in range(46):
         a_=rg.uniform(0,6.283); rr=.0120*math.sqrt(rg.random()); u=np.linspace(0,1,NP)[:,None]; off=(t1*math.cos(a_)+t2*math.sin(a_))*rr; w_=(1-u**1.6*.72); ls=rg.uniform(.80,1.04); base=g[0]+off; k=np.linspace(0,ls*(NP-1),NP); gg=np.stack([np.interp(k,range(NP),g[:,c]) for c in range(3)],1); st=gg+off*w_+rg.normal(0,.0013,(1,3))*u*2+np.sin(u*5+tw)*off*.25; h=bv.find_nearest(V(st[0])); st[0]=np.array(h[0]); paths.append(st)
