@@ -1,0 +1,40 @@
+10:36:10 | INFO: Blender create Mesh node WheelFrontRBrakeDisc
+10:36:10 | INFO: Blender create Mesh node 91
+10:36:10 | INFO: Blender create Mesh node WheelRearLBrakeDisc
+10:36:10 | INFO: Blender create Mesh node WheelRearLBrakePad
+10:36:10 | INFO: Blender create Mesh node 94
+10:36:10 | INFO: Blender create Mesh node 93
+10:36:10 | INFO: Blender create Mesh node WheelRearRBrakeDisc
+10:36:10 | INFO: Blender create Mesh node WheelRearRBrakePad
+10:36:10 | INFO: Blender create Mesh node 96
+10:36:10 | INFO: Blender create Mesh node 95
+10:36:10 | INFO: Blender create Mesh node Axles
+10:36:10 | INFO: glTF import finished in 0.31s
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR tail shapes: 152
+CAR name set on the tail: 239 faces
+CAR details: {'edge': 900, 'gap': 846, 'trim': 2430, 'amber': 30} faces
+CAR wing on the tail: deck at 0.9366521239280701 wing at 1.22
+CAR tow strap at [-0.55, 1.9, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+CAR tail: {'blade': 1198, 'wire': 19512, 'duct': 429, 'frame': 1722, 'lens': 468, 'guide': 1204, 'cup': 112, 'dot': 28, 'prism': 556, 'case': 823, 'steel': 2124, 'burnt': 544, 'carbon': 3112, 'bolt': 400, 'strap': 158, 'shaft': 68, 'rubber': 432, 'arm': 108, 'cover': 712} faces; 20 older pieces out
+CAR tyre Mesh_89 (0, 0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_91 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_93 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_95 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyres with tread: 4 of 1 shapes
+CAR glass lets the light in
+STEP car
+WHEELS ['WheelFrontL', 'WheelFrontR', 'WheelRearL', 'WheelRearR']
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 01:07.72 (Saving: 00:00.02)
+DONE X10 49 67.7 s
+Time: 01:20.42 (Saving: 00:00.02)
+DONE X10 56 80.4 s
+Time: 01:14.96 (Saving: 00:00.02)
+DONE X10 63 75.0 s
+Time: 01:12.37 (Saving: 00:00.02)
+DONE X10 70 72.4 s
+Blender quit
