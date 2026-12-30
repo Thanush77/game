@@ -1,7 +1,7 @@
 # The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -206,6 +206,72 @@ if PART=='X9':        # the game fills the picture; then the camera goes back an
     def step(f,t):
         setimg(t0,f+60); P_(m).inputs['Emission Strength'].default_value=1.0+.5*ease((t-.8)/1.2); stand(e,(0,0,5.2),kf(t,(.8,0),(4.6,-17)),kf(t,(.8,0),(4.6,-4)))
         u=max(0,(t-.75)/3.85); u=(1-(1-u)**2.6)*ease(u*2.2+.0) if u>0 else 0; d=15.4+(47-15.4)*u; a_=rad(-24*u); c=V((math.sin(a_)*d,-math.cos(a_)*d,5.2+3.6*u)); quads(do,e0+ev*t,np.full(n,.022),np.tile([[.6,.75,1.0]],(n,1))*(.2+.5*rg.random((n,1))*0+.3)); look(c+handshake(t,.10*u,1.4),(0,0,5.2+.1*u),50,(c-V((0,0,5.2))).length,5.6)
+if PART=='X10':       # the game's own car, the one that drives on the phone, breaks out of the glass
+    e,m,t0=phone(); stand(e,(0,0,4.02),0,0); HERE=os.path.dirname(os.path.abspath(__file__)); BK=os.path.join(HERE,'..','..','SaltlineBake'); FA,FB=sorted(glob.glob(A+'/front/*.jpg')),sorted(glob.glob(A+'/road/*.jpg'))
+    def setp(L_,i):
+        im=bpy.data.images.load(L_[max(0,min(len(L_)-1,int(i)))],check_existing=True); old=t0.image; t0.image=im
+        if old!=im and old.users==0: bpy.data.images.remove(old)
+    def mix_(nt,fac,a_,b_,kind='RGBA'):
+        n=nt.nodes.new('ShaderNodeMix'); n.data_type=kind; q=(0,6,7,2) if kind=='RGBA' else (0,4,5,1); [nt.links.new(s_,n.inputs[i_]) for s_,i_ in zip((fac,a_,b_),q)]; return n.outputs[q[3]]
+    PC=os.path.join(BK,'parts','p40_car.py'); ns=dict(bpy=bpy,os=os,sys=sys,math=math,time=time,Vector=V,scn=S,S={'car':{'pos':[0,0,0],'yaw':-math.pi/2}},DAY=True,HERO=False,LOOK=True,AREA_RUN=False,ASSETS='',OUT=O,SEC='',mark=lambda k_:print('STEP',k_,flush=True),mix=mix_,img=lambda p_,c_:bpy.data.images.load(p_,check_existing=True),scan_nodes=None,__file__=PC); exec(compile(open(PC).read(),PC,'exec'),ns); rig=ns['rig']; cars=ns['car_objs']; KS=3.1; rig.scale=(.946*KS,)*3; rig.rotation_mode='XYZ'
+    PL=-.42       # what is still behind the glass is not seen
+    for mm in {q for o in cars if o.type=='MESH' for q in o.data.materials if q and q.use_nodes}:
+        T=mm.node_tree; ou=[n for n in T.nodes if n.type=='OUTPUT_MATERIAL'][0]
+        if not ou.inputs['Surface'].links: continue
+        was=ou.inputs['Surface'].links[0].from_socket; ge=T.nodes.new('ShaderNodeNewGeometry'); sx=T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(ge.outputs['Position'],sx.inputs[0]); gt=T.nodes.new('ShaderNodeMath'); gt.operation='GREATER_THAN'; gt.inputs[1].default_value=PL; T.links.new(sx.outputs[1],gt.inputs[0]); tr=T.nodes.new('ShaderNodeBsdfTransparent'); mx=T.nodes.new('ShaderNodeMixShader'); T.links.new(gt.outputs[0],mx.inputs[0]); T.links.new(was,mx.inputs[1]); T.links.new(tr.outputs[0],mx.inputs[2]); T.links.new(mx.outputs[0],ou.inputs['Surface'])
+    import re; WH=[o for o in cars if re.match(r'^Wheel(Front|Rear)[LR](\.\d+)?$',o.name)]; W0={o.name:o.rotation_euler.copy() for o in WH}; print('WHEELS',list(W0),flush=True)
+    key=light('key','AREA',(.92,.96,1),26000,9,(-9,-16,24),(0,-9,1),46); s1=light('s1','AREA',(.45,.66,1),15000,3,(-26,-14,8),(0,-10,2),34); s2=light('s2','AREA',(1,.82,.62),9000,3,(27,-8,9),(0,-10,2),30); rm=light('rim','AREA',(.4,.62,1),30000,50,(0,34,24),(0,-4,3),14); fr=light('fr','AREA',(.8,.9,1),2600,16,(6,-44,14),(0,-10,2),6)
+    por=light('por','AREA',(.75,.9,1),0,14.5,(0,-.75,4.0),(0,-20,2.5),6.4); por.visible_camera=False; fl_=light('flash','POINT',(.8,.92,1),0,1.2,(0,-3,3.2)); hl=[]
+    for x_ in(-.68,.68): h=light('hl','SPOT',(1,.96,.88),0,.12); h.data.spot_size=rad(62); h.data.spot_blend=.7; h.parent=rig; h.location=(x_,-2.42,.60); h.rotation_euler=(rad(-84),0,0); h.scale=(1/(.946*KS),)*3; hl.append(h)
+    # the glass: small sharp pieces, each still carrying its bit of the picture
+    im=bpy.data.images.load(FA[32]); iw,ih=im.size; px=np.empty(iw*ih*4,np.float32); im.pixels.foreach_get(px); px=px.reshape(ih,iw,4)[...,:3]**2.2; nx,ny=52,24; gx=np.linspace(-7.72,7.72,nx+1); gz=np.linspace(-3.47,3.47,ny+1); GX,GZ=np.meshgrid(gx,gz); j=rg.uniform(-.13,.13,(2,)+GX.shape); j[:,0]=j[:,-1]=0; j[:,:,0]=j[:,:,-1]=0; GX=GX+j[0]; GZ=GZ+j[1]; I=lambda a_,b_:np.stack([GX[a_,b_],np.zeros(np.shape(GX[a_,b_])),GZ[a_,b_]],-1)
+    a_,b_=np.meshgrid(np.arange(ny),np.arange(nx),indexing='ij'); a_,b_=a_.ravel(),b_.ravel(); fl0=rg.random(len(a_))<.5; q00,q01,q10,q11=I(a_,b_),I(a_,b_+1),I(a_+1,b_),I(a_+1,b_+1); T1=np.where(fl0[:,None,None],np.stack([q00,q01,q11],1),np.stack([q00,q01,q10],1)); T2=np.where(fl0[:,None,None],np.stack([q00,q11,q10],1),np.stack([q01,q11,q10],1)); TR=np.concatenate([T1,T2]); ce=TR.mean(1); lo=TR-ce[:,None]; ns_=len(ce); ccol=px[np.clip(((ce[:,2]/6.94+.5)*ih).astype(int),0,ih-1),np.clip(((ce[:,0]/15.44+.5)*iw).astype(int),0,iw-1)]
+    d_=ce-np.array([0,0,-1.3]); r_=np.linalg.norm(d_,axis=1); dl=r_*.035+rg.uniform(0,.05,ns_); im_=np.exp(-r_/4.2); vel=np.stack([d_[:,0]*rg.uniform(1.0,2.6,ns_)+rg.normal(0,1.6,ns_),-(3+30*im_*rg.uniform(.35,1.25,ns_)),d_[:,2]*rg.uniform(.8,2.2,ns_)+rg.uniform(1,7.5,ns_)*(.3+im_)],1); axn=rg.normal(0,1,(ns_,3)); axn/=np.linalg.norm(axn,axis=1)[:,None]; wsp=rg.uniform(2,13,ns_)
+    gm=mat('shard',(.02,.025,.03),.05,.25,coat=1); T=gm.node_tree; at=T.nodes.new('ShaderNodeAttribute'); at.attribute_name='c'; T.links.new(at.outputs['Color'],P_(gm).inputs['Emission Color']); P_(gm).inputs['Emission Strength'].default_value=1; me=bpy.data.meshes.new('sh'); me.from_pydata([(0,0,-9),(1,0,-9),(0,1,-9)],[],[(0,1,2)]); me.materials.append(gm); sh=obj('shards',me); sm=smokecards(20); do,de=dots('dots',7); n=520; e0=rg.normal([0,-1.2,2.8],[2.2,.4,1.4],(n,3)); ev=np.stack([rg.normal(0,8,n),-rg.uniform(2,30,n),rg.uniform(-1,11,n)],1)
+    TB=1.0; TE=2.7
+    def pose(t):
+        u_=max(0,t-TB); k_=1-(1-min(1,u_/TE))**2.3; s_=19.6*k_; y=6.55-s_; th=-ease((u_-.95)/1.5)*rad(31); x=-2.4*ease((u_-.8)/1.7); q=u_-.22; z=.58 if q<0 else max(0,.58+3.0*q-3.95*q*q); la=.945; w_=max(0,q-la); z+=.0; pi=0 if q<0 else rad(-3.2*math.sin(min(1,q/la)*math.pi*.9)+4.2*ease((q-.45)/.5)*math.exp(-w_*5)*math.cos(w_*11)); ro=rad(-2.6)*ease((u_-1.05)/.4)*(1-ease((u_-2.0)/.8)); return x,y,z,th,pi,ro,s_
+    def step(f,t):
+        setp(FA,f) if t<TB+.03 else setp(FB,(t-TB)*30); P_(m).inputs['Emission Strength'].default_value=1.35+(2.2*math.exp(-(t-TB)*5) if t>=TB else .5*ease((t-.6)/.4)*(1+.3*math.sin(t*90)))
+        dt=.25/FPS
+        for fr,tt in((0,t-dt),(2,t+dt)):
+            x,y,z,th,pi,ro,s_=pose(tt); rig.location=(x,y,z); rig.rotation_euler=(pi,ro,th); rig.keyframe_insert('location',frame=fr); rig.keyframe_insert('rotation_euler',frame=fr)
+            for o in WH: b0=W0[o.name]; st_=rad(-15)*ease((tt-TB-.8)/.5)*(1-.45*ease((tt-TB-2.0)/.8)) if 'Front' in o.name else 0; o.rotation_euler=(b0.x-(s_+tt*0)/1.0,b0.y,b0.z+st_); o.keyframe_insert('rotation_euler',frame=fr)
+            c=V((kf(tt,(0,.0),(1.0,.6),(2.4,9.5),(4.0,15.5),(6.0,12.5)),kf(tt,(0,-27),(1.0,-20.5),(2.3,-27),(4.0,-29),(6.0,-32)),kf(tt,(0,5.2),(1.0,3.6),(2.4,2.0),(4.0,2.3),(6.0,3.4)))); l=V((kf(tt,(0,0),(1.2,0),(3.0,-1.2),(6,.4)),kf(tt,(0,0),(1.1,-1),(2.8,-10.5),(6,-9)),kf(tt,(0,4),(1.0,3.3),(2.6,2.0),(6,2.3)))); sk=.10+1.7*math.exp(-max(0,tt-TB)*5)*(tt>=TB)+.9*math.exp(-max(0,tt-TB-1.17)*7)*(tt>=TB+1.17); look(c+handshake(tt,sk,11 if sk>.3 else 1.5),l,34,(c-V((x,y-2.5,1.6))).length if tt>1.25 else (c-V((0,0,4))).length,5.6); cam.keyframe_insert('location',frame=fr); cam.keyframe_insert('rotation_euler',frame=fr)
+        for o in [rig,cam]+WH:
+            for fc in o.animation_data.action.fcurves:
+                for kp in fc.keyframe_points: kp.interpolation='LINEAR'
+        S.frame_set(1); u_=t-TB; x,y,z,th,pi,ro,s_=pose(t); on=ease((u_-.05)/.25); por.data.energy=5200*on*(.35+.65*math.exp(-max(0,u_-.2)*.8)); fl_.data.energy=60000*math.exp(-max(0,u_)*9)*(u_>=0)
+        for h in hl: h.data.energy=9000*ease((u_-.22)/.12)
+        tau=np.maximum(0,u_-dl); 
+        if u_<-.12: p_=ce*0+np.array([0,0,-50.]); R3=lo*0
+        else:
+            dr=(1-np.exp(-tau*.55))/.55; p_=ce+np.array([0,-.47,4.02])+vel*dr[:,None]; p_[:,2]-=6.5*tau**2; hit=p_[:,2]<.04; p_[:,2]=np.maximum(p_[:,2],.04); an=wsp*np.minimum(tau,.9)*np.where(hit,.9,1.0); c_,s2_=np.cos(an)[:,None,None],np.sin(an)[:,None,None]; K_=axn[:,None,:]; R3=lo*c_+np.cross(np.broadcast_to(K_,lo.shape),lo)*s2_+K_*(lo*K_).sum(-1,keepdims=True)*(1-c_); R3[hit]=np.stack([lo[hit][...,0],lo[hit][...,2],lo[hit][...,1]],-1)
+        cl=ccol*(1.35*np.exp(-tau*1.5)+.03)[:,None]*(1 if u_>-.12 else 0); meshset(sh,(p_[:,None]+R3).reshape(-1,3),np.arange(ns_*3).reshape(-1,3),np.concatenate([cl,np.ones((ns_,1))],1))
+        q=max(0,u_); p=e0+ev*(1-math.exp(-q*.8))/.8; p[:,2]=np.maximum(.05,p[:,2]-4.5*q*q); quads(do,p if u_>0 else p*0-90,np.full(n,.030),np.tile([[1,.86,.62]],(n,1))*math.exp(-q*1.1)*1.6); smoke(sm,t+1,x*.4,min(-.8,y*.45),.6,6,.17*ease(u_/.35)*(1-.5*ease((u_-2.5)/2)),2.6,2.6,5)
+    S.render.use_motion_blur=True; S.render.motion_blur_shutter=1.0
+if PART=='X13':       # no console, no PC, no cloud: one after the other they go into the phone
+    e,m,t0=phone(); stand(e,(0,-3,4.02),0,0); dk=mat('dk',(.018,.019,.022),.32,.5,coat=.5); wt=mat('wt',(.42,.43,.45),.35,0,coat=.6); gls=mat('gls',(.01,.012,.016),.04,0,coat=1,alpha=.16); bl=emi_=None
+    def em(n_,c_,k_): return mat(n_,(.01,.01,.012),.3,0,c_,k_)
+    def box(p_,s_,mm,par,bv=.12): bpy.ops.mesh.primitive_cube_add(size=1); q=bpy.context.object; q.scale=s_; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); q.location=p_; q.parent=par; q.data.materials.append(mm); b=q.modifiers.new('b','BEVEL'); b.width=bv; b.segments=4; return q
+    def ring(p_,r0,mm,par): bpy.ops.mesh.primitive_torus_add(major_radius=r0,minor_radius=.09,major_segments=72,minor_segments=12); q=bpy.context.object; q.location=p_; q.rotation_euler=(rad(90),0,0); q.data.materials.append(mm); q.parent=par; return q
+    pc=obj('pc',None); w_,h_,d_=5.4,12.6,12.0
+    for p_,s_ in(((0,0,h_/2-.2),(w_,d_,.4)),((0,0,-h_/2+.2),(w_,d_,.4)),((0,d_/2-.2,0),(w_,.4,h_)),((-w_/2+.15,0,0),(.3,d_,h_)),((w_/2-.15,0,0),(.3,d_,h_))): box(p_,s_,dk,pc)
+    box((0,-d_/2+.1,0),(w_-.3,.16,h_-.6),gls,pc,.05); RG=[(1,.12,.5),(.45,.2,1),(.1,.7,1)]
+    for i in range(3): z_=3.9-i*3.9; ring((0,-d_/2+.7,z_),1.65,em('rg%d'%i,RG[i],9),pc); ring((0,-d_/2+.75,z_),.55,em('rh%d'%i,RG[i],4),pc); [setattr(box((0,-d_/2+1.0,z_),(2.9,.08,.42),dk,pc,.02),'rotation_euler',(0,rad(k_*36),0)) for k_ in range(5)]
+    co=obj('con',None); box((-.95,0,0),(1.5,8.2,10.6),wt,co,.55); box((.95,0,0),(1.5,8.2,10.6),wt,co,.55); box((0,.1,0),(1.2,7.6,10.0),dk,co,.1); box((0,-3.98,0),(.14,.1,8.6),em('cl',(.2,.55,1),9),co,.02); [box((-.95,-4.12,z_),(.9,.06,.09),dk,co,.01) for z_ in np.linspace(-4,4,16)]
+    rk=obj('rk',None); box((0,0,0),(9,7,19),dk,rk,.2); leds=[]
+    for i in range(15):
+        z_=-8.6+i*1.23; box((0,-3.55,z_),(8.2,.12,1.02),mat('rk%d'%i,(.028,.03,.034),.4,.6),rk,.04)
+        for k_ in range(9): leds.append(box((-3.6+k_*.42,-3.66,z_),(.16,.05,.16),em('ld%d_%d'%(i,k_),(.1,.45,1) if rnd.random()<.75 else (.2,1,.5),7),rk,.01))
+    TH=[(co,V((13.5,3.5,5.3)),rad(-24),.62),(pc,V((-14.0,3.0,6.3)),rad(26),1.28),(rk,V((.5,17,9.5)),0,1.92)]
+    key=light('key','AREA',(.85,.92,1),26000,34,(-24,-34,36),(0,2,5),10); light('rim','AREA',(.35,.6,1),42000,60,(0,44,26),(0,4,6),14); light('s2','AREA',(1,.75,.5),12000,26,(38,-6,12),(8,2,5),6); gl=light('gl','AREA',(.55,.8,1),0,15,(0,-3.7,4),(0,-20,3),6.5); gl.visible_camera=False; do,de=dots('dots',7); n=900; ph=rg.random((3,n)); of=rg.normal(0,1,(3,n,3))*np.array([2.6,3,4.6])
+    def step(f,t):
+        setimg(t0,max(0,(t-2.2)*30)); on=ease((t-2.25)/.22); pu=sum(math.exp(-max(0,t-tb-.55)*6)*(t>=tb+.55) for _,_,_,tb in TH); P_(m).inputs['Emission Strength'].default_value=1.55*on+.0; gl.data.energy=5200*pu+2200*on; P=[];C_=[]
+        for i,(o,p0,yw,tb) in enumerate(TH):
+            u=min(1,max(0,(t-tb)/.55)); k=u*u*u; s_=max(.0005,1-k)**1.15; tg=V((0,-3.4,4.0)); o.location=p0.lerp(tg,k)+V((0,0,2.2*math.sin(u*math.pi)*(1-k))); o.scale=(s_*(1-.35*math.sin(u*math.pi)),s_,s_*(1+.25*math.sin(u*math.pi))); o.rotation_euler=(0,u*u*rad(150)*(1 if i%2 else -1),yw+k*rad(200)); o.location.z=max(o.location.z,p0.z*s_)
+            uu=np.clip((t-tb-ph[i]*.35)/.55,0,1); kk=(uu**2.2)[:,None]; a0=np.array(p0)+of[i]; p=a0*(1-kk)+np.array(tg)*kk; p[:,2]+=np.sin(uu*math.pi)*3*(ph[i]-.3); vis=(uu>0)&(uu<1); P.append(np.where(vis[:,None],p,-90)); C_.append(np.tile([[.35,.7,1.0]],(n,1))*(.6+1.4*ph[i][:,None]))
+        quads(do,np.concatenate(P),np.full(3*n,.05),np.concatenate(C_)); c=V((kf(t,(0,-7),(2.4,2),(4.6,5)),kf(t,(0,-47),(2.3,-38),(3.1,-24),(4.6,-20.5)),kf(t,(0,8.5),(2.3,6.6),(4.6,5.0)))); look(c+handshake(t,.12+.5*pu,8 if pu>.2 else 1.4),(0,0 if t<2.3 else -2,kf(t,(0,6.2),(2.3,5.4),(3.1,4.2))),kf(t,(0,30),(4.6,33)),(c-V((0,-3,4))).length,8)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 for f in FRAMES: t1=time.time(); step(f,f/FPS); R.filepath=f'{O}/{PART}_{f:04d}.exr'; bpy.ops.render.render(write_still=True); print('DONE',PART,f,round(time.time()-t1,1),'s',flush=True)
