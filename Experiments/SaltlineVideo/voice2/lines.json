@@ -1,16 +1,12 @@
 {"lines": [
-["o1", "This was played, and recorded, on an iPhone."],
-["o1b", "Everything you see here was played, and recorded, on an iPhone."],
-["o2", "Modern, high-end graphics, at a smooth one hundred and twenty frames per second."],
-["o2b", "High-end graphics. A smooth one hundred and twenty frames per second."],
-["i1b", "It starts with a simple idea."],
-["m1", "It was built to remove two limits."],
-["q3", "Using less than a quarter of the phone's graphics power."],
-["q3b", "On less than a quarter of the phone's graphics chip."],
-["v1", "For now, it runs on one phone: the iPhone seventeen Pro Max."],
-["v1b", "Today, it runs on the iPhone seventeen Pro Max."],
-["p2", "Our own game, built to prove the idea."],
-["x3", "Both with modern, high-end graphics."],
-["x3c", "Each with the detail of a modern, high-end game."],
-["j1b", "How it works: that's part two."]
+["w0", "The game is Saltline."],
+["w1", "It runs on Hallow."],
+["w1b", "It runs on Hallo."],
+["w2", "This is Hallow."],
+["w2b", "This is Hallo."],
+["c1", "It is built to be easy on a phone's processor."],
+["c1b", "It is friendly to the processor in your iPhone."],
+["c1c", "Built for the processor in your phone."],
+["s3", "And your games get their own private space."],
+["e2", "More is coming soon."]
 ]}
