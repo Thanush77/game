@@ -1,7 +1,7 @@
 # The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -272,6 +272,79 @@ if PART=='X13':       # no console, no PC, no cloud: one after the other they go
             u=min(1,max(0,(t-tb)/.55)); k=u*u*u; s_=max(.0005,1-k)**1.15; tg=V((0,-3.4,4.0)); o.location=p0.lerp(tg,k)+V((0,0,2.2*math.sin(u*math.pi)*(1-k))); o.scale=(s_*(1-.35*math.sin(u*math.pi)),s_,s_*(1+.25*math.sin(u*math.pi))); o.rotation_euler=(0,u*u*rad(150)*(1 if i%2 else -1),yw+k*rad(200)); o.location.z=max(o.location.z,p0.z*s_)
             uu=np.clip((t-tb-ph[i]*.35)/.55,0,1); kk=(uu**2.2)[:,None]; a0=np.array(p0)+of[i]; p=a0*(1-kk)+np.array(tg)*kk; p[:,2]+=np.sin(uu*math.pi)*3*(ph[i]-.3); vis=(uu>0)&(uu<1); P.append(np.where(vis[:,None],p,-90)); C_.append(np.tile([[.35,.7,1.0]],(n,1))*(.6+1.4*ph[i][:,None]))
         quads(do,np.concatenate(P),np.full(3*n,.05),np.concatenate(C_)); c=V((kf(t,(0,-8),(2.4,2),(4.6,5)),kf(t,(0,-40),(2.3,-33),(3.1,-24),(4.6,-20.5)),kf(t,(0,6.4),(2.3,5.8),(4.6,5.0)))); look(c+handshake(t,.12+.5*pu,8 if pu>.2 else 1.4),(0,0 if t<2.3 else -2,kf(t,(0,7.0),(2.3,6.0),(3.1,4.2))),kf(t,(0,30),(4.6,33)),(c-V((0,-3,4))).length,8)
+if PART=='X12':       # what comes next: a giant city, then a world of mountains and temples, each growing out of the phone
+    e,m,t0=phone(); e.location=(0,0,.45); T=m.node_tree; [T.links.remove(l) for l in list(P_(m).inputs['Emission Color'].links)]; P_(m).inputs['Emission Color'].default_value=(.10,.35,1,1); ZB=.90
+    key=light('key','AREA',(.45,.62,1),9000,30,(-26,-20,30),(0,0,3),10); rm=light('rim','AREA',(.35,.55,1),26000,46,(10,36,20),(0,0,3),12); s2=light('s2','AREA',(1,.5,.25),9000,24,(34,4,10),(0,0,3),6)
+    # ---- the city
+    bm_=mat('bld',(.030,.036,.050),.28,.3,coat=.6); T=bm_.node_tree; N=T.nodes.new; L_=T.links.new; g_=N('ShaderNodeNewGeometry'); at=N('ShaderNodeTexCoord'); oi=N('ShaderNodeObjectInfo')
+    def M_(op,a_,b_=None):
+        q=N('ShaderNodeMath'); q.operation=op
+        for i_,v_ in enumerate((a_,b_)):
+            if v_ is None: continue
+            if isinstance(v_,(int,float)): q.inputs[i_].default_value=v_
+            else: L_(v_,q.inputs[i_])
+        return q.outputs[0]
+    sp=N('ShaderNodeSeparateXYZ'); L_(at.outputs['Object'],sp.inputs[0]); nn=N('ShaderNodeSeparateXYZ'); L_(g_.outputs['Normal'],nn.inputs[0]); h_=M_('ADD',M_('MULTIPLY',sp.outputs[0],M_('ABSOLUTE',nn.outputs[1])),M_('MULTIPLY',sp.outputs[1],M_('ABSOLUTE',nn.outputs[0]))); fu,fv=M_('MULTIPLY',h_,14.0),M_('MULTIPLY',sp.outputs[2],9.0); cu,cv=M_('FRACT',fu),M_('FRACT',fv); win=M_('MULTIPLY',M_('MULTIPLY',M_('GREATER_THAN',cu,.28),M_('GREATER_THAN',cv,.38)),M_('LESS_THAN',M_('ABSOLUTE',nn.outputs[2]),.5))
+    cb=N('ShaderNodeCombineXYZ'); L_(M_('FLOOR',fu),cb.inputs[0]); L_(M_('FLOOR',fv),cb.inputs[1]); L_(M_('MULTIPLY',oi.outputs['Random'],91.0),cb.inputs[2]); wn=N('ShaderNodeTexWhiteNoise'); L_(cb.outputs[0],wn.inputs[0]); lit=M_('GREATER_THAN',wn.outputs['Value'],.52); cr=N('ShaderNodeValToRGB'); L_(oi.outputs['Random'],cr.inputs[0]); cr.color_ramp.elements[0].color=(1,.62,.25,1); cr.color_ramp.elements[1].color=(.45,.75,1,1); q_=cr.color_ramp.elements.new(.62); q_.color=(1,.78,.5,1); L_(cr.outputs[0],P_(bm_).inputs['Emission Color']); L_(M_('MULTIPLY',M_('MULTIPLY',win,lit),M_('ADD',1.2,M_('MULTIPLY',wn.outputs['Value'],3.2))),P_(bm_).inputs['Emission Strength'])
+    cty=obj('city',None); cty.location=(0,0,ZB); gr=mat('ground',(.012,.013,.016),.35,coat=.4); slab('gnd',15.0,6.5,.06,.75,gr,.01,cty,.03); BL=[]; r2=random.Random(11)
+    for ix in range(26):
+        for iy in range(11):
+            if ix%4==3 or iy%4==3: continue
+            x=-7.15+ix*.572; y=-2.86+iy*.572; dd=math.hypot((x-1.0)/6.4,(y-.5)/3.2); H=.35+4.9*max(0,1-dd)**1.5*r2.uniform(.45,1.15)+r2.uniform(0,.8); w1,w2=r2.uniform(.36,.50),r2.uniform(.36,.50); V_=[];F_=[]
+            for zz,k_ in ((0,1),(H*.72,1),(H*.72,.76),(H,.76)): V_+=[(-w1/2*k_,-w2/2*k_,zz),(w1/2*k_,-w2/2*k_,zz),(w1/2*k_,w2/2*k_,zz),(-w1/2*k_,w2/2*k_,zz)]
+            for k_ in range(3): F_+=[(4*k_+i,4*k_+(i+1)%4,4*k_+4+(i+1)%4,4*k_+4+i) for i in range(4)]
+            F_.append((12,13,14,15)); me=bpy.data.meshes.new('b'); me.from_pydata(V_,[],F_); me.materials.append(bm_); o=obj('b',me,cty); o.location=(x,y,.06); BL.append((o,.12+dd*.75+r2.uniform(0,.25),H))
+            if H>3.6: bpy.ops.mesh.primitive_uv_sphere_add(radius=.045,segments=10,ring_count=6); q=bpy.context.object; q.data.materials.append(mat('bc%d_%d'%(ix,iy),(.1,0,0),.4,0,(1,.05,.03),40)); q.parent=o; q.location=(0,0,H+.05)
+    XS=[-7.15+(i*4+3)*.572 for i in range(6)]; YS=[-2.86+(i*4+3)*.572 for i in range(2)]+[-3.1,3.1]; nT=620; tl=rg.integers(0,len(XS)+len(YS),nT); tp=rg.random(nT); ts=rg.uniform(.8,1.7,nT)*np.where(rg.random(nT)<.5,1,-1); tr_,te=dots('traffic',6)
+    # ---- the mountains
+    mt=obj('mts',None); mt.location=(0,0,ZB); GX,GY=230,104; xs=np.linspace(-7.5,7.5,GX); ys=np.linspace(-3.22,3.22,GY); X,Y=np.meshgrid(xs,ys)
+    def rid(x,y,s): v=0;a_=1;f=s; o_=0
+    Hm=np.zeros_like(X)
+    for j in range(GY):
+        for i in range(GX):
+            p=V((X[j,i]*.42+3.1,Y[j,i]*.42+7.7,.5)); v=0;a_=.62;f=1.0
+            for _ in range(6): v+=a_*(1-abs(NZ.noise(p*f)))**2.6; f*=2.07; a_*=.46
+            Hm[j,i]=v
+    Hm=(Hm-Hm.min())/(Hm.max()-Hm.min()); env=np.clip(1-np.abs(X)/8.6,0,1)**.5*(.30+.70*np.clip((Y+2.6)/4.0,0,1)); pk=np.exp(-((X-2.9)**2/3.0+(Y-1.7)**2/1.5))*2.6+np.exp(-((X+4.3)**2/2.2+(Y-1.9)**2/1.2))*1.9+np.exp(-((X+.4)**2/5+(Y-2.7)**2/.8))*1.5; Z=(Hm**1.5*2.3*env+pk*(.35+.9*Hm)); tx,ty=-1.5,-.55; d_=np.hypot(X-tx,(Y-ty)*1.1); fl_=np.clip((d_-.95)/.9,0,1); fl_=fl_*fl_*(3-2*fl_); TZ=1.55; Z=Z*fl_+TZ*(1-fl_); ed=np.minimum(7.5-np.abs(X),3.22-np.abs(Y)); Z=Z*np.clip(ed/.25,0,1)**.5
+    me=bpy.data.meshes.new('mt'); me.from_pydata([(float(a_),float(b_),float(c_)) for a_,b_,c_ in zip(X.ravel(),Y.ravel(),Z.ravel())],[],[(j*GX+i,j*GX+i+1,(j+1)*GX+i+1,(j+1)*GX+i) for j in range(GY-1) for i in range(GX-1)]); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); rk=mat('rock',(.05,.05,.055),.8); T=rk.node_tree; g2=T.nodes.new('ShaderNodeNewGeometry'); s3=T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(g2.outputs['Normal'],s3.inputs[0]); n4=T.nodes.new('ShaderNodeTexNoise'); n4.inputs['Scale'].default_value=2.4; n4.inputs['Detail'].default_value=10; tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],n4.inputs[0]); ad=T.nodes.new('ShaderNodeMath'); ad.operation='MULTIPLY'; T.links.new(s3.outputs[2],ad.inputs[0]); T.links.new(n4.outputs[0],ad.inputs[1]); c2=T.nodes.new('ShaderNodeValToRGB'); T.links.new(ad.outputs[0],c2.inputs[0]); c2.color_ramp.elements[0].position=.24; c2.color_ramp.elements[0].color=(.030,.027,.026,1); c2.color_ramp.elements[1].position=.46; c2.color_ramp.elements[1].color=(.05,.085,.03,1); T.links.new(c2.outputs[0],P_(rk).inputs['Base Color']); bp=T.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.5; bp.inputs['Distance'].default_value=.1; T.links.new(n4.outputs[0],bp.inputs['Height']); T.links.new(bp.outputs[0],P_(rk).inputs['Normal']); me.materials.append(rk); obj('mt',me,mt)
+    te_=obj('temple',None,mt); te_.location=(tx,ty,TZ); red=mat('red',(.20,.018,.012),.45); rf=mat('roof',(.020,.030,.034),.3,.2,coat=.4); gld=mat('gold',(.75,.42,.10),.25,1); wn_=mat('lamp',(.1,.05,.02),.4,0,(1,.45,.12),14); stn=mat('stone',(.16,.15,.14),.7)
+    def bx(p_,s_,mm,par): bpy.ops.mesh.primitive_cube_add(size=1); q=bpy.context.object; q.scale=s_; q.location=p_; q.parent=par; q.data.materials.append(mm); return q
+    bx((0,0,.05),(1.5,1.3,.12),stn,te_); bx((0,0,.14),(1.25,1.08,.10),stn,te_); z=.18; w=.86
+    for tier in range(5):
+        h=.36-.03*tier; bx((0,0,z+h/2),(w,w*.86,h),red,te_)
+        for sx in(-1,1): [bx((sx*w*.5*f_,-w*.43-.012,z+h/2),(.05,.03,h),gld,te_) for f_ in(.98,.36)]
+        bx((0,-w*.43-.008,z+h*.48),(w*.26,.02,h*.72),wn_,te_); [bx((sx*w*.335,-w*.43-.008,z+h*.55),(w*.16,.02,h*.45),wn_,te_) for sx in(-1,1)]; [bx((sx*(w*.5+.006),0,z+h*.55),(.02,w*.4,h*.45),wn_,te_) for sx in(-1,1)]
+        n_=20; V_=[];F_=[]; R0,R1,rh=w*.92,w*.40,.26-.02*tier
+        for lv in range(7):
+            u=lv/6; r_=R0+(R1-R0)*u; zz=rh*(u**1.7)
+            for i in range(n_*4): s_=i//n_; f_=(i%n_)/n_*2-1; a_,b_={0:(f_,-1),1:(1,f_),2:(-f_,1),3:(-1,-f_)}[s_]; V_.append((a_*r_,b_*r_*.88,zz+.16*(abs(f_)**5)*(1-u)**2))
+        for lv in range(6): F_+=[(lv*n_*4+i,lv*n_*4+(i+1)%(n_*4),(lv+1)*n_*4+(i+1)%(n_*4),(lv+1)*n_*4+i) for i in range(n_*4)]
+        me=bpy.data.meshes.new('rf'); me.from_pydata(V_,[],F_); me.materials.append(rf); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); q=obj('rf',me,te_); q.location=(0,0,z+h-.01); so=q.modifiers.new('s','SOLIDIFY'); so.thickness=.03; z+=h+rh*.86; w*=.80
+    bpy.ops.mesh.primitive_cone_add(vertices=16,radius1=.05,radius2=.005,depth=.7); q=bpy.context.object; q.parent=te_; q.location=(0,0,z+.3); q.data.materials.append(gld); tl_=light('tl','POINT',(1,.45,.14),260,.3,p=te_); tl_.location=(0,-1.1,.5)
+    sun=mat('sun',(0,0,0),1,0,(1,.20,.05),5); bpy.ops.mesh.primitive_circle_add(vertices=128,radius=3.3,fill_type='NGON'); sd=bpy.context.object; sd.data.materials.append(sun); sd.rotation_euler=(rad(90),0,0); sd.parent=mt; sd.location=(-.6,3.6,3.7); sd.visible_shadow=False; sd.visible_diffuse=False
+    sm=smokecards(34); em_,ee=dots('embers',8); nE=460; E0=rg.uniform([-8,-3.4,0],[8,3.4,7],(nE,3)); EV=np.stack([rg.normal(.5,.4,nE),rg.normal(0,.3,nE),rg.uniform(.3,1.3,nE)],1)
+    # lanterns up the stair to the temple
+    LN=[]; 
+    for i in range(12):
+        u=i/11; x=tx+.25+math.sin(u*5)*.5*(u)+u*.4; y=ty-.9-u*1.7; k_=np.argmin((X-x)**2+(Y-y)**2); zz=float(Z.ravel()[k_]); [LN.append((x+s_*.16,y,zz+.10)) for s_ in(-1,1)]
+    LN=np.array(LN); TS=3.75
+    def step(f,t):
+        ci=t<TS+.22; a_=1-ease((t-TS+.22)/.4); b_=t-TS-.05; [setattr(o,'hide_render',not ci) for o in [cty]+list(cty.children_recursive)]; [setattr(o,'hide_render',ci) for o in [mt]+list(mt.children_recursive)]; tr_.hide_render=not ci; em_.hide_render=ci
+        P_(m).inputs['Emission Color'].default_value=(.10,.35,1,1) if ci else (1,.28,.06,1); P_(m).inputs['Emission Strength'].default_value=2.2+16*math.exp(-t*3.2)+22*math.exp(-abs(t-TS-.2)*8)
+        if ci:
+            for o,d_,H in BL: u=max(0,(t-d_)/.95); s_=0 if u<=0 else 1-math.exp(-u*5)*math.cos(u*7.5); o.scale=(1,1,max(.001,s_*a_))
+            on=ease((t-1.0)/.8)*a_; pos=np.zeros((nT,3)); p_=(tp+ts*t*.085)%1
+            for i,xx in enumerate(XS): k_=tl==i; pos[k_]=np.stack([np.full(k_.sum(),xx)+np.sign(ts[k_])*.07,-3.1+6.2*p_[k_],np.full(k_.sum(),ZB+.12)],1)
+            for i,yy in enumerate(YS): k_=tl==len(XS)+i; pos[k_]=np.stack([-7.3+14.6*p_[k_],np.full(k_.sum(),yy)-np.sign(ts[k_])*.07,np.full(k_.sum(),ZB+.12)],1)
+            quads(tr_,pos,np.full(nT,.026),np.where((ts>0)[:,None],[[1,.86,.6]],[[1,.06,.03]])*on); smoke(sm,t+1,0,1,ZB,9,.05,1.5,5,3)
+            key.data.energy=9000; key.data.color=(.45,.62,1); rm.data.color=(.35,.55,1); rm.data.energy=26000; s2.data.energy=9000
+            c=V((kf(t,(0,-11.5),(3.9,1.5)),kf(t,(0,-8.6),(3.9,-14.8)),kf(t,(0,2.3),(3.9,5.4)))); l=V((kf(t,(0,.6),(3.9,.5)),.2,kf(t,(0,2.6),(3.9,2.7)))); ln=30
+        else:
+            u=max(0,b_/1.25); s_=max(.002,1-math.exp(-u*4.6)*math.cos(u*4)); mt.scale=(1,1,s_); sd.scale=(ease((b_-.35)/.9),)*3; P_(sun).inputs['Emission Strength'].default_value=5*ease((b_-.35)/.9); p=E0+EV*b_+np.sin(E0*3+t*1.4)*.12; p[:,2]=np.mod(p[:,2],7)+ZB; tw=(.4+.6*np.abs(np.sin(E0[:,:1]*9+t*3))); ld=ease((b_-.9)/.5)
+            quads(em_,np.concatenate([p,LN*np.array([1,1,s_])+np.array([0,0,ZB])]),np.concatenate([np.full(nE,.017),np.full(len(LN),.040)]),np.concatenate([np.tile([[1,.42,.12]],(nE,1))*tw,np.tile([[1,.5,.16]],(len(LN),1))*1.6*ld])); smoke(sm,t*.5+1,0,1.2,ZB+.35,9.5,.34*ease((b_-.5)/1.0),1.6,5,3.0)
+            key.data.color=(1,.62,.40); key.data.energy=5200; rm.data.color=(1,.35,.14); rm.data.energy=52000; s2.data.energy=12000
+            c=V((kf(b_,(0,3.6),(4.3,-3.4)),kf(b_,(0,-9.8),(4.3,-13.6)),kf(b_,(0,2.2),(4.3,3.6)))); l=V((kf(b_,(0,-1.0),(4.3,-.5)),0,kf(b_,(0,2.9),(4.3,3.2)))); ln=30
+        look(c+handshake(t,.05+.5*math.exp(-max(0,t-TS-.2)*6)*(t>TS+.2),1.6),l,ln,(c-V((l[0],-.6,2.5))).length,8)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 for f in FRAMES: t1=time.time(); step(f,f/FPS); R.filepath=f'{O}/{PART}_{f:04d}.exr'; bpy.ops.render.render(write_still=True); print('DONE',PART,f,round(time.time()-t1,1),'s',flush=True)

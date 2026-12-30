@@ -15,15 +15,15 @@ full=lambda im:cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4)
 def wide(im,z=1.0,dx=0,dy=0):
     h,w=im.shape[:2]; s=W/w*z; M=np.float32([[s,0,W/2-w/2*s+dx],[0,s,402-h/2*s+dy]]); b=np.zeros((H,W,3),np.uint8); b[138:942]=cv2.warpAffine(im,M,(W,804),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); return b
 # scenes in order: name, seconds, speed (picture seconds a film second)
-ORD=[('X9',4.5,1),('t5',1.3,0),('t6',1.2,0),('t7',1.3,0),('X1',3.6,1.02),('X2',4.3,1.02),('X3',8.0,1.02),('t9',3.3,0),('X5',7.2,1),('X6',7.0,.914),('X4',7.6,1.18),('X13',4.6,1),('t1',2.3,0),('X10',6.0,1),('X11',5.5,1),('X7',4.0,1),('t8',2.5,0),('t2',2.6,0),('end',7.5,0)]
+ORD=[('X9',5.0,.915),('t5',1.5,0),('t6',1.3,0),('t7',1.4,0),('X1',3.6,1.02),('X2',4.3,1.02),('lights',1.7,0),('X3',8.0,1.02),('t9',3.7,0),('X5',7.2,1),('X6',7.2,.888),('X4',7.6,1.18),('t1',4.6,0),('X13',4.75,.965),('turn',2.9,0),('X10',6.0,1),('X11',5.5,1),('X7',4.4,.9),('t8',2.9,0),('t2',2.6,0),('end',8.6,0)]
 FRN=dict(X1=111,X2=132,X3=246,X4=270,X5=216,X6=192,X7=120,X8=222,X9=138,X10=180,X11=165,X13=138)
-CL=('t1','t2','t5','t6','t7','t8','t9'); SC=[];t=36.0; AT={}
+CL=('lights','turn','t1','t2','t5','t6','t7','t8','t9'); SC=[];t=36.0; AT={'pre':0.0}
 for n,d,sp in ORD: SC.append((n,t,t+d,sp)); AT[n]=t; t+=d
 END=t
 # voice: line, scene, seconds into it, words on the picture, word to colour
-VO=[('a1','X9',.9,'EVERYTHING YOU JUST SAW RAN ON AN IPHONE','IPHONE'),('a2','X9',4.0,'NO CLOUD. NO RENTED GPU.',None),('a3','t6',.75,'AND THE PHONE BARELY NOTICED','BARELY'),('c1','X1',.4,'EVERY BIG GAME DOES THIS TO YOUR PHONE',None),('c2','X2',.35,'IT BURNS.','BURNS.'),('c3','X2',1.6,'IT STUTTERS.','STUTTERS.'),('c4','X2',2.95,'IT GIVES UP.','UP.'),
-('m1','X3',.3,'SO WE CHANGED THE RULES',None),('m2','X3',2.5,'READY BEFORE YOU PRESS PLAY','READY'),('m3','X3',5.9,'YOUR PHONE JUST PLAYS','PLAYS'),('p1','t9',.2,"HERE'S THE PROOF: SALTLINE",'SALTLINE'),('d1','X5',.0,'SAME PHONE. SAME ROAD.',None),('d2','X5',1.75,None,None),('d3','X5',4.45,None,None),('e1','X6',.35,'20 MINUTES STRAIGHT','20'),('e2','X6',2.3,'ABOUT 120 FRAMES, EVERY SECOND','120'),('f4','X6',4.95,'AND IT STAYED COOL','COOL'),
-('s1','X4',.2,'AND STORAGE?',None),('s2','X4',1.6,'YOUR GAMES WILL LIVE IN YOUR OWN PRIVATE SPACE AND FLOW IN AS YOU PLAY','PRIVATE'),('b1','X13',.15,'NO CONSOLE. NO PC. NO CLOUD.',None),('b2','X13',2.5,'JUST THE CHIP IN YOUR POCKET','POCKET'),('w2','t1',.1,'GAMES THIS BIG WERE NEVER MADE FOR A PHONE',None),('w3','X10',.15,'UNTIL NOW.','NOW.'),('w1','X11',2.5,'A WHOLE WORLD, INSIDE YOUR PHONE','WORLD,'),('g1','X7',.25,None,None),('g2','X7',1.65,'A WHOLE CONSOLE. MADE OF SOFTWARE. FOR YOUR IPHONE.','SOFTWARE.'),('h2','t8',.3,'AND SALTLINE IS ONLY THE FIRST','FIRST'),('j1','t2',.4,'SO HOW DOES IT REALLY WORK?',None),('k2','end',.45,None,None)]
+VO=[('q0','pre',.35,None,None),('a1','X9',.8,'EVERYTHING YOU JUST SAW RAN ON AN IPHONE','IPHONE'),('q1','X9',3.75,'SOUNDS FAKE, RIGHT?','FAKE,'),('a2','t5',.15,'NO CLOUD. NO RENTED GPU.',None),('a3','t7',-.35,'AND THE PHONE BARELY NOTICED','BARELY'),('c1','X1',.4,'EVERY BIG GAME DOES THIS TO YOUR PHONE',None),('c2','X2',.35,'IT BURNS.','BURNS.'),('c3','X2',1.6,'IT STUTTERS.','STUTTERS.'),('c4','X2',2.95,'IT GIVES UP.','UP.'),
+('m1','lights',.1,'SO WE CHANGED THE RULES','RULES'),('q2','X3',.15,'WHAT IF YOUR PHONE NEVER DID THE HARD WORK?','NEVER'),('m2','X3',3.0,'READY BEFORE YOU PRESS PLAY','READY'),('m3','X3',5.9,'YOUR PHONE JUST PLAYS','PLAYS'),('p1','t9',.2,"HERE'S THE PROOF: SALTLINE",'SALTLINE'),('d1','X5',.0,'SAME PHONE. SAME ROAD.',None),('d2','X5',1.75,None,None),('d3','X5',4.45,None,None),('e1','X6',.35,'20 MINUTES STRAIGHT','20'),('e2','X6',2.3,'ABOUT 120 FRAMES, EVERY SECOND','120'),('f4','X6',5.0,'AND IT STAYED COOL','COOL'),
+('s1','X4',.2,'AND STORAGE?',None),('s2','X4',1.6,'YOUR GAMES WILL LIVE IN YOUR OWN PRIVATE SPACE AND FLOW IN AS YOU PLAY','PRIVATE'),('q3','t1',.05,'BUT HERE\'S THE CRAZY PART','CRAZY'),('q4','t1',1.75,'WHAT IF I TOLD YOU: YOU DON\'T NEED A CONSOLE?','CONSOLE?'),('b1','X13',.15,'NO CONSOLE. NO PC. NO CLOUD.',None),('b2','X13',2.95,'JUST THE CHIP IN YOUR POCKET','POCKET'),('w2','turn',.5,'GAMES THIS BIG WERE NEVER MADE FOR A PHONE',None),('w3','X10',.15,'UNTIL NOW.','NOW.'),('w1','X11',2.5,'A WHOLE WORLD, INSIDE YOUR PHONE','WORLD,'),('g1','X7',.25,None,None),('g2','X7',1.8,'A WHOLE CONSOLE. MADE OF SOFTWARE. FOR YOUR IPHONE.','SOFTWARE.'),('h2','t8',.75,'AND SALTLINE IS ONLY THE FIRST','FIRST'),('j1','t2',.4,'SO HOW DOES IT REALLY WORK?',None),('k2','end',.45,None,None),('z1','end',2.75,None,None)]
 VT=[(l,AT[s]+o,w,c) for l,s,o,w,c in VO]
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='times': print(json.dumps(dict(end=END,at=AT,vo=[(l,round(a,2)) for l,a,_,_ in VT]))); sys.exit()
 def cap(t,c):
@@ -51,7 +51,7 @@ def at(t,cl={}):
     n,a,b,sp=next((x for x in SC if x[1]<=t<x[2]),SC[-1]); q=t-a; f=np.zeros((H,W,3),np.uint8)
     if n not in cl: cl.clear(); cl[n]=Clip(n) if n in CL else Seq(EX+n+'_*.jpg',FRN[n]) if n in FRN else None
     c=cl[n]
-    if n in CL: u=q/(b-a); f=grade(frame(c.at(min(int(round(q*FPS))+40,c.n-1)),1.02+.10*u,.95 if n=='t6' else .5,.6 if n=='t6' else .5),1.0,.62 if n=='t2' else 1.0)
+    if n in CL: u=q/(b-a); f=grade(frame(c.at(min(int(round(q*FPS))+(110 if n=='turn' else 40),c.n-1)),1.02+.10*u,.95 if n=='t6' else .5,.6 if n=='t6' else .5),1.0,.62 if n=='t2' else 1.0)
     elif n in FRN:
         im=c.at(int(q*sp*30+1e-6))
         if 0:
@@ -60,11 +60,11 @@ def at(t,cl={}):
             if n=='A': f=(f*ease(q/.35)).astype(np.uint8)
         else:
             f=full(im)
-            if n=='X11': f=(f*1.0).astype(np.uint8)
+            if n=='X11': g=f.astype(np.float32); b=cv2.GaussianBlur(cv2.resize(np.maximum(0,g-150),(480,270),interpolation=cv2.INTER_AREA),(0,0),9); f=np.clip(g+cv2.resize(b,(W,H))*.42,0,255).astype(np.uint8)
             if n=='X6': f=over(f,REC[1],1018,ease((q-5.0)/.3)*.85)
             if n=='X4' and q>6.0: P2.text(f,1330,104,'Your own private space','InterDisplay-SemiBold',40,(150,200,255),ease((q-6.0)/.3),mid=True)
-    elif n=='end': f=over(f,P3,440,ease((q-.40)/.12)*(1-ease((q-1.9)/.25))); f=over(f,LG,330,ease((q-2.3)/.25)*(1-ease((q-7.1)/.35))); f=over(f,CR,600,ease((q-2.6)/.3)*(1-ease((q-7.1)/.35)))
-    if n in('t5','t6','t7','t9','t1') and q<.05: f=np.clip(f.astype(np.float32)+70*(1-q/.05),0,255).astype(np.uint8)
+    elif n=='end': f=over(f,P3,440,ease((q-.40)/.12)*(1-ease((q-1.9)/.25))); f=over(f,LG,330,ease((q-2.3)/.25)*(1-ease((q-8.2)/.35))); f=over(f,CR,600,ease((q-2.6)/.3)*(1-ease((q-8.2)/.35)))
+    if n in('t5','t6','t7','t9','t1','lights','turn') and q<.05: f=np.clip(f.astype(np.float32)+70*(1-q/.05),0,255).astype(np.uint8)
     if n=='t9': f=over(f,REC[0],1012,ease((q-.3)/.25)*.9)
     for a_,b_,g in TG:
         if a_<=t<b_: k=ease((t-a_)/.22)*(1-ease((t-b_+.2)/.2)); f=over(f,g[:,:W-60],36,k,int(60-50*(1-ease((t-a_)/.3))))
