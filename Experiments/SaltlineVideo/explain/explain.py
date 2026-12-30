@@ -164,9 +164,10 @@ if PART=='X6':        # along the twenty minutes that were measured on the phone
         if n<2: return
         me=bpy.data.meshes.new('c'); me.from_pydata(v,[],f); me.materials.append(o.data.materials[0]); a_=me.attributes.new('a','FLOAT','POINT'); a_.data.foreach_set('value',al); old=o.data; o.data=me; bpy.data.meshes.remove(old)
     gm=emi('grid',(.4,.5,.7),.35); tmw=emi('tw',(.8,.87,1),1.5)
+    nums=[]
     for v in(60,90,120):
         bpy.ops.mesh.primitive_cube_add(size=1,location=(75,8,Z(v))); q=bpy.context.object; q.scale=(150,.03,.05); q.data.materials.append(gm)
-        for x in(0,30,60,90,120): o=text3(str(v),2.4,.04,tmw,0,fn='InterDisplay-Bold.otf'); o.location=(x+5,8,Z(v)+.35)
+        for x in(0,30,60,90,120): o=text3(str(v),2.4,.04,tmw,0,fn='InterDisplay-Bold.otf'); o.location=(x+5,8,Z(v)+.35); nums.append(o)
     for m_ in(0,5,10,15,20): bpy.ops.mesh.primitive_cube_add(size=1,location=(m_*7.5,0,.03)); q=bpy.context.object; q.scale=(.07,22,.03); q.data.materials.append(gm); o=text3('%d min'%m_,4.2,.04,tmw,0,al='LEFT',fn='InterDisplay-Bold.otf'); o.rotation_euler=(0,0,0); o.location=(m_*7.5+.8,-13.5,.06)
     hb=emi('hb',(.5,.75,1),30); ho=emi('ho',(1,.5,.2),30); bs=[]
     for m_ in(hb,ho): bpy.ops.mesh.primitive_uv_sphere_add(radius=.42,segments=32,ring_count=16); q=bpy.context.object; q.data.materials.append(m_); bs.append(q)
@@ -176,6 +177,7 @@ if PART=='X6':        # along the twenty minutes that were measured on the phone
         g=min(1,max(0,(t-.15)/4.6)); g=g*g*(3-2*g)*.35+g*.65; n=max(2,int(g*(len(Pn)-1))+1)
         for c_,P,b,l_ in((ln,Pn,bs[0],pl[0]),(lo,Po,bs[1],pl[1])): i=min(len(P)-1,g*(len(P)-1)); j=int(i); u=i-j; a_=V(P[j]); b_=V(P[min(j+1,len(P)-1)]); h=a_+(b_-a_)*u; c_.data.bevel_factor_end=max(.0005,i/(len(P)-1)); b.location=h; l_.location=h+V((0,-1.5,0))
         LA.location=V(bs[0].location)+V((1.6,-1,1.2)); LB.location=V(bs[1].location)+V((1.6,-6,-4.2)); LB.location.z=max(3,min(LB.location.z,14)); curt(cn_,Pn,n); curt(co_,Po,n); hx=g*150; e_=ease((t-4.55)/1.5)
+        for o in nums: k_=ease((hx-o.location.x-4)/7); o.scale=(max(.001,k_),)*3; o.hide_render=k_<=.002      # a number comes once the line has passed it: never under a name
         c=V((hx-17+kf(t,(0,-4),(1.5,0)),-33+t*1.2,20+1.2*math.sin(t*1.1)))*(1-e_)+V((82,-172,46))*e_; l=V((hx+3,1,14.6))*(1-e_)+V((82,2,12.5))*e_; look(c+handshake(t,.35,1.8),l,30,None)
 if PART in('X7','X8'):
     NM='HALLOW' if PART=='X7' else 'SHADOWFALL'
