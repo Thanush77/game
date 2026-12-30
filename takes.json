@@ -1,0 +1,128 @@
+[
+{
+"voice": "cb-mo-2",
+"line": "i1b",
+"text": "It starts with a simple idea.",
+"file": "cb-mo-2-i1b.flac",
+"sec": 1.66,
+"heard": "It starts with a simple idea.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "j1b",
+"text": "How it works: that's part two.",
+"file": "cb-mo-2-j1b.flac",
+"sec": 1.726,
+"heard": "how it works, that's part two.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "m1",
+"text": "It was built to remove two limits.",
+"file": "cb-mo-2-m1.flac",
+"sec": 2.347,
+"heard": "it was built to remove two limits.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "o1",
+"text": "This was played, and recorded, on an iPhone.",
+"file": "cb-mo-2-o1.flac",
+"sec": 2.708,
+"heard": "This was played and recorded on an iPhone.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "o1b",
+"text": "Everything you see here was played, and recorded, on an iPhone.",
+"file": "cb-mo-2-o1b.flac",
+"sec": 3.485,
+"heard": "Everything you see here was played and recorded on an iPhone.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "o2",
+"text": "Modern, high-end graphics, at a smooth one hundred and twenty frames per second.",
+"file": "cb-mo-2-o2.flac",
+"sec": 4.758,
+"heard": "modern high-end graphics at a smooth 120 frames per second.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "o2b",
+"text": "High-end graphics. A smooth one hundred and twenty frames per second.",
+"file": "cb-mo-2-o2b.flac",
+"sec": 3.947,
+"heard": "high-end graphics, a smooth 120 frames per second.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "p2",
+"text": "Our own game, built to prove the idea.",
+"file": "cb-mo-2-p2.flac",
+"sec": 2.453,
+"heard": "our own game, built to prove the idea.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "q3",
+"text": "Using less than a quarter of the phone's graphics power.",
+"file": "cb-mo-2-q3.flac",
+"sec": 2.827,
+"heard": "using less than a quarter of the phone's graphics power.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "q3b",
+"text": "On less than a quarter of the phone's graphics chip.",
+"file": "cb-mo-2-q3b.flac",
+"sec": 2.27,
+"heard": "on less than a quarter of the phone's graphics chip.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "v1",
+"text": "For now, it runs on one phone: the iPhone seventeen Pro Max.",
+"file": "cb-mo-2-v1.flac",
+"sec": 4.685,
+"heard": "For now, it runs on one phone, the iPhone 17 Pro Max.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "v1b",
+"text": "Today, it runs on the iPhone seventeen Pro Max.",
+"file": "cb-mo-2-v1b.flac",
+"sec": 3.42,
+"heard": "Today it runs on the iPhone 17 Pro Max.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "x3",
+"text": "Both with modern, high-end graphics.",
+"file": "cb-mo-2-x3.flac",
+"sec": 2.515,
+"heard": "both with modern, high-end graphics.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-2",
+"line": "x3c",
+"text": "Each with the detail of a modern, high-end game.",
+"file": "cb-mo-2-x3c.flac",
+"sec": 2.877,
+"heard": "each with the detail of a modern, high-end game.",
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+}
+]
