@@ -336,12 +336,12 @@ if PART=='X12':       # what comes next: a giant city, then a world of mountains
             on=ease((t-1.0)/.8)*a_; pos=np.zeros((nT,3)); p_=(tp+ts*t*.085)%1
             for i,xx in enumerate(XS): k_=tl==i; pos[k_]=np.stack([np.full(k_.sum(),xx)+np.sign(ts[k_])*.07,-3.1+6.2*p_[k_],np.full(k_.sum(),ZB+.12)],1)
             for i,yy in enumerate(YS): k_=tl==len(XS)+i; pos[k_]=np.stack([-7.3+14.6*p_[k_],np.full(k_.sum(),yy)-np.sign(ts[k_])*.07,np.full(k_.sum(),ZB+.12)],1)
-            quads(tr_,pos,np.full(nT,.026),np.where((ts>0)[:,None],[[1,.86,.6]],[[1,.06,.03]])*on); smoke(sm,t+1,0,1,ZB,9,.05,1.5,5,3)
+            quads(tr_,pos if on>.02 else pos*0-90,np.full(nT,.026),np.where((ts>0)[:,None],[[1,.86,.6]],[[1,.06,.03]])*on); smoke(sm,t+1,0,1,ZB,9,.05,1.5,5,3)
             key.data.energy=9000; key.data.color=(.45,.62,1); rm.data.color=(.35,.55,1); rm.data.energy=26000; s2.data.energy=9000
             c=V((kf(t,(0,-11.5),(3.9,1.5)),kf(t,(0,-8.6),(3.9,-14.8)),kf(t,(0,2.3),(3.9,5.4)))); l=V((kf(t,(0,.6),(3.9,.5)),.2,kf(t,(0,2.6),(3.9,2.7)))); ln=30
         else:
             u=max(0,b_/1.25); s_=max(.002,1-math.exp(-u*4.6)*math.cos(u*4)); mt.scale=(1,1,s_); sd.scale=(ease((b_-.35)/.9),)*3; P_(sun).inputs['Emission Strength'].default_value=5*ease((b_-.35)/.9); p=E0+EV*b_+np.sin(E0*3+t*1.4)*.12; p[:,2]=np.mod(p[:,2],7)+ZB; tw=(.4+.6*np.abs(np.sin(E0[:,:1]*9+t*3))); ld=ease((b_-.9)/.5)
-            quads(em_,np.concatenate([p,LN*np.array([1,1,s_])+np.array([0,0,ZB])]),np.concatenate([np.full(nE,.017),np.full(len(LN),.040)]),np.concatenate([np.tile([[1,.42,.12]],(nE,1))*tw,np.tile([[1,.5,.16]],(len(LN),1))*1.6*ld])); smoke(sm,t*.5+1,0,1.2,ZB+.35,9.5,.34*ease((b_-.5)/1.0),1.6,5,3.0)
+            quads(em_,np.concatenate([p,(LN*np.array([1,1,s_])+np.array([0,0,ZB])) if ld>.02 else LN*0-90]),np.concatenate([np.full(nE,.017),np.full(len(LN),.040)]),np.concatenate([np.tile([[1,.42,.12]],(nE,1))*tw,np.tile([[1,.5,.16]],(len(LN),1))*1.6*ld])); smoke(sm,t*.5+1,0,1.2,ZB+.35,9.5,.34*ease((b_-.5)/1.0),1.6,5,3.0)
             key.data.color=(1,.62,.40); key.data.energy=5200; rm.data.color=(1,.35,.14); rm.data.energy=52000; s2.data.energy=12000
             c=V((kf(b_,(0,3.6),(4.3,-3.4)),kf(b_,(0,-9.8),(4.3,-13.6)),kf(b_,(0,2.2),(4.3,3.6)))); l=V((kf(b_,(0,-1.0),(4.3,-.5)),0,kf(b_,(0,2.9),(4.3,3.2)))); ln=30
         look(c+handshake(t,.05+.5*math.exp(-max(0,t-TS-.2)*6)*(t>TS+.2),1.6),l,ln,(c-V((l[0],-.6,2.5))).length,8)
