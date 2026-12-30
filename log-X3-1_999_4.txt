@@ -1,0 +1,40 @@
+DONE X3 165 83.5 s
+Time: 01:17.51 (Saving: 00:00.08)
+DONE X3 169 77.5 s
+Time: 01:07.43 (Saving: 00:00.08)
+DONE X3 173 67.5 s
+Time: 01:10.81 (Saving: 00:00.09)
+DONE X3 177 70.8 s
+Time: 01:10.72 (Saving: 00:00.08)
+DONE X3 181 70.7 s
+Time: 01:10.67 (Saving: 00:00.08)
+DONE X3 185 70.7 s
+Time: 01:10.50 (Saving: 00:00.09)
+DONE X3 189 70.5 s
+Time: 01:10.53 (Saving: 00:00.08)
+DONE X3 193 70.5 s
+Time: 01:10.65 (Saving: 00:00.08)
+DONE X3 197 70.7 s
+Time: 01:10.74 (Saving: 00:00.08)
+DONE X3 201 70.8 s
+Time: 01:11.19 (Saving: 00:00.10)
+DONE X3 205 71.2 s
+Time: 01:11.12 (Saving: 00:00.08)
+DONE X3 209 71.1 s
+Time: 01:11.14 (Saving: 00:00.08)
+DONE X3 213 71.2 s
+Time: 01:10.81 (Saving: 00:00.08)
+DONE X3 217 70.8 s
+Time: 01:10.52 (Saving: 00:00.08)
+DONE X3 221 70.5 s
+Time: 01:10.22 (Saving: 00:00.08)
+DONE X3 225 70.2 s
+Time: 01:10.24 (Saving: 00:00.08)
+DONE X3 229 70.3 s
+Time: 01:09.73 (Saving: 00:00.08)
+DONE X3 233 69.7 s
+Time: 01:10.22 (Saving: 00:00.09)
+DONE X3 237 70.2 s
+Time: 01:10.27 (Saving: 00:00.08)
+DONE X3 241 70.3 s
+Blender quit

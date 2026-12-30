@@ -1,0 +1,40 @@
+DONE X4 191 48.3 s
+Time: 00:47.52 (Saving: 00:00.05)
+DONE X4 195 47.5 s
+Time: 00:43.18 (Saving: 00:00.06)
+DONE X4 199 43.2 s
+Time: 00:46.23 (Saving: 00:00.07)
+DONE X4 203 46.2 s
+Time: 00:53.08 (Saving: 00:00.06)
+DONE X4 207 53.1 s
+Time: 00:51.86 (Saving: 00:00.06)
+DONE X4 211 51.9 s
+Time: 00:51.43 (Saving: 00:00.06)
+DONE X4 215 51.4 s
+Time: 00:50.88 (Saving: 00:00.06)
+DONE X4 219 50.9 s
+Time: 00:50.85 (Saving: 00:00.07)
+DONE X4 223 50.9 s
+Time: 00:52.43 (Saving: 00:00.06)
+DONE X4 227 52.4 s
+Time: 00:51.75 (Saving: 00:00.06)
+DONE X4 231 51.8 s
+Time: 00:50.74 (Saving: 00:00.07)
+DONE X4 235 50.8 s
+Time: 00:52.01 (Saving: 00:00.06)
+DONE X4 239 52.0 s
+Time: 00:53.19 (Saving: 00:00.06)
+DONE X4 243 53.2 s
+Time: 00:52.64 (Saving: 00:00.06)
+DONE X4 247 52.7 s
+Time: 00:52.02 (Saving: 00:00.06)
+DONE X4 251 52.0 s
+Time: 00:52.24 (Saving: 00:00.06)
+DONE X4 255 52.3 s
+Time: 00:51.08 (Saving: 00:00.06)
+DONE X4 259 51.1 s
+Time: 00:49.83 (Saving: 00:00.07)
+DONE X4 263 49.8 s
+Time: 00:50.16 (Saving: 00:00.06)
+DONE X4 267 50.2 s
+Blender quit

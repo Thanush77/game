@@ -1,0 +1,40 @@
+DONE X1 13 145.0 s
+Time: 02:30.22 (Saving: 00:00.09)
+DONE X1 18 150.2 s
+Time: 02:32.87 (Saving: 00:00.09)
+DONE X1 23 152.9 s
+Time: 02:31.86 (Saving: 00:00.09)
+DONE X1 28 151.9 s
+Time: 02:27.41 (Saving: 00:00.09)
+DONE X1 33 147.4 s
+Time: 02:26.77 (Saving: 00:00.09)
+DONE X1 38 146.8 s
+Time: 02:26.30 (Saving: 00:00.09)
+DONE X1 43 146.3 s
+Time: 02:34.58 (Saving: 00:00.09)
+DONE X1 48 154.6 s
+Time: 02:35.74 (Saving: 00:00.11)
+DONE X1 53 155.7 s
+Time: 02:45.81 (Saving: 00:00.09)
+DONE X1 58 165.8 s
+Time: 02:50.09 (Saving: 00:00.09)
+DONE X1 63 170.1 s
+Time: 02:52.64 (Saving: 00:00.09)
+DONE X1 68 172.6 s
+Time: 02:58.12 (Saving: 00:00.09)
+DONE X1 73 178.1 s
+Time: 03:02.55 (Saving: 00:00.09)
+DONE X1 78 182.6 s
+Time: 03:09.41 (Saving: 00:00.09)
+DONE X1 83 189.4 s
+Time: 03:11.48 (Saving: 00:00.09)
+DONE X1 88 191.5 s
+Time: 03:00.07 (Saving: 00:00.09)
+DONE X1 93 180.1 s
+Time: 02:52.14 (Saving: 00:00.09)
+DONE X1 98 172.2 s
+Time: 02:54.31 (Saving: 00:00.09)
+DONE X1 103 174.3 s
+Time: 03:00.18 (Saving: 00:00.09)
+DONE X1 108 180.2 s
+Blender quit
