@@ -1,0 +1,57 @@
+STEP p10_ground 0.5
+STEP p15_ocean 0.0
+STEP geometry 0.3
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 13.8
+STEP p34_jungle 0.0
+STEP scatter 1.1
+STEP p35_palms 0.0
+STEP p36_plants 5.9
+STEP p37_plantmesh 0.0
+STEP place 0.3
+STEP p38_place 0.0
+STEP p39_litter 0.0
+STEP car 25.4
+STEP p40_car 0.0
+STEP life 1798634355.7
+STEP p41_life 0.0
+STEP alive 0.0
+STEP p42_alive 0.0
+STEP p50_sky 1.4
+STEP sky 11.1
+STEP p55_far 0.0
+STEP far_islets 1.2
+STEP far_built 0.2
+STEP far_life 0.2
+STEP p56_farlife 0.0
+STEP shallows 2.7
+STEP p57_shallows 0.0
+STEP sea core 39.4
+STEP p57s_seacore 0.0
+STEP seathings 0.2
+STEP p58_seathings 0.0
+STEP wind 0.3
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+CINE C frames 113 air pieces left out 1
+STEP cine_C_0003 123.2
+STEP cine_C_0010 86.5
+STEP cine_C_0017 85.6
+STEP cine_C_0024 87.2
+STEP cine_C_0031 88.9
+STEP cine_C_0038 90.4
+STEP cine_C_0045 91.0
+STEP cine_C_0052 95.2
+STEP cine_C_0059 93.5
+STEP cine_C_0066 99.3
+STEP cine_C_0073 107.5
+STEP cine_C_0080 109.5
+STEP cine_C_0087 103.7
+STEP cine_C_0094 104.5
+STEP cine_C_0101 107.3
+STEP cine_C_0108 104.2
+DONE cine
