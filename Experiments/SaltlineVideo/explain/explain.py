@@ -290,11 +290,11 @@ if PART=='X12':       # what comes next: a giant city, then a world of mountains
     for ix in range(26):
         for iy in range(11):
             if ix%4==3 or iy%4==3: continue
-            x=-7.15+ix*.572; y=-2.86+iy*.572; dd=math.hypot((x-1.0)/6.4,(y-.5)/3.2); H=.35+4.9*max(0,1-dd)**1.5*r2.uniform(.45,1.15)+r2.uniform(0,.8); w1,w2=r2.uniform(.36,.50),r2.uniform(.36,.50); V_=[];F_=[]
-            for zz,k_ in ((0,1),(H*.72,1),(H*.72,.76),(H,.76)): V_+=[(-w1/2*k_,-w2/2*k_,zz),(w1/2*k_,-w2/2*k_,zz),(w1/2*k_,w2/2*k_,zz),(-w1/2*k_,w2/2*k_,zz)]
+            x=-7.15+ix*.572; y=-2.86+iy*.572; dd=math.hypot((x-1.0)/6.4,(y-.5)/3.2); bh=.35+4.9*max(0,1-dd)**1.5*r2.uniform(.45,1.15)+r2.uniform(0,.8); w1,w2=r2.uniform(.36,.50),r2.uniform(.36,.50); V_=[];F_=[]
+            for zz,k_ in ((0,1),(bh*.72,1),(bh*.72,.76),(bh,.76)): V_+=[(-w1/2*k_,-w2/2*k_,zz),(w1/2*k_,-w2/2*k_,zz),(w1/2*k_,w2/2*k_,zz),(-w1/2*k_,w2/2*k_,zz)]
             for k_ in range(3): F_+=[(4*k_+i,4*k_+(i+1)%4,4*k_+4+(i+1)%4,4*k_+4+i) for i in range(4)]
-            F_.append((12,13,14,15)); me=bpy.data.meshes.new('b'); me.from_pydata(V_,[],F_); me.materials.append(bm_); o=obj('b',me,cty); o.location=(x,y,.06); BL.append((o,.12+dd*.75+r2.uniform(0,.25),H))
-            if H>3.6: bpy.ops.mesh.primitive_uv_sphere_add(radius=.045,segments=10,ring_count=6); q=bpy.context.object; q.data.materials.append(mat('bc%d_%d'%(ix,iy),(.1,0,0),.4,0,(1,.05,.03),40)); q.parent=o; q.location=(0,0,H+.05)
+            F_.append((12,13,14,15)); me=bpy.data.meshes.new('b'); me.from_pydata(V_,[],F_); me.materials.append(bm_); o=obj('b',me,cty); o.location=(x,y,.06); BL.append((o,.12+dd*.75+r2.uniform(0,.25),bh))
+            if bh>3.6: bpy.ops.mesh.primitive_uv_sphere_add(radius=.045,segments=10,ring_count=6); q=bpy.context.object; q.data.materials.append(mat('bc%d_%d'%(ix,iy),(.1,0,0),.4,0,(1,.05,.03),40)); q.parent=o; q.location=(0,0,bh+.05)
     XS=[-7.15+(i*4+3)*.572 for i in range(6)]; YS=[-2.86+(i*4+3)*.572 for i in range(2)]+[-3.1,3.1]; nT=620; tl=rg.integers(0,len(XS)+len(YS),nT); tp=rg.random(nT); ts=rg.uniform(.8,1.7,nT)*np.where(rg.random(nT)<.5,1,-1); tr_,te=dots('traffic',6)
     # ---- the mountains
     mt=obj('mts',None); mt.location=(0,0,ZB); GX,GY=230,104; xs=np.linspace(-7.5,7.5,GX); ys=np.linspace(-3.22,3.22,GY); X,Y=np.meshgrid(xs,ys)
@@ -332,7 +332,7 @@ if PART=='X12':       # what comes next: a giant city, then a world of mountains
         ci=t<TS+.22; a_=1-ease((t-TS+.22)/.4); b_=t-TS-.05; [setattr(o,'hide_render',not ci) for o in [cty]+list(cty.children_recursive)]; [setattr(o,'hide_render',ci) for o in [mt]+list(mt.children_recursive)]; tr_.hide_render=not ci; em_.hide_render=ci
         P_(m).inputs['Emission Color'].default_value=(.10,.35,1,1) if ci else (1,.28,.06,1); P_(m).inputs['Emission Strength'].default_value=2.2+16*math.exp(-t*3.2)+22*math.exp(-abs(t-TS-.2)*8)
         if ci:
-            for o,d_,H in BL: u=max(0,(t-d_)/.95); s_=0 if u<=0 else 1-math.exp(-u*5)*math.cos(u*7.5); o.scale=(1,1,max(.001,s_*a_))
+            for o,d_,bh in BL: u=max(0,(t-d_)/.95); s_=0 if u<=0 else 1-math.exp(-u*5)*math.cos(u*7.5); o.scale=(1,1,max(.001,s_*a_))
             on=ease((t-1.0)/.8)*a_; pos=np.zeros((nT,3)); p_=(tp+ts*t*.085)%1
             for i,xx in enumerate(XS): k_=tl==i; pos[k_]=np.stack([np.full(k_.sum(),xx)+np.sign(ts[k_])*.07,-3.1+6.2*p_[k_],np.full(k_.sum(),ZB+.12)],1)
             for i,yy in enumerate(YS): k_=tl==len(XS)+i; pos[k_]=np.stack([-7.3+14.6*p_[k_],np.full(k_.sum(),yy)-np.sign(ts[k_])*.07,np.full(k_.sum(),ZB+.12)],1)
