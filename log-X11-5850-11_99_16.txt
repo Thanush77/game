@@ -1,0 +1,52 @@
+STEP p10_ground 0.9
+STEP p15_ocean 0.0
+STEP geometry 0.5
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 11.7
+STEP p34_jungle 0.0
+STEP scatter 2.1
+STEP p35_palms 0.0
+STEP p36_plants 11.2
+STEP p37_plantmesh 0.0
+STEP place 0.4
+STEP p38_place 0.0
+STEP p39_litter 0.0
+STEP car 9.1
+STEP p40_car 0.0
+STEP life 1798631428.0
+STEP p41_life 0.0
+STEP alive 0.0
+STEP p42_alive 0.0
+STEP p50_sky 2.2
+STEP sky 16.7
+STEP p55_far 0.0
+STEP far_islets 2.0
+STEP far_built 0.4
+STEP far_life 0.3
+STEP p56_farlife 0.0
+STEP shallows 2.3
+STEP p57_shallows 0.0
+STEP sea core 43.4
+STEP p57s_seacore 0.0
+STEP seathings 0.3
+STEP p58_seathings 0.0
+STEP wind 0.4
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+DIO hidden 121 of 660
+DIO materials cut 213
+STEP dio_0011 252.6
+STEP dio_0027 248.5
+STEP dio_0043 236.9
+STEP dio_0059 293.9
+STEP dio_0075 234.4
+STEP dio_0091 177.9
+STEP dio_0107 175.5
+STEP dio_0123 173.8
+STEP dio_0139 171.2
+STEP dio_0155 167.4
+DONE dio
