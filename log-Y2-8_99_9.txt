@@ -1,0 +1,40 @@
+DONE Y2 404 29.1 s
+Time: 00:31.13 (Saving: 00:00.05)
+DONE Y2 413 31.2 s
+Time: 00:33.79 (Saving: 00:00.05)
+DONE Y2 422 33.8 s
+Time: 00:35.69 (Saving: 00:00.05)
+DONE Y2 431 35.7 s
+Time: 00:37.77 (Saving: 00:00.05)
+DONE Y2 440 37.8 s
+Time: 00:38.63 (Saving: 00:00.05)
+DONE Y2 449 38.7 s
+Time: 00:39.34 (Saving: 00:00.05)
+DONE Y2 458 39.4 s
+Time: 00:39.44 (Saving: 00:00.05)
+DONE Y2 467 39.5 s
+Time: 00:39.90 (Saving: 00:00.05)
+DONE Y2 476 39.9 s
+Time: 00:40.55 (Saving: 00:00.06)
+DONE Y2 485 40.6 s
+Time: 00:40.27 (Saving: 00:00.05)
+DONE Y2 494 40.3 s
+Time: 00:40.57 (Saving: 00:00.05)
+DONE Y2 503 40.6 s
+Time: 00:41.37 (Saving: 00:00.05)
+DONE Y2 512 41.4 s
+Time: 00:42.64 (Saving: 00:00.06)
+DONE Y2 521 42.7 s
+Time: 00:47.49 (Saving: 00:00.05)
+DONE Y2 530 47.5 s
+Time: 00:49.75 (Saving: 00:00.06)
+DONE Y2 539 49.8 s
+Time: 00:49.76 (Saving: 00:00.06)
+DONE Y2 548 49.8 s
+Time: 00:48.99 (Saving: 00:00.06)
+DONE Y2 557 49.0 s
+Time: 00:48.73 (Saving: 00:00.05)
+DONE Y2 566 48.8 s
+Time: 00:48.66 (Saving: 00:00.05)
+DONE Y2 575 48.7 s
+Blender quit

@@ -1,0 +1,40 @@
+DONE Y1 248 106.9 s
+Time: 01:49.47 (Saving: 00:00.09)
+DONE Y1 257 109.5 s
+Time: 01:51.95 (Saving: 00:00.09)
+DONE Y1 266 112.0 s
+Time: 01:53.38 (Saving: 00:00.09)
+DONE Y1 275 113.4 s
+Time: 01:53.79 (Saving: 00:00.09)
+DONE Y1 284 113.8 s
+Time: 01:54.55 (Saving: 00:00.09)
+DONE Y1 293 114.6 s
+Time: 01:50.28 (Saving: 00:00.09)
+DONE Y1 302 110.3 s
+Time: 02:16.54 (Saving: 00:00.09)
+DONE Y1 311 136.6 s
+Time: 02:11.89 (Saving: 00:00.09)
+DONE Y1 320 131.9 s
+Time: 02:12.59 (Saving: 00:00.09)
+DONE Y1 329 132.6 s
+Time: 02:17.74 (Saving: 00:00.09)
+DONE Y1 338 137.8 s
+Time: 02:21.70 (Saving: 00:00.09)
+DONE Y1 347 141.7 s
+Time: 02:33.65 (Saving: 00:00.09)
+DONE Y1 356 153.7 s
+Time: 02:33.34 (Saving: 00:00.09)
+DONE Y1 365 153.4 s
+Time: 02:28.84 (Saving: 00:00.09)
+DONE Y1 374 148.9 s
+Time: 02:08.67 (Saving: 00:00.09)
+DONE Y1 383 128.7 s
+Time: 02:09.41 (Saving: 00:00.09)
+DONE Y1 392 129.4 s
+Time: 02:09.11 (Saving: 00:00.09)
+DONE Y1 401 129.1 s
+Time: 02:12.14 (Saving: 00:00.09)
+DONE Y1 410 132.2 s
+Time: 02:12.28 (Saving: 00:00.09)
+DONE Y1 419 132.3 s
+Blender quit
