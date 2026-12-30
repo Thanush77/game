@@ -57,6 +57,21 @@ def keyobj(o,fun):
 yaw=lambda d:Q((0,0,1),rad(d))
 
 def gait(t,k=1): return math.sin(t*6.283*k)
+# ---------- the city: "Modern City Block", turned so that the side street runs along +Y from his feet
+JX,JY,JR=-50.2,-189.4,rad(-39.5); ct=load(A+'/block.glb','city'); ct['root'].scale=(.01,)*3; ct['root'].rotation_euler=(0,0,JR); cR=M.Rotation(JR,3,'Z'); v0=cR@V((JX,JY,0)); ct['root'].location=(-v0.x,-v0.y,0); bpy.context.view_layer.update()
+for o in ct['mesh']:
+    if (o.matrix_world@V(o.bound_box[0])-(cR@V((150,-20,0))+ct['root'].location)).length<70 and max((o.matrix_world@V(b)).x for b in o.bound_box)-min((o.matrix_world@V(b)).x for b in o.bound_box)<45: o.hide_render=True
+dg=bpy.context.evaluated_depsgraph_get()
+def gray(x,y,top=4.0): h=S.ray_cast(dg,V((x,y,top)),V((0,0,-1))); return h[1].z if h[0] else 0.0
+G0=gray(0,0); ct['root'].location.z-=G0; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); GX0,GY0,GST=-32,-26,.4; GZ=np.array([[gray(GX0+i*GST,GY0+j*GST) for i in range(160)] for j in range(210)]); GZ[GZ>3.2]=0
+def gz(x,y): u=min(158.9,max(0,(x-GX0)/GST)); v=min(208.9,max(0,(y-GY0)/GST)); i,j=int(u),int(v); u-=i; v-=j; return float((GZ[j,i]*(1-u)+GZ[j,i+1]*u)*(1-v)+(GZ[j+1,i]*(1-u)+GZ[j+1,i+1]*u)*v)
+def gsoft(x,y,r=.8): return sum(gz(x+a*r,y+b*r) for a in(-1,0,1) for b in(-1,0,1))/9
+print('ground',G0,[(x,y,round(gz(x,y),2)) for x,y in((0,5),(0,10),(0,20),(0,30),(3,5),(-3,5),(3,10),(-3,10),(0,-10))])
+for o in ct['mesh']:
+    for sl in o.material_slots:
+        m=sl.material
+        if not m or m.get('seen'): continue
+        m['seen']=1; P=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None); nm=next((l.from_node.image.name for l in m.node_tree.links if P and l.to_socket==P.inputs['Base Color'] and l.from_node.type=='TEX_IMAGE'),''); print('CITYMAT',m.name,nm,[l.to_socket.name for l in m.node_tree.links if l.to_node==P])
 # ---------- who does what, second by second. Everyone's own front is -Y; the hero is turned to look along +Y, the street the giant comes down
 HERO=dict(
  A=dict(clip='idle',time=lambda t:.3+t*.6,at=lambda t:(0,0,0),yaw=180,sword='low'),
@@ -64,7 +79,7 @@ HERO=dict(
  C=dict(clip='idle',time=lambda t:.2+t*.5,at=lambda t:(0,0,0),yaw=180,sword='low'),
  E=dict(clip='combo',time=lambda t:.15+t*1.14,at=lambda t:(-.2,kf(t,(0,1.6),(3.2,3.0)),0),yaw=180,sword='clip'),
  F=None,D=dict(clip='idleh',time=lambda t:t*.6,at=lambda t:(.9,-1.2,0),yaw=180,sword='low'),
- G=dict(clip='combo',time=lambda t:.60+t*.23,at=lambda t:(kf(t,(0,-1.2),(2.4,-.35)),kf(t,(0,4.2),(2.4,7.2)),kf(t,(0,3.3),(2.4,5.5))),yaw=180,sword='clip'))[SHOT]
+ G=dict(clip='combo',time=lambda t:1.08+t*.19,at=lambda t:(kf(t,(0,-1.4),(2.4,-.45)),kf(t,(0,3.4),(2.4,7.4)),kf(t,(0,3.0),(2.4,5.3))),yaw=180,sword='clip'))[SHOT]
 BOSS=dict(A=None,B=None,C=None,D=lambda t:(kf(t,(0,3.4),(2.4,1.2)),kf(t,(0,30),(2.4,17)),0),E=None,F=lambda t:(0,11,0),G=lambda t:(.6,12.4,0))[SHOT]; BZ=1.45
 def bossturn(t):
     if SHOT=='D': w=math.sin(t*5.2); return kf(t,(0,14),(1.3,10),(1.7,-8),(2.1,16)),4,kf(t,(0,0),(1.6,10),(2.0,-20)),kf(t,(0,4),(1.6,4),(1.95,30)),-26*w-14,-26,26*w-14,-26,9*w,-24*w,26*max(0,w),24*w,26*max(0,-w)
@@ -117,23 +132,31 @@ if HERO:
             if SHOT=='C' and n=='Head': r=Q((0,0,1),rad(kf(t,(0,-24),(.5,-24),(1.5,2))))@Q((1,0,0),rad(kf(t,(0,16),(.5,16),(1.5,-1))))@r
             if SHOT=='C' and n=='Neck': r=Q((0,0,1),rad(kf(t,(0,-10),(.5,-10),(1.5,0))))@r
             return r
-        d0=(xa.matrix_world@xa.pose.bones[MAP['Hips']].head)-rest(xa,MAP['Hips']); H0=H0 or d0.copy(); dv=V(((d0.x-H0.x)*(.6 if clip=='combo' else 1),(d0.y-H0.y)*(.6 if clip=='combo' else 0),d0.z))*rs; lo=ka.data.bones['Hips'].matrix_local.to_3x3().inverted()@dv; B.frame(fun,{'Hips':lo})
+        d0=(xa.matrix_world@xa.pose.bones[MAP['Hips']].head)-rest(xa,MAP['Hips']); H0=H0 or d0.copy(); dv=V(((d0.x-H0.x)*(.6 if clip=='combo' else 1),(d0.y-H0.y)*(.6 if clip=='combo' else 0),d0.z if clip=='combo' else d0.z-H0.z))*rs; lo=ka.data.bones['Hips'].matrix_local.to_3x3().inverted()@dv; B.frame(fun,{'Hips':lo})
         if lib_=='combo': P=pts(sw); m=P.mean(0); ev,ax=np.linalg.eigh(np.cov((P-m).T)); d=V(ax[:,2]); hd=xa.matrix_world@xa.pose.bones[MAP['RightHand']].head; SW.append((d if d.dot(V(m)-hd)>0 else -d,V(ax[:,1])))
         else: SW.append(({'low':V((-.30,-.36,-.88)),'drag':V((-.13,.80,-.60))}[HERO['sword']].normalized(),V((1,.1,0))))
     B.done('heroact')
     for o in X['objs']+[X['root']]: bpy.data.objects.remove(o)
+    rt=min(ka.data.bones[x+'ToeBase'].head_local.z for x in('Left','Right')); ZF=[]
+    for i in range(len(TS)):
+        S.frame_set(i-1); ZF.append(rt-min(min((ka.matrix_world@ka.pose.bones[x+'ToeBase'].head).z for x in('Left','Right')),min((ka.matrix_world@ka.pose.bones[x+'Foot'].head).z-ka.data.bones['LeftFoot'].head_local.z+rt for x in('Left','Right'))))
+    ZF=np.array(ZF); print('foot lift',ZF.min().round(3),ZF.max().round(3)); ZF=np.convolve(np.pad(ZF,3,'edge'),np.ones(7)/7,'valid') if clip!='combo' else np.full(len(ZF),np.median(ZF[:]) if 0 else float(np.clip(ZF.max(),-.3,.3)) if 0 else 0.0)
+    def hat(t): x,y,z=HERO['at'](t); i=min(max(t*FPS+1,0),len(ZF)-1.001); q=int(i); return V((x,y,z+gsoft(x,y,.4)+ZF[q]+(ZF[q+1]-ZF[q])*(i-q)))
     for i,(d,n) in enumerate(SW):
         S.frame_set(i-1); g=(ka.matrix_world@ka.pose.bones['RightHandMiddle1'].head)*.62+(ka.matrix_world@ka.pose.bones['RightHand'].head)*.38; kn=((ka.matrix_world@ka.pose.bones['RightHandMiddle2'].head)-(ka.matrix_world@ka.pose.bones['RightHandMiddle1'].head)); g=g+kn*.55; y=d.normalized(); x=(n-y*n.dot(y)).normalized()
         if path and x.dot(path[-1][2])<0: x=-x
         path.append((g,y,x))
-    HY=yaw(HERO['yaw']); keyobj(k,lambda t:(HERO['at'](t),HY,1))
+    HY=yaw(HERO['yaw']); keyobj(k,lambda t:(hat(t),HY,1))
 def beast(name,glb,at,turn,scale,fun,loopt=0):
     G=load(f'{A}/{glb}.glb',name); g=empty(name+'place'); G['root'].parent=g; ga=G['arm']; ln=ga.animation_data.action.frame_range[1]/FPS; BB=Baker(ga); G['turns']=0
     for t in TS: seek((t*1.3+loopt)%ln); BB.frame(fun(ga,t))
-    BB.done(name+'act'); lo=min(p.z for o in G['mesh'] for p in [o.matrix_world@V(b) for b in o.bound_box]); G['place']=g; keyobj(g,lambda t:(at(t),yaw(turn(t)),scale)); return G
+    BB.done(name+'act'); lo=min(p.z for o in G['mesh'] for p in [o.matrix_world@V(b) for b in o.bound_box]); G['place']=g; keyobj(g,lambda t:(V(at(t))+V((0,0,gsoft(*at(t)[:2],1.0))),yaw(turn(t)),scale)); return G
 if BOSS:
     def bf(ga,t):
-        r=bossturn(t); F=lambda n:find(ga,n); I={F('b_Spine_Middle01'):0,F('b_Neck'):1,F('b_Head'):2,F('b_Mouth_Lower'):3,F('b_UpperArm_Big_R'):4,F('b_LowerArm_Big_R'):5,F('b_UpperArm_Big_L'):6,F('b_LowerArm_Big_L'):7,F('b_UpperLeg_R'):9,F('b_LowerLeg_R'):10,F('b_UpperLeg_L'):11,F('b_LowerLeg_L'):12}; I.pop(None,None)
+        r=bossturn(t); F=lambda n:find(ga,n); I={F('b_Spine_Middle01'):0,F('b_Neck'):1,F('b_Head'):2,F('b_Mouth_Lower'):3,F('b_UpperArm_Big_R'):4,F('b_LowerArm_Big_R'):5,F('b_UpperArm_Big_L'):6,F('b_LowerArm_Big_L'):7,F('b_Thigh_R'):9,F('b_Thigh_L'):11}
+        for x,q_ in(('R',10),('L',12)): I[ga.data.bones[F('b_Thigh_'+x)].children[0].name]=q_
+        
+        I.pop(None,None)
         if t==TS[0]: print('BOSS',I,[b.name for b in ga.data.bones if 'eg' in b.name or 'high' in b.name or 'oot' in b.name])
         return lambda n,w:(Q((1,0,0),rad(r[I[n]]))@(Q((0,0,1),rad(r[8])) if I[n]==0 else Q())@w) if n in I else None
     G=beast('boss','solani',BOSS,lambda t:0,BZ,bf); ga=G['arm']
@@ -161,18 +184,6 @@ def meshobj(n,v,f,mat,smooth=False):
     if smooth: me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     return o
 
-# ---------- the city: "Modern City Block", turned so that the side street runs along +Y from his feet
-JX,JY,JR=-52.8,-191.5,rad(-39.5); ct=load(A+'/block.glb','city'); ct['root'].scale=(.01,)*3; ct['root'].rotation_euler=(0,0,JR); cR=M.Rotation(JR,3,'Z'); v0=cR@V((JX,JY,0)); ct['root'].location=(-v0.x,-v0.y,0); bpy.context.view_layer.update()
-for o in ct['mesh']:
-    if (o.matrix_world@V(o.bound_box[0])-(cR@V((150,-20,0))+ct['root'].location)).length<70 and max((o.matrix_world@V(b)).x for b in o.bound_box)-min((o.matrix_world@V(b)).x for b in o.bound_box)<45: o.hide_render=True
-dg=bpy.context.evaluated_depsgraph_get(); hidden_people=[o for o in C.objects if o.type in('MESH','CURVES') and o not in ct['mesh']]; [setattr(o,'hide_viewport',True) for o in hidden_people]; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get()
-def gz(x,y,top=3.0): h=S.ray_cast(dg,V((x,y,top)),V((0,0,-1))); return h[1].z if h[0] else 0.0
-G0=gz(0,0); ct['root'].location.z-=G0; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); print('ground',G0,'after',gz(0,0),[(x,y,round(gz(x,y),2)) for x,y in((0,5),(0,10),(0,20),(0,30),(5,5),(-5,5),(8,10),(-8,10),(0,-10),(0,-20))])
-for o in ct['mesh']:
-    for sl in o.material_slots:
-        m=sl.material
-        if not m or m.get('seen'): continue
-        m['seen']=1; P=next((n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None); nm=next((l.from_node.image.name for l in m.node_tree.links if P and l.to_socket==P.inputs['Base Color'] and l.from_node.type=='TEX_IMAGE'),''); print('CITYMAT',m.name,nm,[l.to_socket.name for l in m.node_tree.links if l.to_node==P])
 # asphalt close to the camera: a scanned road over the model's own, with its cracks and stains
 rnd=random.Random(5); LIB={}
 def lib(n):
@@ -200,14 +211,14 @@ for i in range(330):      # broken stone and grit on the road
 trees=lib('tree_small_02') or lib('island_tree_01')
 if os.path.exists(f'{A}/models/tree_small_02/tree_small_02.gltf'):
     l=load(f'{A}/models/tree_small_02/tree_small_02.gltf','tree0'); [setattr(o,'hide_render',True) for o in l['mesh']]
-    for x,y in[(11.5,14),(-11.8,12),(12.2,25),(-12.4,24),(12.8,37),(-13,38),(13.4,50),(-13.6,52),(14,-14),(-19,-9),(24,-22),(-30,-18)]:
+    for x,y in[(8.5,14),(-14.8,12),(9.2,25),(-15.4,24),(9.8,37),(-16,38),(10.4,50),(-16.6,52),(11,-14),(-22,-9),(21,-22),(-31,-18)]:
         z=gz(x,y); a_=rnd.uniform(0,6.3); s_=rnd.uniform(1.2,1.7)
         for o in l['mesh']: q=bpy.data.objects.new('tr',o.data); C.objects.link(q); q.matrix_world=M.Translation((x,y,z))@M.Rotation(a_,4,'Z')@M.Scale(s_,4)@o.matrix_world
 CARP=os.environ.get('CARP','')
 if CARP and os.path.exists(CARP):
-    l=load(CARP,'car0'); bb=[o.matrix_world@V(b) for o in l['mesh'] for b in o.bound_box]; ln_=max(p.x for p in bb)-min(p.x for p in bb); lw=max(p.y for p in bb)-min(p.y for p in bb); mz=min(p.z for p in bb); print('CAR size',ln_,lw,mz); ks=4.6/max(ln_,lw); l['root'].scale=(ks,)*3; l['root'].location=(6.6,9.5,gz(6.6,9.5)-mz*ks); l['root'].rotation_euler=(0,0,rad(12 if lw>ln_ else 102))
+    l=load(CARP,'car0'); bb=[o.matrix_world@V(b) for o in l['mesh'] for b in o.bound_box]; ln_=max(p.x for p in bb)-min(p.x for p in bb); lw=max(p.y for p in bb)-min(p.y for p in bb); mz=min(p.z for p in bb); print('CAR size',ln_,lw,mz); ks=4.6/max(ln_,lw); l['root'].scale=(ks,)*3; CXY=(4.9,10.5); ha=rad(-14); fd=V((math.sin(ha),-math.cos(ha),0)); z1=gsoft(CXY[0]+fd.x*1.4,CXY[1]+fd.y*1.4,.4); z2=gsoft(CXY[0]-fd.x*1.4,CXY[1]-fd.y*1.4,.4); l['root'].rotation_mode='QUATERNION'; l['root'].rotation_quaternion=yaw(math.degrees(ha))@Q((1,0,0),math.atan2(z1-z2,2.8))@(Q() if lw>ln_ else yaw(90)); l['root'].location=(*CXY,(z1+z2)/2-mz*ks)
 if os.path.exists(A+'/bike.glb'):
-    l=load(A+'/bike.glb','bike'); l['root'].scale=(.0063,)*3; l['root'].location=(-5.4,3.4,gz(-5.4,3.4)+.002); l['root'].rotation_euler=(0,rad(-9),rad(28))
+    l=load(A+'/bike.glb','bike'); l['root'].scale=(.0063,)*3; l['root'].location=(-6.6,2.2,gsoft(-6.6,2.2,.4)); l['root'].rotation_euler=(0,rad(-9),rad(28))
 # ---------- his sword: long, one edge, dark steel, a thin cold-blue line in it
 def blademesh(L=1.08,w=.030,th=.0065,curve=.045):
     v=[];f=[];n=40
@@ -224,19 +235,19 @@ if HERO:
     lv=[];lf=[]
     for sgn in(1,-1):
         for i in range(60): u=i/59*.86+.03; y=.13+1.08*u; cx=.045*(u*u-.25*u)*1.3+.0035+math.sin(u*37)*.0010+math.sin(u*91)*.0006; hw=.0009*(1-.6*u); z_=.0036*(1-.35*u)*sgn; b0=len(lv); lv+=[(cx-hw,y,z_),(cx+hw,y,z_)]; lf+=[(b0,b0+1,b0-1,b0-2)] if i else []
-    li=meshobj('line',lv,lf,glow('line',(.12,.38,1),26)); li.parent=he
+    li=meshobj('line',lv,lf,glow('line',(.12,.38,1),8)); li.parent=he
     gm,T,P=tree('guard'); P.inputs['Base Color'].default_value=(.03,.03,.034,1); P.inputs['Metallic'].default_value=1; P.inputs['Roughness'].default_value=.32; gr,T,P=tree('grip'); P.inputs['Base Color'].default_value=(.010,.010,.013,1); P.inputs['Roughness'].default_value=.7; wv=T.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value=28; wv.bands_direction='DIAGONAL'; tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],wv.inputs[0]); b_=T.nodes.new('ShaderNodeBump'); b_.inputs['Distance'].default_value=.002; T.links.new(wv.outputs[0],b_.inputs['Height']); T.links.new(b_.outputs[0],P.inputs['Normal'])
     for r_,d_,y_,m_,sx in((.034,.007,.125,gm,1.25),(.0145,.27,-.02,gr,1.25),(.0165,.022,-.158,gm,1.25),(.016,.018,.108,gm,1.25)): bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=r_,depth=d_); o=bpy.context.object; o.rotation_euler=(rad(90),0,0); o.scale=(sx,1,1); o.location=(0,y_,0); o.data.materials.append(m_); o.parent=he; o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); b_=o.modifiers.new('b','BEVEL'); b_.width=.0015; b_.segments=2
     he.parent=k; SM=[]; he.rotation_mode='QUATERNION'
     for i,(g0,y,x) in enumerate(path): z=x.cross(y); R_=M((x,y,z)).transposed().to_quaternion(); he.location=g0; he.rotation_quaternion=R_; he.keyframe_insert('location',frame=i-1); he.keyframe_insert('rotation_quaternion',frame=i-1); SM.append((g0,R_))
     trail=meshobj('trail',[(0,0,0)]*3,[(0,1,2)],glow('trail',(.30,.16,1),9,True))
-    def tm(t): i=(t*FPS)+1; i=min(max(i,0),len(SM)-1.001); a_=int(i); u=i-a_; p=SM[a_][0].lerp(SM[a_+1][0],u); q=SM[a_][1].slerp(SM[a_+1][1],u); b=V(HERO['at'](t)); return b+HY@(p+q@V((0,.50,0))),b+HY@(p+q@V((0,1.21,0)))
+    def tm(t): i=(t*FPS)+1; i=min(max(i,0),len(SM)-1.001); a_=int(i); u=i-a_; p=SM[a_][0].lerp(SM[a_+1][0],u); q=SM[a_][1].slerp(SM[a_+1][1],u); b=hat(t); return b+HY@(p+q@V((0,.50,0))),b+HY@(p+q@V((0,1.21,0)))
     def dotrail(t):
-        span={'E':.17,'G':.80}.get(SHOT,0); v=[];f=[];al=[]; n=30; rows=6
+        span={'E':.17,'G':.80}.get(SHOT,0); v=[];f=[];al=[]; n=34; rows=18; rr_=np.random.default_rng(3).uniform(.15,1,rows)
         if span:
             for i in range(n):
                 u=i/(n-1); p,q=tm(max(0,t-span*u)); e=(1-u)**1.7
-                for j in range(rows): w_=j/(rows-1); v.append(p.lerp(q,w_)); al.append(e*(w_**2.2)*.62)
+                for j in range(rows): w_=j/(rows-1); v.append(p.lerp(q,w_)); al.append(e*(w_**1.6)*.46*rr_[j]*(1-.6*(j==rows-1)))
             f=[(i*rows+j,i*rows+j+1,i*rows+rows+j+1,i*rows+rows+j) for i in range(n-1) for j in range(rows-1)]
         me=bpy.data.meshes.new('tr'); me.from_pydata([tuple(p) for p in v],[],f); me.materials.append(trail.data.materials[0]); a_=me.attributes.new('a','FLOAT','POINT'); [setattr(a_.data[i],'value',x) for i,x in enumerate(al)]; old=trail.data; trail.data=me; bpy.data.meshes.remove(old)
 # ---------- the monsters' skins
@@ -261,30 +272,30 @@ def veins(objs,scale,thick,k_,col=(.42,.10,1)):
             for l in list(T.links):
                 if l.to_socket in(P.inputs['Emission Color'],P.inputs['Emission Strength']): T.links.remove(l)
             P.inputs['Emission Color'].default_value=(*col,1); T.links.new(k3.outputs[0],P.inputs['Emission Strength'])
-if BOSS: tint(G['mesh'],.62,.8,(.92,.90,1.0),.55); veins(G['mesh'],13,.010,5)
-for (nm,*_),g_ in zip(MON,ML): tint(g_['mesh'],.30 if nm=='crawler' else .62,.45 if nm=='crawler' else .9,(.80,.78,1.0) if nm=='crawler' else (1,.92,.92),.6)
+if BOSS: tint(G['mesh'],1.55,1.05,(1,.95,.97),.4); veins(G['mesh'],13,.0075,3.2)
+for (nm,*_),g_ in zip(MON,ML): tint(g_['mesh'],.42 if nm=='crawler' else .85,.5 if nm=='crawler' else 1.0,(.80,.78,1.0) if nm=='crawler' else (1,.92,.92),.6)
 # ---------- sparks, embers, dust, stones
 def streaks(n,mat): return meshobj(n,[(0,0,0)]*3,[(0,1,2)],mat)
-emb=streaks('embers',glow('embers',(1,1,1),1)); spk=streaks('sparks',glow('sparks',(1,.62,.30),70))
+emb=streaks('embers',glow('embers',(1,1,1),1)); spk=streaks('sparks',glow('sparks',(1,.66,.36),34))
 def setstreaks(o,P0,D,r):      # six-sided slivers along D
     n=len(P0)
     if n==0: P0=np.zeros((1,3))-99; D=np.ones((1,3))*.01; r=np.array([.001]); n=1
     L=np.linalg.norm(D,axis=1,keepdims=True)+1e-9; d=D/L; u=np.cross(d,[.3,.5,.81]); u/=np.linalg.norm(u,axis=1,keepdims=True)+1e-9; w=np.cross(d,u); r=r[:,None]; v=np.stack([P0-D/2,P0+u*r,P0+w*r,P0-u*r,P0-w*r,P0+D/2],1).reshape(-1,3); b=np.array([(0,2,1),(0,3,2),(0,4,3),(0,1,4),(5,1,2),(5,2,3),(5,3,4),(5,4,1)]); f=(b[None]+np.arange(n)[:,None,None]*6).reshape(-1,3); me=bpy.data.meshes.new('s'); me.from_pydata(v.tolist(),[],f.tolist()); me.materials.append(o.data.materials[0]); old=o.data; o.data=me; bpy.data.meshes.remove(old)
 rg=np.random.default_rng(3); 
-HIT=dict(E=[(.93,(.15,3.7,1.35),300),(1.62,(-1.1,4.4,1.3),320),(2.58,(.6,4.9,1.4),320)],D=[(.62,(2.4,24,.1),0),(1.22,(1.9,20,.1),0)],B=[],G=[]).get(SHOT,[]); hv=[(rg.normal([0,1.2,2.2],[3.4,3.0,2.2],(n,3)),rg.uniform(.2,.75,n)) for _,_,n in HIT]
+HIT=dict(E=[(.93,(.15,3.7,1.35),150),(1.62,(-1.1,4.4,1.3),160),(2.58,(.6,4.9,1.4),160)],D=[(.62,(2.4,24,.1),0),(1.22,(1.9,20,.1),0)],B=[],G=[]).get(SHOT,[]); hv=[(rg.normal([0,1.2,2.2],[3.4,3.0,2.2],(n,3)),rg.uniform(.2,.75,n)) for _,_,n in HIT]
 def sparks(t):
     P0=[];D_=[]
     for (t0,p,n),(v,lf) in zip(HIT,hv):
         u=t-t0
         if u<0 or n==0: continue
-        k_=lf>u; q=np.array(p)+v*u+np.array([0,0,-4.9])*u*u; vv=v+np.array([0,0,-9.8])*u; P0.append(q[k_]); D_.append(vv[k_]*.016)
+        k_=lf>u; q=np.array(p)+v*u+np.array([0,0,-4.9])*u*u; vv=v+np.array([0,0,-9.8])*u; P0.append(q[k_]); D_.append(vv[k_]*.012)
     if SHOT=='B':       # the tip scratches the road
         r2=np.random.default_rng(int(t*FPS)+7)
         for b in range(9):
             tb=t-b/FPS*.9
             if tb<0: continue
             r3=np.random.default_rng(int(round(tb*FPS))+900); n=26; pt=np.array(tm(tb)[1]); pt[2]=.012; v=r3.normal([.1,-1.6,1.1],[.8,.9,.7],(n,3)); u=t-tb; q=pt+v*u+np.array([0,0,-4.9])*u*u; ok=(q[:,2]>0)&(r3.uniform(.05,.32,n)>u); P0.append(q[ok]); D_.append((v+np.array([0,0,-9.8])*u)[ok]*.014)
-    P0=np.concatenate(P0) if P0 else np.zeros((0,3)); D_=np.concatenate(D_) if D_ else np.zeros((0,3)); setstreaks(spk,P0,D_,np.full(len(P0),.0022))
+    P0=np.concatenate(P0) if P0 else np.zeros((0,3)); D_=np.concatenate(D_) if D_ else np.zeros((0,3)); setstreaks(spk,P0,D_,np.full(len(P0),.0011))
 # dust in the sunlight, and what flies off a monster when the blade goes through
 mo,T,P=tree('mote'); P.inputs['Base Color'].default_value=(.8,.76,.7,1); emb.data.materials[0]=mo; NE=700; e0=rg.uniform([-9,-9,0],[9,16,6],(NE,3)); ev=rg.normal([.35,-.2,.05],[.25,.25,.12],(NE,3)); eph=rg.uniform(0,6.3,(NE,3)); er=rg.uniform(.0008,.0022,NE)
 def embers(t):
@@ -316,12 +327,11 @@ for x,y,h_,w_ in((-150,420,170,30),(210,520,220,36),(60,900,260,60)):
         u=i/15; me=bpy.data.meshes.new('d'); me.from_pydata([(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[],[(0,1,2,3)]); uv=me.uv_layers.new(); [setattr(uv.data[j],'uv',q) for j,q in enumerate([(0,0),(1,0),(1,1),(0,1)])]; me.materials.append(dust); o=bpy.data.objects.new('far',me); C.objects.link(o); o.visible_shadow=False; o.location=(x+u*u*90+rnd.uniform(-6,6),y,h_*u+10); o.rotation_euler=(rad(90),rnd.uniform(-3,3),0); s_=w_*(.35+u*1.1); o.scale=(s_,s_,s_); o.color=(1,1,1,.62*(1-u*.7))
 # ---------- sky and sun
 SKY=os.environ.get('SKY','kloofendal_43d_clear_puresky'); w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; T=w.node_tree; bg=T.nodes['Background']; en=T.nodes.new('ShaderNodeTexEnvironment'); en.image=bpy.data.images.load(f'{A}/hdr/{SKY}.hdr'); im=en.image; iw,ih=im.size; px=np.empty(iw*ih*4,np.float32); im.pixels.foreach_get(px); lum=px.reshape(ih,iw,4)[:,:,:3].sum(2); j,i=np.unravel_index(np.argmax(lum),lum.shape); u=(i+.5)/iw; el=((j+.5)/ih-.5)*180; print('SUN in sky u',u,'elevation',el,'max',lum.max(),'median',np.median(lum[ih//2:]))
-SAZ=float(os.environ.get('SAZ',dict(A=48,B=205,C=128,D=62,E=118,F=70,G=55)[SHOT])); SE=el if el>12 else 40; want=math.pi/2-rad(SAZ); ang=math.pi*2*(.5-u); mp=T.nodes.new('ShaderNodeMapping'); tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Generated'],mp.inputs[0]); T.links.new(mp.outputs[0],en.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,ang-want); cl=T.nodes.new('ShaderNodeVectorMath'); cl.operation='MINIMUM'; cl.inputs[1].default_value=(14,14,14); T.links.new(en.outputs[0],cl.inputs[0]); T.links.new(cl.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=float(os.environ.get('SKYK','.85'))
-sd=V((math.cos(want)*math.cos(rad(SE)),math.sin(want)*math.cos(rad(SE)),math.sin(rad(SE)))); su=bpy.data.objects.new('sun',bpy.data.lights.new('sun','SUN')); C.objects.link(su); su.data.energy=float(os.environ.get('SUNK','6.5')); su.data.color=(1,.91,.78); su.data.angle=rad(.6); su.rotation_euler=sd.to_track_quat('Z','Y').to_euler()
+SAZ=float(os.environ.get('SAZ',dict(A=112,B=232,C=138,D=108,E=118,F=112,G=122)[SHOT])); SE=el if el>12 else 40; want=math.pi/2-rad(SAZ); ang=math.pi*2*(.5-u); mp=T.nodes.new('ShaderNodeMapping'); tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Generated'],mp.inputs[0]); T.links.new(mp.outputs[0],en.inputs[0]); mp.inputs['Rotation'].default_value=(0,0,ang-want); cl=T.nodes.new('ShaderNodeVectorMath'); cl.operation='MINIMUM'; cl.inputs[1].default_value=(14,14,14); T.links.new(en.outputs[0],cl.inputs[0]); T.links.new(cl.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=float(os.environ.get('SKYK','1.0'))
+sd=V((math.cos(want)*math.cos(rad(SE)),math.sin(want)*math.cos(rad(SE)),math.sin(rad(SE)))); su=bpy.data.objects.new('sun',bpy.data.lights.new('sun','SUN')); C.objects.link(su); su.data.energy=float(os.environ.get('SUNK','8')); su.data.color=(1,.91,.78); su.data.angle=rad(.6); su.rotation_euler=sd.to_track_quat('Z','Y').to_euler()
 def air(n,b0,b1,d,col=(.72,.82,1)):
     m=bpy.data.materials.new(n); m.use_nodes=True; T=m.node_tree; T.nodes.clear(); o=T.nodes.new('ShaderNodeOutputMaterial'); vs=T.nodes.new('ShaderNodeVolumeScatter'); vs.inputs[0].default_value=(*col,1); vs.inputs['Density'].default_value=d; vs.inputs['Anisotropy'].default_value=.35; T.links.new(vs.outputs[0],o.inputs['Volume']); q=[(a_,b,c_) for a_ in(b0[0],b1[0]) for b in(b0[1],b1[1]) for c_ in(b0[2],b1[2])]; return meshobj(n,q,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)
-air('haze',(-1400,-900,-30),(1400,1900,260),.00055*float(os.environ.get('FOG','1')))
-[setattr(o,'hide_viewport',False) for o in hidden_people]
+air('haze',(-1400,-900,-30),(1400,1900,260),.00028*float(os.environ.get('FOG','1')))
 # ---------- the camera
 cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); C.objects.link(cam); S.camera=cam; cd=cam.data; cd.clip_end=6000; cd.clip_start=.03; cd.sensor_width=36; cd.dof.aperture_blades=9
 def sh(t,k_,f=9): return V((NZ.noise(V((t*f,1,0))),NZ.noise(V((t*f,5,0))),NZ.noise(V((t*f,9,0)))))*k_

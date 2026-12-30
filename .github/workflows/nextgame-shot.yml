@@ -38,7 +38,7 @@ jobs:
           python3 Experiments/NextGame/get.py ~/a; mkdir -p ~/o ~/j; set -- ${{ matrix.l }}; S=$1; F=$2; W=$3; H=$4; P=$5; shift 5; export HEROB=$PWD/hero/hero.blend CARP=$PWD/Experiments/SaltlineGame/game/models/car/CarConcept.gltf "$@"
           ~/blender/blender -b --python Experiments/NextGame/city.py -- ~/a ~/o $S $F $W $H $P > ~/log.txt 2>&1 || true
           grep -vE '^Fra:|^Saved|^ Time|^$' ~/log.txt | grep -vE 'INFO|^Info' | tail -90 | cut -c1-600 | tee ~/j/log-$S-${F//,/_}.txt
-          python3 Experiments/NextGame/grade.py ~/o ~/j || true; echo "N=$S-${F//,/_}-$RANDOM" >> $GITHUB_ENV
+          DAY=1 EXP=${EXP:-1.45} python3 Experiments/NextGame/grade.py ~/o ~/j || true; echo "N=$S-${F//,/_}-$RANDOM" >> $GITHUB_ENV
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'ng-${{ env.N }}', path: '~/j' }

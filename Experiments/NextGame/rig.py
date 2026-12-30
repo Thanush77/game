@@ -199,3 +199,4 @@ for s,x in(('Left',1),('Right',-1)):
         for i in(1,2,3): turn(f'{s}Hand{f}{i}',(0,1,0),x*65)
 turn('Spine1',(0,0,1),25); turn('Head',(0,0,1),-20)
 shot('pose',(1.2,-3.6,1.3),(0,0,1.0),52); shot('pose2',(-2.2,2.6,1.5),(0,0,1.05),50)
+# lips
