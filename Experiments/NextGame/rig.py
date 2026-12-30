@@ -178,7 +178,7 @@ for o in ss: o.location=(-.02,.245,1.06); o.rotation_euler=(0,math.radians(68),m
 R.data.pose_position='POSE'; bpy.context.view_layer.update()
 for o,b in((ho,'Head'),(ss[0],'Hips'),(ss[1],'Hips')): mw=o.matrix_world.copy(); o.parent=R; o.parent_type='BONE'; o.parent_bone=b; bpy.context.view_layer.update(); o.matrix_world=mw
 # what the clothes hide goes away, so that nothing pokes through
-bm=bmesh.new(); bm.from_mesh(B.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if (v.co.z<.97 and abs(v.co.x)<.32) or (v.co.z>.9 and (v.co.x/.112)**2+((v.co.y-.04)/.112)**2>1 and v.co.z<1.58 and (abs(v.co.x)-.20)*.852+(1.485-v.co.z)*.523<.105) or (v.co.z<1.36 and abs(v.co.x)<.20)],context='VERTS'); bm.to_mesh(B.data); bm.free(); B.data.update()
+bm=bmesh.new(); bm.from_mesh(B.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if (v.co.z<.97 and abs(v.co.x)<.32) or (v.co.z>.9 and (v.co.x/.150)**2+((v.co.y-.04)/.135)**2>1 and v.co.z<1.58 and (abs(v.co.x)-.20)*.852+(1.485-v.co.z)*.523<.105) or (v.co.z<1.36 and abs(v.co.x)<.20)],context='VERTS'); bm.to_mesh(B.data); bm.free(); B.data.update()
 B.data.polygons.foreach_set('use_smooth',[True]*len(B.data.polygons)); G.data.polygons.foreach_set('use_smooth',[True]*len(G.data.polygons))
 for s in B.material_slots:
     Pn=next((n for n in s.material.node_tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
