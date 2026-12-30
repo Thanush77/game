@@ -1,0 +1,40 @@
+DONE X14 49 63.8 s
+Time: 01:00.42 (Saving: 00:00.09)
+DONE X14 58 60.4 s
+Time: 01:00.02 (Saving: 00:00.08)
+DONE X14 67 60.0 s
+Time: 00:59.97 (Saving: 00:00.09)
+DONE X14 76 60.0 s
+Time: 01:01.92 (Saving: 00:00.08)
+DONE X14 85 61.9 s
+Time: 01:00.81 (Saving: 00:00.10)
+DONE X14 94 60.8 s
+Time: 01:01.50 (Saving: 00:00.09)
+DONE X14 103 61.5 s
+Time: 00:59.46 (Saving: 00:00.09)
+DONE X14 112 59.5 s
+Time: 01:00.10 (Saving: 00:00.09)
+DONE X14 121 60.1 s
+Time: 00:59.31 (Saving: 00:00.09)
+DONE X14 130 59.3 s
+Time: 00:58.83 (Saving: 00:00.09)
+DONE X14 139 58.8 s
+Time: 00:58.41 (Saving: 00:00.09)
+DONE X14 148 58.4 s
+Time: 00:57.55 (Saving: 00:00.08)
+DONE X14 157 57.6 s
+Time: 00:55.49 (Saving: 00:00.08)
+DONE X14 166 55.5 s
+Time: 00:54.99 (Saving: 00:00.09)
+DONE X14 175 55.0 s
+Time: 00:54.30 (Saving: 00:00.08)
+DONE X14 184 54.3 s
+Time: 00:53.32 (Saving: 00:00.08)
+DONE X14 193 53.3 s
+Time: 00:52.85 (Saving: 00:00.08)
+DONE X14 202 52.9 s
+Time: 00:52.59 (Saving: 00:00.08)
+DONE X14 211 52.6 s
+Time: 00:52.56 (Saving: 00:00.08)
+DONE X14 220 52.6 s
+Blender quit
