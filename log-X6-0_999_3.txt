@@ -1,0 +1,40 @@
+DONE X6 132 52.4 s
+Time: 00:52.76 (Saving: 00:00.08)
+DONE X6 135 52.8 s
+Time: 00:53.29 (Saving: 00:00.09)
+DONE X6 138 53.3 s
+Time: 00:54.45 (Saving: 00:00.08)
+DONE X6 141 54.5 s
+Time: 00:55.29 (Saving: 00:00.09)
+DONE X6 144 55.3 s
+Time: 00:55.87 (Saving: 00:00.08)
+DONE X6 147 55.9 s
+Time: 00:56.46 (Saving: 00:00.08)
+DONE X6 150 56.5 s
+Time: 00:57.68 (Saving: 00:00.08)
+DONE X6 153 57.7 s
+Time: 01:00.19 (Saving: 00:00.08)
+DONE X6 156 60.2 s
+Time: 01:03.29 (Saving: 00:00.08)
+DONE X6 159 63.3 s
+Time: 01:03.03 (Saving: 00:00.08)
+DONE X6 162 63.0 s
+Time: 01:01.96 (Saving: 00:00.08)
+DONE X6 165 62.0 s
+Time: 01:01.01 (Saving: 00:00.08)
+DONE X6 168 61.0 s
+Time: 01:00.74 (Saving: 00:00.08)
+DONE X6 171 60.7 s
+Time: 00:59.35 (Saving: 00:00.08)
+DONE X6 174 59.4 s
+Time: 00:59.18 (Saving: 00:00.08)
+DONE X6 177 59.2 s
+Time: 00:58.50 (Saving: 00:00.07)
+DONE X6 180 58.5 s
+Time: 00:58.37 (Saving: 00:00.08)
+DONE X6 183 58.4 s
+Time: 00:58.46 (Saving: 00:00.08)
+DONE X6 186 58.5 s
+Time: 00:59.21 (Saving: 00:00.08)
+DONE X6 189 59.2 s
+Blender quit
