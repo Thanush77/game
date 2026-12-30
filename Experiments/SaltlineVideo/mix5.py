@@ -45,7 +45,7 @@ gt = np.interp(np.arange(len(T)) / SR, [0, 4.3, 4.56, 9.5, 9.56, 17.8, 22.3, 29.
 for s_, k in (('X1', .9), ('X2', .8), ('X7', 1.0), ('X14', .6), ('X5', .8), ('X6', .7), ('X11', .7), ('X4', .7), ('X13', .7), ('real', .7), ('how', 1.2), ('ask', 1.0)): put(F, X[s_], boom(k))
 for s_ in ('X3', 'X5', 'X6', 'X4', 'X13'): put(F, X[s_] + .2, fx('100-cc0-metal--metal_hit_02', .12, .9))
 # ---- the opening: the game is a phone; the car comes out of the glass
-put(F, .5, whoosh(2.3, .4, 180, 1500)); put(F, 2.0, boom(.8)); TB = X['X10'] + 1.0; put(F, TB - 1.7, riser(1.7, .55)); put(F, TB, boom(1.5, 120, 24, 3.2)); put(F, TB, fx('100-cc0-metal--metal_slam_01', .7, .6, big)); put(F, TB, glass(.95, 2.2, 240))
+put(F, 1.0, whoosh(1.6, .4, 180, 1500)); put(F, 2.15, boom(.8)); TB = X['X10'] + 1.0; put(F, TB - 1.7, riser(1.7, .55)); put(F, TB, boom(1.5, 120, 24, 3.2)); put(F, TB, fx('100-cc0-metal--metal_slam_01', .7, .6, big)); put(F, TB, glass(.95, 2.2, 240))
 for k in range(40): t = abs(rng.normal(0, .5)); nm, sp = (('100-cc0-metal--metal_hit_02', 1.9), ('80-cc0-rpg-sfx-item_gem_01', 1.0), ('80-cc0-rpg-sfx-item_gem_03', .8), ('80-cc0-rpg-sfx-stones_03', 1.5))[k % 4]; put(F, TB + t, fx(nm, .08 + .13 * math.exp(-t * 2), sp * rng.uniform(1.3, 2.4)), 1, rng.uniform(-.8, .8))
 en = engine(5.0, [70, 150, 235, 210, 120, 70, 52, 48], .19); put(F, TB - .05, en * np.interp(np.arange(len(en)) / SR, [0, .12, 1.3, 2.6, 5.0], [0, 1, .95, .45, .0]))
 q = np.arange(int(SR * 1.5)) / SR; sk = sum(np.sin(2 * np.pi * np.cumsum(f * (1 + .02 * np.sin(q * 31 + f))) / SR) for f in (870, 1115, 1390)) * np.sin(np.pi * np.minimum(1, q / 1.5)) ** .7 * .028 + bp(rng.standard_normal(len(q)), 700, 2600) * np.sin(np.pi * q / 1.5) * .085; put(F, TB + 1.17, sk); put(F, TB + 1.17, boom(1.0, 80, 34, .8))
@@ -90,7 +90,7 @@ rms = lambda x: round(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9), 1); s = la
 print('music', {k: s(M, v, v + 1.5) for k, v in X.items() }); print('ours ', {k: s(F, v, v + 1.5) for k, v in X.items() }); print('lines not there yet:', miss)
 mx = (M * (1 - .72 * act)[:, None] + F * (1 - .45 * act)[:, None] * .9) * .70 + VW * 1.08
 def limit(mx):
-    g = np.minimum(1, .93 / np.maximum(1e-6, np.abs(mx).max(1))); g = uniform_filter1d(minimum_filter1d(g, int(.010 * SR)), int(.010 * SR)); return np.clip(mx * g[:, None], -.98, .98), g.min()
+    g = np.minimum(1, .80 / np.maximum(1e-6, np.abs(mx).max(1))); g = uniform_filter1d(minimum_filter1d(g, int(.010 * SR)), int(.010 * SR)); return np.clip(mx * g[:, None], -.84, .84), g.min()
 def save(mx, name='full5.wav'): w = wave.open(name, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mx * 32767).astype('<i2').tobytes()); w.close()
 def lufs(name): r = subprocess.run(['ffmpeg', '-hide_banner', '-i', name, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; return float([l for l in r.split('\n') if ' I:' in l][-1].split()[1])
 o, gm = limit(mx); save(o, 'tmp-full5.wav'); I = lufs('tmp-full5.wav'); k = 10 ** ((-14.0 - I) / 20); o, gm = limit(mx * k); save(o); os.remove('tmp-full5.wav'); print('loudness before', I, 'gain', round(k, 2), 'after', lufs('full5.wav'), 'hardest limit', round(gm, 2), 'voice', s(VW, .2, 2.6))

@@ -18,3 +18,18 @@ Type: fewer words, smaller, white with one blue accent; captions for the spoken 
 ex/f has X1-X7, X9, X10, X13 final. explain-finD (X11, 165 frames) is ready to fetch. X12: explain-finC (1280x720) + explain-finC2 (frames 0-33, 120-144 again, without dark squares; these replace finC's).
 Looks running: explain-cine1 (shots A-E, 3 frames each), explain-look9 (X14). Voice run: h1, h1b, a5a-a5e, k3, t1 -> branches voice-chatterbox-9, -13 -> /home/claude/w/voice/ne9, ne13; pick3.py.
 Then: cine final ("S0 SHOT k,99,N 1600 670 22", 30 frames a second, shots of 114 frames), X14 final (225 frames, 1600x900), full5.py + mix5.py (from full4.py / mix4.py), parts, join, look at all of it, save over "HALLOW full film.mp4", send.
+
+## State, 30 December, 18:55
+Parts made (c5pA..H.mp4; join5.sh joins them with full5.wav): A 0-22.31, B 22.31-29.81 (the app, X14 final), C 29.81-37.31, D1 37.31-47.51, D2 47.51-59.65,
+D3 59.65-72.80, F 82.56-85.56 (the 3 s of real gameplay), G 85.56-93.76 (X12 final, finC + finC2), H 93.76-106. Still to come: E 72.80-82.56, the four cinema
+shots (run cineF: C 113 frames, B 46, D 46, A 91; cine5.json). Voice: the app's three steps are ONE sentence ("Open it, pick your game, and play.", cb12) cut at
+its two pauses (voice/cut/a5a..c.flac), because "Open Hallo" was heard as "Hello"/"Halo"; h1 = cb12. Heat line: "cooled down while playing" only (tile 4:
+"The phone cooled down / while playing, on the measured drive"). Music credit: Titan alone (credits5.json).
+Careful: a push that touches Experiments/SaltlineVideo/voice/ starts the voice run (its path filter is the whole folder); one such run was cancelled at 18:24.
+
+## Cut 5 is whole, 30 December, 19:23
+/mnt/user-data/outputs/video/HALLOW full film.mp4 = trailer/full5.mp4: 106.0 s, 1920x1080, 60 a second, 150 MB; sound -14.1 LUFS, true peak -1.3 dBTP. Sent to Andrew.
+Opening now: "What if I told you... this game is running on a phone?" (x0, 0.2) "Watch this." (q5, 3.72), glass at 4.56; X9 plays at its own speed (the phone is
+shown on "...running on a phone"). The pictures on the 3D phones (s_*.jpg) are the real phone recording. X4 starts at 59.80. The cinema shots cut hard.
+Checked by looking at pictures taken from the finished file (every second, every join, the opening five a second); the sound only by its numbers, not by ear.
+pick5.py = voice/pick3.py as used for this cut (kept outside voice/ so that a push does not start the voice run).

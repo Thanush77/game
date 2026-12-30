@@ -11,10 +11,10 @@ END = 106.0; TC = 72.80                      # TC: the game as cinema begins, on
 FRN = dict(X1=111, X2=132, X3=246, X4=270, X5=216, X6=192, X7=120, X9=138, X10=180, X11=165, X12=246, X13=138, X14=225, CA=91, CB=46, CC=113, CD=46)
 CINE = json.load(open('cine5.json')) if os.path.exists('cine5.json') else [['CC', 0], ['CB', 0], ['CD', 0], ['CA', 0]]       # the cinema shots and the frame each starts at
 SEG = [
- ('X9', 0.0, 'seq', 'X9', dict(d=4.6)), ('X10', 3.56, 'seq', 'X10', {}),
+ ('X9', 0.0, 'seq', 'X9', {}), ('X10', 3.56, 'seq', 'X10', {}),
  ('X1', 9.56, 'seq', 'X1', dict(d=3.7)), ('X2', 13.31, 'seq', 'X2', dict(d=4.4)), ('X7', 17.81, 'seq', 'X7', dict(d=4.0)),
  ('X14', 22.31, 'seq', 'X14', {}), ('X3', 29.81, 'seq', 'X3', dict(d=8.2)), ('how', 37.31, 'black', None, {}),
- ('X5', 40.31, 'seq', 'X5', {}), ('X6', 47.51, 'seq', 'X6', {}), ('X13', 54.91, 'seq', 'X13', {}), ('X4', 59.65, 'seq', 'X4', dict(d=9.0)),
+ ('X5', 40.31, 'seq', 'X5', {}), ('X6', 47.51, 'seq', 'X6', {}), ('X13', 54.91, 'seq', 'X13', {}), ('X4', 59.80, 'seq', 'X4', dict(d=9.0)),
  ('X11', 67.30, 'seq', 'X11', {}),
  ('c1', TC, 'cine', CINE[0][0], dict(f0=CINE[0][1])), ('c2', 76.56, 'cine', CINE[1][0], dict(f0=CINE[1][1])), ('c3', 78.06, 'cine', CINE[2][0], dict(f0=CINE[2][1])), ('c4', 79.56, 'cine', CINE[3][0], dict(f0=CINE[3][1])),
  ('real', 82.56, 'clip', 't5', dict(k0=300, ramp=.6, z=(1.0, 1.05))),
@@ -25,15 +25,15 @@ AT = {n: a for n, a, b, k, s, o in SEG}
 BLU = (140, 192, 255); WH = (255, 255, 255); WARM = (255, 150, 95)
 # what is said: line, second, the words below the picture (None: none), the word in blue
 VO = [
- ('w2', 0.2, 'Games this big were never made for a phone.', 'never'), ('w3', 3.65, 'Until now.', None), ('h1', 6.0, 'This is SALTLINE. A real game, running on a real iPhone.', 'SALTLINE.'),
+ ('x0', 0.2, 'What if I told you… this game is running on a phone?', 'phone?'), ('q5', 3.72, 'Watch this.', None), ('h1', 6.0, 'This is SALTLINE. A real game, running on a real iPhone.', 'SALTLINE.'),
  ('c1', 9.8, 'Every big game does this to your phone.', None), ('c2', 13.66, 'It burns.', None), ('c3', 14.91, 'It stutters.', None), ('c4', 16.26, 'It gives up.', None),
  ('g1', 18.2, None, None), ('g2', 19.55, 'A whole console, made of software, for your iPhone.', 'software,'),
- ('a5a', 22.6, None, None), ('a5b', 24.2, None, None), ('a5c', 26.95, None, None), ('a5d', 28.4, None, None),
+ ('a5a', 22.6, None, None), ('a5b', 24.2, None, None), ('a5c', 26.75, None, None), ('a5d', 28.2, None, None),
  ('q2', 29.95, 'What if your phone never had to do the hard work?', 'never'), ('m2', 32.55, 'The heavy work is ready before you press play.', 'ready'), ('m3', 35.4, 'Your phone just plays.', None),
  ('y6', 37.5, 'That\'s our secret. For now.', None),
  ('y7', 40.4, 'Don\'t trust me. Trust the numbers.', 'numbers.'), ('d2', 42.75, 'The normal way takes around half of the chip.', 'half'), ('d3', 45.1, 'With HALLOW? Less than a quarter.', 'quarter.'),
- ('e1', 47.6, 'For twenty minutes straight.', None), ('e2', 49.25, 'About 120 frames, every second.', '120'), ('f6', 51.6, 'And the phone cooled down while it was playing.', 'cooled'),
- ('b1', 54.75, 'No console. No PC. No cloud.', None), ('b2', 57.45, 'Just the chip that\'s already in your pocket.', 'pocket.'),
+ ('e1', 47.6, 'For twenty minutes straight.', None), ('e2', 49.2, 'About 120 frames, every second.', '120'), ('f6', 51.75, 'And the phone cooled down while it was playing.', 'cooled'),
+ ('b1', 54.9, 'No console. No PC. No cloud.', None), ('b2', 57.6, 'Just the chip that\'s already in your pocket.', 'pocket.'),
  ('s1', 60.35, 'And storage?', None), ('s2', 61.45, 'Your games will live in your own private space, and flow in as you play.', 'private'),
  ('p1', 67.6, 'Here\'s the proof: SALTLINE. Our own game.', 'SALTLINE.'),
  ('n3', 82.9, 'And next? We\'re building the big ones.', 'big'),
@@ -94,7 +94,7 @@ PRIV = line('Your own private space', 'InterDisplay-SemiBold', 38, (150, 200, 25
 def tag(k, t):          # what HALLOW does: its number and name, upper left
     a_ = words([(k, BLU)], 'InterDisplay-Bold', 92); b_ = line('H A L L O W', 'InterDisplay-SemiBold', 20, (150, 175, 215)); c_ = line(t, 'InterDisplay-SemiBold', 38, WH); return a_, b_, c_
 TG = [(AT[n] + .2, AT[n] + 3.4, tag(k, t)) for n, k, t in (('X3', '1', 'Ready before you play'), ('X5', '2', 'Under a quarter of the chip'), ('X6', '3', 'About 120 fps, for 20 minutes'), ('X13', '4', 'No extra hardware'), ('X4', '5', 'Your own private space  ·  coming'))]
-STEP = [(AT['X14'] + a, AT['X14'] + b, words([(k, BLU)], 'InterDisplay-Bold', 84), line(t, 'InterDisplay-SemiBold', 54, WH)) for a, b, k, t in ((.25, 1.5, '1', 'Open HALLOW'), (1.62, 4.38, '2', 'Pick your game'), (4.5, 7.45, '3', 'Play'))]
+STEP = [(AT['X14'] + a, AT['X14'] + b, words([(k, BLU)], 'InterDisplay-Bold', 84), line(t, 'InterDisplay-SemiBold', 54, WH)) for a, b, k, t in ((.25, 1.5, '1', 'Open HALLOW'), (1.62, 3.3, '2', 'Pick your game'), (4.3, 7.45, '3', 'Play'))]
 TILES = [('1', 'Ready before you press play', 'the heavy work is done first'), ('2', 'Under a quarter of the chip', '21–23 %, against 44–60 % the normal way'), ('3', 'About 120 frames a second', 'for 20 minutes straight'),
          ('4', 'The phone cooled down', 'while playing, on the measured drive'), ('5', 'No console, no PC, no cloud', 'just the chip in your pocket'), ('6', 'Your own private space', 'your games flow in as you play  ·  coming')]
 TL = [(words([(k, BLU)], 'InterDisplay-Bold', 46), line(a, 'InterDisplay-SemiBold', 30, WH, 0, 0), line(b, 'InterDisplay-Medium', 21, (160, 172, 195), 0, 0)) for k, a, b in TILES]
@@ -146,7 +146,7 @@ def at(t):
         if u < .1: f = np.clip(f.astype(np.float32) + 150 * (1 - u / .1), 0, 255).astype(np.uint8)
     if n == 'X9': f = (f * ease((q + .02) / .3)).astype(np.uint8)
     if kind == 'cine':
-        f[138:942] = (f[138:942] * (ease((q + .02) / .12) if n != 'c1' else 1.0)).astype(np.uint8); put(f, NAMEs, 64, 58, .85)
+        put(f, NAMEs, 64, 58, .85)
         if n == 'c1': k = ease((q - .5) / .7) * (1 - ease((q - d + .7) / .5)); put(f, NAME, 960, 420, k, True)
     if kind == 'clip': put(f, REC, 64, 54, .92); cv2.circle(f, (42, 70), 8, (60, 60, 235), -1, cv2.LINE_AA)
     if n == 'X6': put(f, MEAS, 960, 42, ease((q - .6) / .5) * (1 - ease((q - 4.2) / .3)) * .9, True); put(f, HEATN, 960, 42, ease((q - 4.6) / .4) * .9, True)
