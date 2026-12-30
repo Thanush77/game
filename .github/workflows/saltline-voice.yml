@@ -1,0 +1,27 @@
+# The video's voice. Answer: branches voice-kokoro and voice-chatterbox (takes + takes.json)
+name: SALTLINE voice
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineVideo/voice/**', '.github/workflows/saltline-voice.yml']
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { engine: [kokoro, chatterbox] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineVideo }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Speak
+        run: |
+          mkdir -p ~/out
+          { if [ ${{ matrix.engine }} = kokoro ]; then pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q kokoro soundfile; else pip install -q chatterbox-tts soundfile 'setuptools<80'; fi; pip install -q faster-whisper; python Experiments/SaltlineVideo/voice/say.py ${{ matrix.engine }} ~/out; } 2>&1 | tail -150 | tee ~/log.txt; cp ~/log.txt ~/out/
+      - name: Publish
+        if: always()
+        run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-voice -c user.email=voice@users.noreply.github.com commit -qm "voice"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/voice-${{ matrix.engine }}
