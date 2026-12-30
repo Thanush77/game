@@ -1,0 +1,40 @@
+10:24:36 | INFO: Blender create Mesh node WheelFrontRBrakePad
+10:24:36 | INFO: Blender create Mesh node WheelFrontRBrakeDisc
+10:24:36 | INFO: Blender create Mesh node 91
+10:24:36 | INFO: Blender create Mesh node WheelRearLBrakeDisc
+10:24:36 | INFO: Blender create Mesh node WheelRearLBrakePad
+10:24:36 | INFO: Blender create Mesh node 94
+10:24:36 | INFO: Blender create Mesh node 93
+10:24:36 | INFO: Blender create Mesh node WheelRearRBrakeDisc
+10:24:36 | INFO: Blender create Mesh node WheelRearRBrakePad
+10:24:36 | INFO: Blender create Mesh node 96
+10:24:36 | INFO: Blender create Mesh node 95
+10:24:36 | INFO: Blender create Mesh node Axles
+10:24:36 | INFO: glTF import finished in 0.26s
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+/home/runner/blender/4.2/python/lib/python3.11/site-packages/numpy/lib/nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  return function_base._ureduce(a, func=_nanmedian, keepdims=keepdims,
+Traceback (most recent call last):
+  File "/home/runner/work/game/game/Experiments/SaltlineVideo/explain/../../SaltlineBake/parts/p40_car.py", line 164, in <module>
+    import tail as _tail; _tparts = _tail.build(_hit); print('CAR tail shapes:', len(_tparts), flush=True)
+                                    ^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/game/game/Experiments/SaltlineBake/car/tail.py", line 138, in build
+    p.loft('lamp_glass', 'lens', rings, closed=False, caps=False)
+  File "/home/runner/work/game/game/Experiments/SaltlineBake/car/tail.py", line 22, in loft
+    R = np.asarray(rings, float); n, m, _ = R.shape; F = []
+                                  ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 1)
+CAR name set on the tail: 239 faces
+CAR details: {} faces
+CAR wing on the tail: deck at 114.63553192138671 wing at 114.94
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+STEP car
+WHEELS ['WheelFrontL', 'WheelFrontR', 'WheelRearL', 'WheelRearR']
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:47.52 (Saving: 00:00.02)
+DONE X10 10 47.5 s
+Time: 00:55.73 (Saving: 00:00.02)
+DONE X10 26 55.8 s
+Blender quit
