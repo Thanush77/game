@@ -54,7 +54,11 @@ en=engine(5.0,[70,150,235,210,120,70,52,48],None,.20); en=en*np.interp(np.arange
 q=np.arange(int(SR*1.5))/SR; sk=sum(np.sin(2*np.pi*np.cumsum(f*(1+.02*np.sin(q*31+f)))/SR) for f in(870,1115,1390))*np.sin(np.pi*np.minimum(1,q/1.5))**.7*.030+sosfilt(butter(2,[700,2600],'band',fs=SR,output='sos'),rng.standard_normal(len(q)))*np.sin(np.pi*q/1.5)*.09; put(F,TBX+1.17,sk); put(F,TBX+1.17,boom(1.0,80,34,.8)); put(F,TBX+1.2,fx('80-cc0-rpg-sfx-stones_02',.3,.7))
 # out of the world, up over the phone
 se=sosfilt(butter(2,[180,2400],'band',fs=SR,output='sos'),rng.standard_normal(int(SR*5.5)))*(.5+.5*np.sin(np.arange(int(SR*5.5))/SR*1.3))*.035; put(F,X['X11'],se); e2=engine(2.6,[150,170,190,170],None,.12); put(F,X['X11'],e2*np.interp(np.arange(len(e2))/SR,[0,.1,1.0,2.6],[0,1,.8,0])); put(F,X['X11']+.9,whoosh(2.2,.8,220,1900)); put(F,X['X11']+3.0,boom(1.0))
-put(F,X['X7']-.1,whoosh(2.4,.30,300,4200)); put(F,X['X7']+.25,boom(1.1)); put(F,X['X7']+2.3,fx('rpg-sound-pack-metal-ringing',.18,.7)); put(F,X['t9'],boom(.8)); put(F,X['t9'],whoosh(.35,.5)); put(F,X['t1'],boom(.6)); put(F,X['t2']+.2,riser(2.6,.45)); put(F,X['end']+.42,boom(1.3)); put(F,X['end']+2.3,boom(.8))
+put(F,X['X7']-.1,whoosh(2.4,.30,300,4200)); put(F,X['X7']+.25,boom(1.1)); put(F,X['X7']+2.3,fx('rpg-sound-pack-metal-ringing',.18,.7)); put(F,X['t9'],boom(.8)); put(F,X['t9'],whoosh(.35,.5)); put(F,X['t1'],boom(.6)); 
+z=X['X12']; put(F,z,boom(1.2)); put(F,z+.1,riser(1.3,.35))
+for i in range(26): put(F,z+.15+i*.045,fx('80-cc0-rpg-sfx-stones_0%d'%(1+i%4),.05+.04*(i<14),1.1+.02*i),1,(-.6+i/26*1.2))
+put(F,z+1.35,boom(.9)); put(F,z+3.3,whoosh(.6,.6,300,2600)); put(F,z+3.75,boom(1.5,100,24,2.6)); put(F,z+3.8,fx('80-cc0-rpg-sfx-stones_03',.45,.45,big)); put(F,z+4.4,fx('rpg-sound-pack-metal-ringing',.22,.45)); put(F,z+7.2,riser(1.2,.35))
+put(F,X['t2']+.2,riser(2.6,.45)); put(F,X['end']+.42,boom(1.3)); put(F,X['end']+2.3,boom(.8))
 for n_ in('X3','X5','X6','X4','X13'): put(F,X[n_]+.15,fx('100-cc0-metal--metal_hit_02',.14,.9))
 # the voice: a little deeper, close, in a small room
 P=json.load(open('/home/claude/w/voice/pickf.json')); V=np.zeros(n)
