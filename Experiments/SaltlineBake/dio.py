@@ -14,7 +14,7 @@ def _car(i): return Vector([_ip(_P[:,k],i) for k in range(3)]),float(_ip(_Y,i))
 _wt=_np.hanning(47)[1:-1]; _wt/=_wt.sum(); _of=_np.arange(45)-22
 def _win(i):       # the piece of road that stands on the phone: smoothed, so it glides
     y=float((_ip(_Y,i+_of)*_wt).sum()); c=[float((_ip(_P[:,k],i+_of)*_wt).sum()) for k in(0,1)]; return Vector((c[0]-math.sin(y)*_OFF,c[1]+math.cos(y)*_OFF,0)),y
-_L=float(os.environ.get('DIO_L','112')); _W=_L*6.94/15.44; _OFF=float(os.environ.get('DIO_OFF','9')); _R=.85/15.44*_L; _ZS=-1.1; _KP=_L/15.44
+_L=float(os.environ.get('DIO_L','138')); _W=_L*6.94/15.44; _OFF=float(os.environ.get('DIO_OFF','15.5')); _R=.85/15.44*_L; _ZS=-1.1; _KP=_L/15.44; _L*=.972; _W=_W-.028*_L; _R*=.93
 # what is far away, and the air, is not on the phone
 _own=set(car_objs)|{rig}; _mid=_P[:160].mean(0); _hid=0; _seg=_P[::8,:2]
 bpy.context.view_layer.update()
@@ -48,10 +48,10 @@ print('DIO materials cut',_cut,flush=True)
 # the room round it: dark for the eye, the real sky for the light
 _wt_=scn.world.node_tree; _wo=[n for n in _wt_.nodes if n.type=='OUTPUT_WORLD'][0]; _was=_wo.inputs['Surface'].links[0].from_socket
 for l in list(_wo.inputs['Volume'].links): _wt_.links.remove(l)
-_bg=_wt_.nodes.new('ShaderNodeBackground'); _tc=_wt_.nodes.new('ShaderNodeTexCoord'); _sp=_wt_.nodes.new('ShaderNodeSeparateXYZ'); _wt_.links.new(_tc.outputs['Generated'],_sp.inputs[0]); _cr=_wt_.nodes.new('ShaderNodeValToRGB'); _mr=_wt_.nodes.new('ShaderNodeMapRange'); _mr.inputs[1].default_value=-1; _mr.inputs[2].default_value=.3; _wt_.links.new(_sp.outputs[2],_mr.inputs[0]); _wt_.links.new(_mr.outputs[0],_cr.inputs[0]); _cr.color_ramp.elements[0].color=(.0015,.003,.008,1); _cr.color_ramp.elements[1].color=(.02,.045,.11,1); _wt_.links.new(_cr.outputs[0],_bg.inputs[0])
+_bg=_wt_.nodes.new('ShaderNodeBackground'); _tc=_wt_.nodes.new('ShaderNodeTexCoord'); _sp=_wt_.nodes.new('ShaderNodeSeparateXYZ'); _wt_.links.new(_tc.outputs['Generated'],_sp.inputs[0]); _cr=_wt_.nodes.new('ShaderNodeValToRGB'); _mr=_wt_.nodes.new('ShaderNodeMapRange'); _mr.inputs[1].default_value=-1; _mr.inputs[2].default_value=.3; _wt_.links.new(_sp.outputs[2],_mr.inputs[0]); _wt_.links.new(_mr.outputs[0],_cr.inputs[0]); _cr.color_ramp.elements[0].color=(.0002,.0005,.0014,1); _cr.color_ramp.elements[1].color=(.0045,.011,.030,1); _wt_.links.new(_cr.outputs[0],_bg.inputs[0])
 _lp=_wt_.nodes.new('ShaderNodeLightPath'); _mx=_wt_.nodes.new('ShaderNodeMixShader'); _wt_.links.new(_lp.outputs['Is Camera Ray'],_mx.inputs[0]); _wt_.links.new(_was,_mx.inputs[1]); _wt_.links.new(_bg.outputs[0],_mx.inputs[2]); _wt_.links.new(_mx.outputs[0],_wo.inputs['Surface'])
 # the phone it stands on
-_e,_m,_t=_ns['phone'](); _e.scale=(_KP,)*3; _ns['P_'](_m).inputs['Emission Strength'].default_value=0
+_e,_m,_t=_ns['phone'](); _e.scale=(_KP,)*3; _T=_m.node_tree; [_T.links.remove(l) for l in list(_ns['P_'](_m).inputs['Emission Color'].links)]; _ns['P_'](_m).inputs['Emission Color'].default_value=(.25,.62,1,1); _ns['P_'](_m).inputs['Emission Strength'].default_value=9
 # its cut sides: water like glass, earth in layers
 def _smat(n,c,r,em=None,k=0,noise=False):
     m=_ns['mat'](n,c,r,0,em,k)
@@ -79,7 +79,7 @@ def _curtain(c,y):
 _z0=rig.location.z-S['car']['pos'][2]; _wh=[o for o in car_objs if _re.match(r'^Wheel(Front|Rear)[LR](\.\d+)?$',o.name)]; _w0={o.name:o.rotation_euler.copy() for o in _wh}
 def _camera(t):
     i=_I0+_SPD*t; p,y=_car(i); c,yw=_win(i); k=_ease((t-.9)/2.1); k=k*k*(3-2*k)*.5+k*.5
-    a=yw+math.radians(_kf(t,(0,158),(1.0,140),(3.1,66),(5.5,38))); el=math.radians(_kf(t,(0,24),(1.0,27),(2.4,47),(5.5,33))); d=math.exp(math.log(9.5)*(1-k)+math.log(218)*k)*(1-.05*_ease((t-3)/2.5)); at=(p+Vector((0,0,.7)))*(1-k)+(c+Vector((0,0,3.5)))*k
+    a=yw+math.radians(_kf(t,(0,158),(1.0,140),(3.1,72),(5.5,50))); el=math.radians(_kf(t,(0,24),(1.0,27),(2.4,47),(5.5,33))); d=math.exp(math.log(9.5)*(1-k)+math.log(262)*k)*(1-.05*_ease((t-3)/2.5)); at=(p+Vector((0,0,.7)))*(1-k)+(c+Vector((0,0,.5)))*k
     return at+Vector((math.cos(a)*math.cos(el),math.sin(a)*math.cos(el),math.sin(el)))*d,at,_kf(t,(0,30),(1,30),(3.2,50),(5.5,50))
 scn.render.resolution_x,scn.render.resolution_y=int(os.environ.get('DIO_W','1600')),int(os.environ.get('DIO_H','900')); scn.render.resolution_percentage=100; scn.render.image_settings.file_format='JPEG'; scn.render.image_settings.quality=94; scn.render.use_persistent_data=True; scn.render.use_motion_blur=True; scn.render.motion_blur_shutter=1.0; scn.cycles.use_adaptive_sampling=True; scn.cycles.adaptive_threshold=.04; scn.cycles.transparent_max_bounces=max(24,scn.cycles.transparent_max_bounces); scn.camera=co; cam.dof.use_dof=False; cam.clip_start=.1; cam.sensor_width=36
 for _k in range(_fn):
