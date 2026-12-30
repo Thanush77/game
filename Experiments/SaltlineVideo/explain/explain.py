@@ -140,7 +140,7 @@ if PART=='X5':        # two of the same phone, the same road; what each takes fr
         bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=1.9,depth=HH,location=(cx_,9,HH/2)); q=bpy.context.object; q.data.materials.append(gl); [setattr(f_,'use_smooth',True) for f_ in q.data.polygons]
         bpy.ops.mesh.primitive_torus_add(major_radius=2.0,minor_radius=.10,location=(cx_,9,HH)); bpy.context.object.data.materials.append(mat('cap',(.5,.52,.56),.2,1))
         em=emi('fill',col,0); [None]; bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=1.62,depth=1,location=(cx_,9,.5)); q=bpy.context.object; q.data.materials.append(em); [setattr(f_,'use_smooth',True) for f_ in q.data.polygons]
-        tm=emi('num',tuple(.35+.65*c for c in col),0); tx=text3(lab,3.9,.35,tm,.05); tx.location=(x,3,11.6); t2=emi('sm',(.8,.85,.95),0); ty=text3("of the chip's power",1.05,.05,t2,.0,fn='InterDisplay-SemiBold.otf'); ty.location=(x,3,10.0); t3=emi('nm',tuple(.5+.5*c for c in col),0); tz=text3('NORMAL WAY' if x<0 else 'HALLOW',1.5,.12,t3,.02,fn='InterDisplay-Bold.otf'); tz.location=(x,3,15.7); lt=light('cl','POINT',col,0,2,(cx_,5,6)); cols.append((q,em,v,tm,t2,t3,lt))
+        tm=emi('num',tuple(.35+.65*c for c in col),0); tx=text3(lab,3.9,.35,tm,.05); tx.location=(x,3,11.6); tx.data.space_character=1.07; t2=emi('sm',(.8,.85,.95),0); ty=text3("of the chip's power",1.05,.05,t2,.0,fn='InterDisplay-SemiBold.otf'); ty.location=(x,3,10.0); t3=emi('nm',tuple(.5+.5*c for c in col),0); tz=text3('NORMAL WAY' if x<0 else 'HALLOW',1.5,.12,t3,.02,fn='InterDisplay-Bold.otf'); tz.location=(x,3,15.7); lt=light('cl','POINT',col,0,2,(cx_,5,6)); cols.append((q,em,v,tm,t2,t3,lt))
     stick=[]; k=0; rr=random.Random(5)
     while len(stick)<NF+9: hold=1 if rr.random()<.93 else rr.choice([3,4]); stick+=[k]*hold; k+=hold
     def step(f,t):
@@ -176,7 +176,7 @@ if PART=='X6':        # along the twenty minutes that were measured on the phone
         g=min(1,max(0,(t-.15)/4.6)); g=g*g*(3-2*g)*.35+g*.65; n=max(2,int(g*(len(Pn)-1))+1)
         for c_,P,b,l_ in((ln,Pn,bs[0],pl[0]),(lo,Po,bs[1],pl[1])): i=min(len(P)-1,g*(len(P)-1)); j=int(i); u=i-j; a_=V(P[j]); b_=V(P[min(j+1,len(P)-1)]); h=a_+(b_-a_)*u; c_.data.bevel_factor_end=max(.0005,i/(len(P)-1)); b.location=h; l_.location=h+V((0,-1.5,0))
         LA.location=V(bs[0].location)+V((1.6,-1,1.2)); LB.location=V(bs[1].location)+V((1.6,-6,-4.2)); LB.location.z=max(3,min(LB.location.z,14)); curt(cn_,Pn,n); curt(co_,Po,n); hx=g*150; e_=ease((t-4.55)/1.5)
-        c=V((hx-17+kf(t,(0,-4),(1.5,0)),-33+t*1.2,20+1.2*math.sin(t*1.1)))*(1-e_)+V((84,-128,40))*e_; l=V((hx+3,1,14.6))*(1-e_)+V((84,2,11.5))*e_; look(c+handshake(t,.35,1.8),l,30,None)
+        c=V((hx-17+kf(t,(0,-4),(1.5,0)),-33+t*1.2,20+1.2*math.sin(t*1.1)))*(1-e_)+V((82,-172,46))*e_; l=V((hx+3,1,14.6))*(1-e_)+V((82,2,12.5))*e_; look(c+handshake(t,.35,1.8),l,30,None)
 if PART in('X7','X8'):
     NM='HALLOW' if PART=='X7' else 'SHADOWFALL'
 if PART=='X7':        # the name, in dark metal, and one light that finds it
@@ -203,7 +203,7 @@ if PART=='X9':        # the game fills the picture; then the camera goes back an
     e,m,t0=phone(); stand(e,(0,0,5.2),0,0); light('key','AREA',(.7,.8,1),9000,34,(-32,-30,34),(0,0,5),10); r1=light('rim','AREA',(.35,.6,1),22000,46,(28,32,22),(0,0,5),12); light('rim2','AREA',(1,.62,.35),9000,30,(-36,26,12),(0,0,5),6); do,de=dots('dots',5); n=260; e0=rg.uniform([-34,-26,0],[34,20,24],(n,3)); ev=rg.normal([.5,-.3,.25],[.4,.3,.3],(n,3))
     def step(f,t):
         setimg(t0,f+60); P_(m).inputs['Emission Strength'].default_value=1.0+.5*ease((t-.8)/1.2); stand(e,(0,0,5.2),kf(t,(.8,0),(4.6,-17)),kf(t,(.8,0),(4.6,-4)))
-        u=max(0,(t-.75)/3.85); u=1-(1-u)**3.2 if u>0 else 0; d=15.4+(47-15.4)*u; a_=rad(-24*u); c=V((math.sin(a_)*d,-math.cos(a_)*d,5.2+3.6*u)); quads(do,e0+ev*t,np.full(n,.035),np.tile([[.6,.75,1.0]],(n,1))*(.2+.5*rg.random((n,1))*0+.3)); look(c+handshake(t,.10*u,1.4),(0,0,5.2+.1*u),50,(c-V((0,0,5.2))).length,5.6)
+        u=max(0,(t-.75)/3.85); u=(1-(1-u)**2.6)*ease(u*2.2+.0) if u>0 else 0; d=15.4+(47-15.4)*u; a_=rad(-24*u); c=V((math.sin(a_)*d,-math.cos(a_)*d,5.2+3.6*u)); quads(do,e0+ev*t,np.full(n,.022),np.tile([[.6,.75,1.0]],(n,1))*(.2+.5*rg.random((n,1))*0+.3)); look(c+handshake(t,.10*u,1.4),(0,0,5.2+.1*u),50,(c-V((0,0,5.2))).length,5.6)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 for f in FRAMES: t1=time.time(); step(f,f/FPS); R.filepath=f'{O}/{PART}_{f:04d}.exr'; bpy.ops.render.render(write_still=True); print('DONE',PART,f,round(time.time()-t1,1),'s',flush=True)
