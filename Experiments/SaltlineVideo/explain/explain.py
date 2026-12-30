@@ -1,7 +1,7 @@
-# The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage)
+# The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -128,6 +128,74 @@ if PART=='X4':        # the phone is full; its games move to a locked place of y
         on=ease((t-6.7)/.5); setimg(t0,(t-6.6)*30+30 if t>6.6 else 0); P_(m).inputs['Emission Strength'].default_value=1.6*on
         k_=ease((t-6.3)/.7); u=(fa+t*.42)%1; vis=u<k_*1.2; p0=np.array([VP.x-7.5,-1.5,VP.z]); p1=np.array([-12.0,-1.2,8.8]); md=(p0+p1)/2+np.array([0,-3,6.5]); P=p0*((1-u)**2)[:,None]+md*(2*u*(1-u))[:,None]+p1*(u*u)[:,None]; w_=(.25+.9*np.sin(u*math.pi))*.42; P[:,1]+=fb[:,0]*w_; P[:,2]+=fb[:,1]*w_; P[~vis]=-90; quads(do,P,np.full(n,.055),np.tile([[.15,.5,1.0]],(n,1))*(.5+fa[:,None]*1.6))
         c=V((kf(t,(0,-17),(2.2,-12),(4.6,1),(9,2)),kf(t,(0,-34),(2.2,-40),(4.6,-58),(9,-54)),kf(t,(0,9),(4.6,14),(9,13))))+handshake(t,.2,1.5); look(c,(kf(t,(0,-15),(2.2,-13),(4.6,.6)),0,kf(t,(0,8.6),(4.6,10.2))),38,None)
+def text3(t,size,depth,m,bev=.03,p=None,al='CENTER',fn='InterDisplay-Black.otf'):
+    c_=bpy.data.curves.new('t','FONT'); c_.body=t; c_.font=bpy.data.fonts.load(A+'/'+fn,check_existing=True); c_.size=size; c_.extrude=depth/2; c_.bevel_depth=bev; c_.bevel_resolution=3; c_.align_x=al; c_.align_y='BOTTOM_BASELINE'; c_.materials.append(m); o=obj('t',c_,p); o.rotation_euler=(rad(90),0,0); return o
+def emi(n,col,k): m=mat(n,(.01,.01,.012),.25,0,col,k); return m
+if PART=='X5':        # two of the same phone, the same road; what each takes from the chip stands behind it as a column of light
+    eL,mL,tL=phone(); eR,mR,tR=phone(); PL,PR=V((-11.2,0,4.5)),V((11.2,0,4.5)); stand(eL,PL,-15,-3); stand(eR,PR,15,-3)
+    light('key','AREA',(.75,.82,1),9000,40,(0,-40,34),(0,0,5),10); rL=light('rimL','AREA',HOT,0,30,(-22,24,16),(-11,0,5),12); rR=light('rimR','AREA',BLUE,0,30,(22,24,16),(11,0,5),12); uL=light('uL','AREA',HOT,0,12,(-11,5,.6),(-11,0,5)); uR=light('uR','AREA',BLUE,0,12,(11,5,.6),(11,0,5)); sm=smokecards(26)
+    gl=mat('tube',(.6,.7,.8),.04,0,alpha=.13,coat=1); HH=26.0; cols=[]
+    for x,col,v,lab in((-11.2,(1,.24,.05),60,'44–60 %'),(11.2,(.10,.42,1.0),23,'21–23 %')):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=2.5,depth=HH,location=(x,15,HH/2)); q=bpy.context.object; q.data.materials.append(gl); [setattr(f_,'use_smooth',True) for f_ in q.data.polygons]
+        bpy.ops.mesh.primitive_torus_add(major_radius=2.6,minor_radius=.10,location=(x,15,HH)); bpy.context.object.data.materials.append(mat('cap',(.5,.52,.56),.2,1))
+        em=emi('fill',col,0); bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=2.15,depth=1,location=(x,15,.5)); q=bpy.context.object; q.data.materials.append(em); [setattr(f_,'use_smooth',True) for f_ in q.data.polygons]
+        tm=emi('num',tuple(.35+.65*c for c in col),0); tx=text3(lab,3.5,.35,tm,.05); tx.location=(x,8.5,11.4); t2=emi('sm',(.8,.85,.95),0); ty=text3("of the chip's power",1.05,.05,t2,.0,fn='InterDisplay-SemiBold.otf'); ty.location=(x,8.5,9.9); t3=emi('nm',tuple(.5+.5*c for c in col),0); tz=text3('NORMAL WAY' if x<0 else 'HALLOW',1.5,.12,t3,.02,fn='InterDisplay-Bold.otf'); tz.location=(x,8.5,15.2); lt=light('cl','POINT',col,0,2,(x,11,6)); cols.append((q,em,v,tm,t2,t3,lt))
+    stick=[]; k=0; rr=random.Random(5)
+    while len(stick)<NF+9: hold=1 if rr.random()<.93 else rr.choice([3,4]); stick+=[k]*hold; k+=hold
+    def step(f,t):
+        a1=ease((t-.5)/1.5); a2=ease((t-2.9)/1.3); setimg(tL,stick[f]+20); setimg(tR,f+20); P_(mL).inputs['Emission Strength'].default_value=1.5; P_(mR).inputs['Emission Strength'].default_value=1.5
+        for (q,em,v,tm,t2,t3,lt),u,t0 in((cols[0],a1,.3),(cols[1],a2,2.75)):
+            wb=1+.02*math.sin(t*9)*(v>30); h=max(.02,HH*v/100*u*wb); q.scale=(1,1,h); q.location.z=h/2+.02; P_(em).inputs['Emission Strength'].default_value=5.5*u; b=ease((t-t0-.6)/.4); P_(tm).inputs['Emission Strength'].default_value=3.2*b; P_(t2).inputs['Emission Strength'].default_value=1.6*b; P_(t3).inputs['Emission Strength'].default_value=2.4*ease((t-t0)/.3); lt.data.energy=9000*u*(v/40)
+        rL.data.energy=26000*a1*(1+.1*math.sin(t*21)); uL.data.energy=2200*a1; rR.data.energy=18000*ease((t-2.6)/.8); uR.data.energy=1500*a2; smoke(sm,t+2,-11.2,2,7.4,6,.34*a1,10,2.3,4.6)
+        c=V((kf(t,(0,-19),(1.9,-14.5),(3.1,14.5),(4.4,13),(5.7,0)),kf(t,(0,-27),(1.9,-31),(3.1,-31),(4.4,-33),(5.9,-56),(7.2,-53)),kf(t,(0,4.2),(1.9,8),(4.4,8),(5.9,11.5)))); l=(kf(t,(0,-11.2),(2.0,-10.6),(3.2,10.6),(4.4,10.4),(5.7,0)),2,kf(t,(0,5),(1.9,8.6),(4.4,8.6),(5.9,10.6))); look(c+handshake(t,.25,2),l,34,None)
+if PART=='X6':        # along the twenty minutes that were measured on the phone: height is frames a second
+    import json; D=json.load(open(A+'/data.json')); SX=150/1200.; Z=lambda v:(v-60)*.34+1.0; TT=1200.
+    light('key','AREA',(.5,.62,1),30000,80,(60,-60,60),(70,0,8),30)
+    def line(key,y,col,k_,r):
+        P=[(q[0]*SX,y,Z(q[1])) for q in D[key]]; c_=bpy.data.curves.new(key,'CURVE'); c_.dimensions='3D'; sp=c_.splines.new('POLY'); sp.points.add(len(P)-1); [setattr(q,'co',(*p,1)) for q,p in zip(sp.points,P)]; c_.bevel_depth=r; c_.bevel_resolution=4; c_.bevel_factor_mapping_end='RESOLUTION'; c_.materials.append(emi(key,col,k_)); return obj(key,c_),P
+    lo,Po=line('off',4.2,(1,.22,.04),9,.16); ln,Pn=line('on',-3.0,(.12,.45,1),10,.22)
+    def cur(name,col,a_):       # a thin curtain of light under each line
+        m=bpy.data.materials.new(name); m.use_nodes=True; T=m.node_tree; T.nodes.clear(); o=T.nodes.new('ShaderNodeOutputMaterial'); e=T.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*col,1); e.inputs[1].default_value=1.3; tr=T.nodes.new('ShaderNodeBsdfTransparent'); mx=T.nodes.new('ShaderNodeMixShader'); at=T.nodes.new('ShaderNodeAttribute'); at.attribute_name='a'; ml=T.nodes.new('ShaderNodeMath'); ml.operation='MULTIPLY'; ml.inputs[1].default_value=a_; T.links.new(at.outputs['Fac'],ml.inputs[0]); T.links.new(ml.outputs[0],mx.inputs[0]); T.links.new(tr.outputs[0],mx.inputs[1]); T.links.new(e.outputs[0],mx.inputs[2]); T.links.new(mx.outputs[0],o.inputs[0]); me=bpy.data.meshes.new(name); me.from_pydata([(0,0,-9),(1,0,-9),(0,1,-9)],[],[(0,1,2)]); me.materials.append(m); q=obj(name,me); q.visible_shadow=False; return q
+    co_,cn_=cur('co',(1,.22,.04),.34),cur('cn',(.12,.45,1),.34)
+    def curt(o,P,n):
+        v=[];f=[];al=[]
+        for i,(x,y,z) in enumerate(P[:n]): v+=[(x,y,z),(x,y,z-7 if z-7>0 else .02)]; al+=[1,0]; f+=[(2*i-2,2*i-1,2*i+1,2*i)] if i else []
+        if n<2: return
+        me=bpy.data.meshes.new('c'); me.from_pydata(v,[],f); me.materials.append(o.data.materials[0]); a_=me.attributes.new('a','FLOAT','POINT'); a_.data.foreach_set('value',al); old=o.data; o.data=me; bpy.data.meshes.remove(old)
+    gm=emi('grid',(.4,.5,.7),.35); tmw=emi('tw',(.8,.87,1),1.5)
+    for v in(60,90,120):
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(75,8,Z(v))); q=bpy.context.object; q.scale=(150,.03,.05); q.data.materials.append(gm)
+        for x in(0,30,60,90,120): o=text3(str(v),1.7,.04,tmw,0,fn='InterDisplay-Bold.otf'); o.location=(x+5,8,Z(v)+.35)
+    for m_ in(0,5,10,15,20): bpy.ops.mesh.primitive_cube_add(size=1,location=(m_*7.5,0,.03)); q=bpy.context.object; q.scale=(.07,22,.03); q.data.materials.append(gm); o=text3('%d min'%m_,2.0,.04,tmw,0,al='LEFT',fn='InterDisplay-Bold.otf'); o.rotation_euler=(0,0,0); o.location=(m_*7.5+.5,-10.5,.06)
+    hb=emi('hb',(.5,.75,1),30); ho=emi('ho',(1,.5,.2),30); bs=[]
+    for m_ in(hb,ho): bpy.ops.mesh.primitive_uv_sphere_add(radius=.42,segments=32,ring_count=16); q=bpy.context.object; q.data.materials.append(m_); bs.append(q)
+    pl=[light('pb','POINT',(.12,.45,1),5000,1),light('po','POINT',(1,.22,.04),5000,1)]
+    def step(f,t):
+        g=min(1,max(0,(t-.15)/4.6)); g=g*g*(3-2*g)*.35+g*.65; n=max(2,int(g*(len(Pn)-1))+1)
+        for c_,P,b,l_ in((ln,Pn,bs[0],pl[0]),(lo,Po,bs[1],pl[1])): i=min(len(P)-1,g*(len(P)-1)); j=int(i); u=i-j; a_=V(P[j]); b_=V(P[min(j+1,len(P)-1)]); h=a_+(b_-a_)*u; c_.data.bevel_factor_end=max(.0005,i/(len(P)-1)); b.location=h; l_.location=h+V((0,-1.5,0))
+        curt(cn_,Pn,n); curt(co_,Po,n); hx=g*150; e_=ease((t-4.55)/1.5)
+        c=V((hx-15+kf(t,(0,-3),(1.5,0)),-19+t*.8,12.5+1.0*math.sin(t*1.1)))*(1-e_)+V((75,-150,48))*e_; l=V((hx+5,3,13.5))*(1-e_)+V((75,2,13))*e_; look(c+handshake(t,.35,1.8),l,30,None)
+if PART in('X7','X8'):
+    NM='HALLOW' if PART=='X7' else 'SHADOWFALL'
+if PART=='X7':        # the name, in dark metal, and one light that finds it
+    tt=mat('tt',(.24,.25,.27),.24,1); T=tt.node_tree; nz=T.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3; nz.inputs['Detail'].default_value=8; mp=T.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.4,9,9); tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],mp.inputs[0]); T.links.new(mp.outputs[0],nz.inputs[0]); mr=T.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.16; mr.inputs[4].default_value=.38; T.links.new(nz.outputs[0],mr.inputs[0]); T.links.new(mr.outputs[0],P_(tt).inputs['Roughness'])
+    o=text3(NM,9.4,2.4,tt,.16); o.data.space_character=1.12; o.location=(0,0,.05); bk=emi('bk',(.10,.42,1.0),0); o2=text3(NM,9.4,.10,bk,.24); o2.data.space_character=1.12; o2.location=(0,1.45,.05)
+    sw=light('sw','AREA',(.9,.95,1),52000,4,(0,-16,14),(0,0,4),26); r1=light('r1','AREA',(.25,.5,1),0,60,(0,30,22),(0,0,4),10); tp=light('tp','AREA',(.6,.75,1),0,50,(0,-4,34),(0,0,3),8)
+    def step(f,t):
+        x=kf(t,(0,-52),(2.3,30)); sw.location=(x,-15,13); sw.rotation_euler=(V((x,-15,13))-V((x*.75,0,4))).to_track_quat('Z','Y').to_euler(); k=ease((t-1.5)/1.0); r1.data.energy=60000*k; tp.data.energy=16000*k; P_(bk).inputs['Emission Strength'].default_value=9*k
+        c=V((kf(t,(0,-19),(4,0)),kf(t,(0,-30),(4,-49)),kf(t,(0,1.6),(4,4.4)))); look(c+handshake(t,.15,1.2),(kf(t,(0,-10),(3.2,0)),0,kf(t,(0,3.4),(4,3.7))),32,None)
+if PART=='X8':        # the next game's name: broken stone, something violet alive inside it
+    import bmesh
+    st=mat('st',(.16,.155,.16),.72); T=st.node_tree; N=T.nodes.new; tc=N('ShaderNodeTexCoord'); n1=N('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=.55; n1.inputs['Detail'].default_value=12; n1.inputs['Roughness'].default_value=.62; T.links.new(tc.outputs['Object'],n1.inputs[0]); cr=N('ShaderNodeMapRange'); cr.inputs[1].default_value=.3; cr.inputs[2].default_value=.72; cr.inputs[3].default_value=.05; cr.inputs[4].default_value=.30; T.links.new(n1.outputs[0],cr.inputs[0]); T.links.new(cr.outputs[0],P_(st).inputs['Base Color']); ns=N('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.6; ns.inputs['Detail'].default_value=6; T.links.new(tc.outputs['Object'],ns.inputs[0]); va=N('ShaderNodeVectorMath'); va.operation='MULTIPLY_ADD'; T.links.new(ns.outputs['Color'],va.inputs[0]); va.inputs[1].default_value=(1.7,)*3; T.links.new(tc.outputs['Object'],va.inputs[2]); vo=N('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=.42; T.links.new(va.outputs[0],vo.inputs['Vector']); ck=N('ShaderNodeMapRange'); ck.inputs[1].default_value=.055; ck.inputs[2].default_value=.008; T.links.new(vo.outputs[0],ck.inputs[0]); pw=N('ShaderNodeMath'); pw.operation='MULTIPLY'; pw.inputs[1].default_value=0; T.links.new(ck.outputs[0],pw.inputs[0]); P_(st).inputs['Emission Color'].default_value=(.34,.10,1,1); T.links.new(pw.outputs[0],P_(st).inputs['Emission Strength']); sb=N('ShaderNodeMath'); sb.operation='MULTIPLY_ADD'; T.links.new(ck.outputs[0],sb.inputs[0]); sb.inputs[1].default_value=-1.6; T.links.new(n1.outputs[0],sb.inputs[2]); bp_=N('ShaderNodeBump'); bp_.inputs['Distance'].default_value=.5; bp_.inputs['Strength'].default_value=.9; T.links.new(sb.outputs[0],bp_.inputs['Height']); T.links.new(bp_.outputs[0],P_(st).inputs['Normal'])
+    rt=obj('rt',None); o=text3(NM,8.0,2.6,st,.10,rt); o.data.space_character=1.04; o.location=(0,0,3.2); o0=text3('PROJECT',1.7,.3,emi('pj',(.75,.8,.95),1.6),.02,rt,fn='InterDisplay-SemiBold.otf'); o0.data.space_character=2.4; o0.location=(0,-.5,10.6)
+    ky=light('ky','AREA',(.80,.86,1),42000,26,(-34,-26,30),(0,0,6),12); r1=light('r1','AREA',(.42,.16,1),0,70,(0,34,20),(0,0,6),14); lo_=light('lo','AREA',(1,.55,.30),9000,20,(38,-18,6),(0,0,6)); sm=smokecards(34); do,de=dots('dots',9); n=900; e0=rg.uniform([-40,-22,0],[40,18,26],(n,3)); ev=rg.normal([1.2,-.4,2.0],[1.0,.8,.9],(n,3)); ph=rg.uniform(0,6.28,(n,3)); ch=[]
+    for i in range(90): bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1); q=bpy.context.object; q.data=q.data.copy(); [setattr(v_,'co',v_.co*rnd.uniform(.55,1.25)) for v_ in q.data.vertices]; q.data.materials.append(st); x_=rnd.uniform(-26,26); ch.append((q,V((x_,rnd.uniform(-1.5,1.5),rnd.uniform(3.5,9))),V((rnd.uniform(-9,9)+x_*.25,rnd.uniform(-20,-2),rnd.uniform(-2,15))),rnd.uniform(.08,.42),V((rnd.random(),rnd.random(),rnd.random())).normalized(),rnd.uniform(2,11)))
+    def step(f,t):
+        s_=kf(t,(0,3.6),(.24,1.0)) if t<.24 else 1; rt.scale=(s_,)*3; rt.location=(0,-26*(s_-1)/2.6,0); im_=max(0,t-.24); pw.inputs[1].default_value=22*ease(im_/.5)*(1+.35*math.exp(-im_*2)+.10*math.sin(t*5)); r1.data.energy=70000*ease(im_/.6)
+        for q,p0,v_,r_,ax,w_ in ch: u=im_; q.location=p0+v_*u+V((0,0,-16*u*u)); q.location.z=max(r_*.5,q.location.z) if u<9 else 0; q.scale=(r_ if u>0 else .0001,)*3; q.rotation_mode='QUATERNION'; q.rotation_quaternion=Q(ax,w_*min(u,1.2))
+        p=e0+ev*t+np.sin(ph+t*1.3)*.8; p[:,2]=np.mod(p[:,2],26); quads(do,p,np.full(n,.055),np.tile([[.45,.22,1.0]],(n,1))*(.4+.9*np.abs(np.sin(ph[:,:1]+t*2))))
+        smoke(sm,t+1.5,0,4,0,30,.30*ease(im_/.4),9,3.4,10)
+        c=V((kf(t,(0,3),(7.4,-3)),-47-t*.9,6.2)); look(c+handshake(t,.12+2.2*math.exp(-im_*7)*(t>=.24),9 if im_<.6 else 1.4),(0,0,7.0),32,None)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 for f in FRAMES: t1=time.time(); step(f,f/FPS); R.filepath=f'{O}/{PART}_{f:04d}.exr'; bpy.ops.render.render(write_still=True); print('DONE',PART,f,round(time.time()-t1,1),'s',flush=True)

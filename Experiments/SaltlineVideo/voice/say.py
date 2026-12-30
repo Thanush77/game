@@ -17,9 +17,9 @@ if eng=='kokoro':
         for i,t in L: keep(n,i,t,np.concatenate([np.asarray(r.audio) for r in P[c](t,voice=v,speed=.90)]),24000)
 else:
     import torch; from chatterbox.tts import ChatterboxTTS
-    m=ChatterboxTTS.from_pretrained(device='cpu')
-    for s in(1,2,3):
-        for i,t in L: torch.manual_seed(s*100); keep(f'cb{s}',i,t,m.generate(t,exaggeration=.6,cfg_weight=.35,temperature=.7).numpy(),m.sr)
+    m=ChatterboxTTS.from_pretrained(device='cpu'); lo=int(os.environ.get('SEED0','1'))
+    for s in range(lo,lo+4):
+        for i,t in L: torch.manual_seed(s*137); keep(f'cb{s}',i,t,m.generate(t,exaggeration=.55,cfg_weight=.30,temperature=.62).numpy(),m.sr)
 from faster_whisper import WhisperModel
 w=WhisperModel('small.en',device='cpu',compute_type='int8')
 for r in T: r['heard']=' '.join(s.text.strip() for s in w.transcribe(os.path.join(out,r['file']),beam_size=3)[0])
