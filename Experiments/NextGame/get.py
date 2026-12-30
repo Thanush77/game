@@ -4,7 +4,7 @@ O=sys.argv[1]; UA={'User-Agent':'nextgame/1.0'}
 def get(u,p):
     if os.path.exists(p) and os.path.getsize(p): return
     os.makedirs(os.path.dirname(p),exist_ok=True); open(p+'.part','wb').write(U.urlopen(U.Request(u,headers=UA),timeout=300).read()); os.replace(p+'.part',p)
-W={'strong','solani','mythic','citygate','combo','augustus'}
+W={'strong','solani','combo','hero','pants','scary','deadhead','crawler','zombie','void','bike','neon','oldres','hotel','apoc','props','office2','solus'}
 for l in open(os.path.join(os.path.dirname(__file__),'cast.txt')):
     n,p=l.split()
     if n in W: get(f'https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/{p}.glb',f'{O}/{n}.glb')
