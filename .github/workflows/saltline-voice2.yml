@@ -1,0 +1,29 @@
+# The film's second voice (voice2/say2.py). Answer: branches voice2-<ref>-<seed> (takes + takes.json)
+name: SALTLINE voice 2
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineVideo/voice2/**', '.github/workflows/saltline-voice2.yml']
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { ref: [mo, ge, fe], seed: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineVideo }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Speak
+        run: |
+          mkdir -p ~/out; S=Experiments/SaltlineVideo/voice2/say2.py
+          { python -m venv ~/k && ~/k/bin/pip install -q "torch==2.6.0" --index-url https://download.pytorch.org/whl/cpu && ~/k/bin/pip install -q kokoro soundfile && ~/k/bin/python $S ref ~/out ${{ matrix.ref }}; } 2>&1 | tail -40 | tee ~/log.txt
+          if [ ${{ matrix.seed }} != 1 ]; then rm -f ~/out/kk-*.flac; fi
+          { python -m venv ~/c && ~/c/bin/pip install -q chatterbox-tts soundfile 'setuptools<80' && ~/c/bin/pip install -q faster-whisper speechmos && ~/c/bin/python $S clone ~/out ${{ matrix.ref }} ${{ matrix.seed }} && ~/c/bin/python $S hear ~/out ${{ matrix.ref }} ${{ matrix.seed }}; } 2>&1 | tail -150 | tee -a ~/log.txt; cp ~/log.txt ~/out/log.txt
+      - name: Publish
+        if: always()
+        run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-voice -c user.email=voice@users.noreply.github.com commit -qm "voice"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/voice2-${{ matrix.ref }}-${{ matrix.seed }}
