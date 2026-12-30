@@ -1,0 +1,60 @@
+06:27:36 | INFO: Blender create Mesh node DefaultName_Material #26_0
+06:27:36 | INFO: Blender create Mesh node DefaultName_Material #26_0
+06:27:36 | INFO: glTF import finished in 2.65s
+06:27:36 | INFO: Data are loaded, start creating Blender stuff
+06:27:36 | INFO: Blender create Mesh node Plane.037
+06:27:36 | INFO: Blender create Mesh node Plane.038
+06:27:36 | INFO: Blender create Mesh node Plane.039
+06:27:36 | INFO: Blender create Mesh node Plane.042
+06:27:36 | INFO: Blender create Mesh node Plane.043
+06:27:36 | INFO: Blender create Mesh node Plane.045
+06:27:36 | INFO: Blender create Mesh node Plane.047
+06:27:36 | INFO: Blender create Mesh node Plane.048
+06:27:36 | INFO: Blender create Mesh node Plane.050
+06:27:36 | INFO: Blender create Mesh node Plane.051
+06:27:36 | INFO: Blender create Mesh node Plane.053
+06:27:36 | INFO: Blender create Mesh node Plane.054
+06:27:36 | INFO: Blender create Mesh node Plane.055
+06:27:36 | INFO: Blender create Mesh node Plane.056
+06:27:36 | INFO: Blender create Mesh node Plane.057
+06:27:36 | INFO: Blender create Mesh node Plane.058
+06:27:36 | INFO: Blender create Mesh node Plane.059
+06:27:36 | INFO: glTF import finished in 0.04s
+06:27:39 | INFO: Data are loaded, start creating Blender stuff
+06:27:39 | INFO: Blender create Mesh node low.001
+06:27:39 | INFO: Blender create Mesh node moss rock 10.001
+06:27:39 | INFO: Blender create Mesh node moss rock 13
+06:27:39 | INFO: Blender create Mesh node moss rock 14.001
+06:27:39 | INFO: Blender create Mesh node moss rock 11.001
+06:27:39 | INFO: Blender create Mesh node moss rock 12
+06:27:39 | INFO: Blender create Mesh node low.004
+06:27:39 | INFO: glTF import finished in 0.10s
+06:27:39 | INFO: Data are loaded, start creating Blender stuff
+06:27:39 | INFO: Blender create Mesh node modelShape.005
+06:27:39 | INFO: Blender create Mesh node modelShape.002
+06:27:39 | INFO: Blender create Mesh node modelShape
+06:27:39 | INFO: Blender create Mesh node medium.001
+06:27:39 | INFO: Blender create Mesh node modelShape.003
+06:27:39 | INFO: Blender create Mesh node mesh1-geometry.003
+06:27:39 | INFO: glTF import finished in 0.11s
+06:27:39 | INFO: Data are loaded, start creating Blender stuff
+06:27:39 | INFO: Blender create Mesh node realCap_Model_3
+06:27:39 | INFO: glTF import finished in 0.06s
+06:27:39 | INFO: Data are loaded, start creating Blender stuff
+06:27:39 | INFO: Blender create Mesh node realCap_Model_1
+06:27:39 | INFO: glTF import finished in 0.06s
+06:27:40 | INFO: Data are loaded, start creating Blender stuff
+06:27:40 | INFO: Blender create Mesh node Boulder
+06:27:40 | INFO: glTF import finished in 0.13s
+06:27:40 | INFO: Data are loaded, start creating Blender stuff
+06:27:40 | INFO: Blender create Mesh node rock_PROXY_5m.002
+06:27:40 | INFO: glTF import finished in 0.13s
+06:27:40 | INFO: Data are loaded, start creating Blender stuff
+06:27:40 | INFO: Blender create Mesh node boulder_02_5m
+06:27:40 | INFO: glTF import finished in 0.15s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 02:38.08 (Saving: 00:00.02)
+BOSS bones {'b_Spine_Middle01_02': 0, 'b_Neck_05': 1, 'b_Head_06': 2, 'b_Mouth_Lower_08': 3, 'b_UpperArm_Big_R_034': 4, 'b_LowerArm_Big_R_035': 5, 'b_UpperArm_Big_L_069': 6, 'b_LowerArm_Big_L_070': 7}
+SUN in sky u 0.6064453125 elevation 8.0859375 max 44.55127
+DONE C 35 158.3 s
+Blender quit
