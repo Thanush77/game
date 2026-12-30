@@ -1,0 +1,602 @@
+[
+{
+"voice": "cb1",
+"line": "a1",
+"text": "That was an iPhone seventeen Pro Max.",
+"file": "cb1-a1.flac",
+"sec": 2.254,
+"heard": "That was an iPhone 17 Pro Max."
+},
+{
+"voice": "cb1",
+"line": "a2",
+"text": "No cloud. No rented GPU.",
+"file": "cb1-a2.flac",
+"sec": 2.038,
+"heard": "No cloud. No rented GPU."
+},
+{
+"voice": "cb1",
+"line": "a3",
+"text": "Everything you saw, ran on this phone.",
+"file": "cb1-a3.flac",
+"sec": 2.063,
+"heard": "Everything you saw ran on this phone."
+},
+{
+"voice": "cb1",
+"line": "b1",
+"text": "It's a beast. But here's the thing.",
+"file": "cb1-b1.flac",
+"sec": 2.362,
+"heard": "It's a beast, but here's the thing."
+},
+{
+"voice": "cb1",
+"line": "b2",
+"text": "The game barely uses it.",
+"file": "cb1-b2.flac",
+"sec": 1.338,
+"heard": "The game barely uses it."
+},
+{
+"voice": "cb1",
+"line": "c1",
+"text": "Every big game on your phone ends the same way.",
+"file": "cb1-c1.flac",
+"sec": 2.332,
+"heard": "every big game on your phone ends the same way."
+},
+{
+"voice": "cb1",
+"line": "c2",
+"text": "It burns.",
+"file": "cb1-c2.flac",
+"sec": 0.892,
+"heard": "It burns."
+},
+{
+"voice": "cb1",
+"line": "c3",
+"text": "It stutters.",
+"file": "cb1-c3.flac",
+"sec": 0.752,
+"heard": "stutters"
+},
+{
+"voice": "cb1",
+"line": "c4",
+"text": "It gives up.",
+"file": "cb1-c4.flac",
+"sec": 0.689,
+"heard": "It gives up."
+},
+{
+"voice": "cb1",
+"line": "d1",
+"text": "Don't believe me? Good. Same phone. Same road.",
+"file": "cb1-d1.flac",
+"sec": 2.684,
+"heard": "Don't believe me? Good. Same phone, same road."
+},
+{
+"voice": "cb1",
+"line": "d2",
+"text": "First, the normal way. Around half of the chip's power.",
+"file": "cb1-d2.flac",
+"sec": 3.076,
+"heard": "First, the normal way, around half of the chip's power."
+},
+{
+"voice": "cb1",
+"line": "d3",
+"text": "Now, Hallow.",
+"file": "cb1-d3.flac",
+"sec": 1.135,
+"heard": "Now, hallo!"
+},
+{
+"voice": "cb1",
+"line": "d4",
+"text": "Under a quarter.",
+"file": "cb1-d4.flac",
+"sec": 0.839,
+"heard": "under a quarter."
+},
+{
+"voice": "cb1",
+"line": "e1",
+"text": "And not for ten seconds.",
+"file": "cb1-e1.flac",
+"sec": 1.252,
+"heard": "and not for 10 seconds."
+},
+{
+"voice": "cb1",
+"line": "e2",
+"text": "For twenty minutes.",
+"file": "cb1-e2.flac",
+"sec": 1.116,
+"heard": "for 20 minutes."
+},
+{
+"voice": "cb1",
+"line": "f1",
+"text": "About a hundred and twenty frames a second.",
+"file": "cb1-f1.flac",
+"sec": 1.726,
+"heard": "about 120 frames a second."
+},
+{
+"voice": "cb1",
+"line": "f2",
+"text": "And the phone cooled down, while it ran.",
+"file": "cb1-f2.flac",
+"sec": 1.866,
+"heard": "and the phone cooled down while it ran."
+},
+{
+"voice": "cb1",
+"line": "g1",
+"text": "This is Hallow.",
+"file": "cb1-g1.flac",
+"sec": 0.979,
+"heard": "This is Halo."
+},
+{
+"voice": "cb1",
+"line": "g2",
+"text": "Not just a game. A whole console, built entirely in software, made for your iPhone.",
+"file": "cb1-g2.flac",
+"sec": 3.986,
+"heard": "Not just a game, a whole console built entirely in software made for your iPhone."
+},
+{
+"voice": "cb1",
+"line": "h1",
+"text": "And this coastline? It's only the beginning.",
+"file": "cb1-h1.flac",
+"sec": 2.25,
+"heard": "And this coastline, it's only the beginning."
+},
+{
+"voice": "cb1",
+"line": "h2",
+"text": "Massive open worlds. Brutal boss fights. Games your phone was never meant to touch.",
+"file": "cb1-h2.flac",
+"sec": 4.458,
+"heard": "Massive open worlds, brutal boss fights, games your phone was never meant to touch."
+},
+{
+"voice": "cb1",
+"line": "i1",
+"text": "And we're not stopping at the newest phones. Older iPhones are next.",
+"file": "cb1-i1.flac",
+"sec": 3.022,
+"heard": "and we're not stopping at the newest phones. Older iPhones are next."
+},
+{
+"voice": "cb1",
+"line": "j1",
+"text": "How? We solve the hardest part, before you ever press play.",
+"file": "cb1-j1.flac",
+"sec": 3.064,
+"heard": "How? We solved the hardest part before you ever press play."
+},
+{
+"voice": "cb1",
+"line": "k1",
+"text": "Want to see it in my hands? Where does the game live?",
+"file": "cb1-k1.flac",
+"sec": 2.378,
+"heard": "Want to see it in my hands? Where does the game live?"
+},
+{
+"voice": "cb1",
+"line": "k2",
+"text": "That's part two.",
+"file": "cb1-k2.flac",
+"sec": 0.82,
+"heard": "That's part two."
+},
+{
+"voice": "cb2",
+"line": "a1",
+"text": "That was an iPhone seventeen Pro Max.",
+"file": "cb2-a1.flac",
+"sec": 2.065,
+"heard": "That with an iPhone 17 Pro Max."
+},
+{
+"voice": "cb2",
+"line": "a2",
+"text": "No cloud. No rented GPU.",
+"file": "cb2-a2.flac",
+"sec": 2.071,
+"heard": "No cloud, no rented GPU."
+},
+{
+"voice": "cb2",
+"line": "a3",
+"text": "Everything you saw, ran on this phone.",
+"file": "cb2-a3.flac",
+"sec": 1.786,
+"heard": "Everything you saw ran on his phone."
+},
+{
+"voice": "cb2",
+"line": "b1",
+"text": "It's a beast. But here's the thing.",
+"file": "cb2-b1.flac",
+"sec": 1.68,
+"heard": "It's a beast, but here's the thing."
+},
+{
+"voice": "cb2",
+"line": "b2",
+"text": "The game barely uses it.",
+"file": "cb2-b2.flac",
+"sec": 1.515,
+"heard": "The game barely uses it."
+},
+{
+"voice": "cb2",
+"line": "c1",
+"text": "Every big game on your phone ends the same way.",
+"file": "cb2-c1.flac",
+"sec": 2.18,
+"heard": "Every big game on your phone ends the same way."
+},
+{
+"voice": "cb2",
+"line": "c2",
+"text": "It burns.",
+"file": "cb2-c2.flac",
+"sec": 0.626,
+"heard": "it burns."
+},
+{
+"voice": "cb2",
+"line": "c3",
+"text": "It stutters.",
+"file": "cb2-c3.flac",
+"sec": 0.713,
+"heard": "It stutters."
+},
+{
+"voice": "cb2",
+"line": "c4",
+"text": "It gives up.",
+"file": "cb2-c4.flac",
+"sec": 0.713,
+"heard": "it gives up."
+},
+{
+"voice": "cb2",
+"line": "d1",
+"text": "Don't believe me? Good. Same phone. Same road.",
+"file": "cb2-d1.flac",
+"sec": 2.361,
+"heard": "Don't believe me? Good. Same phone. Same road."
+},
+{
+"voice": "cb2",
+"line": "d2",
+"text": "First, the normal way. Around half of the chip's power.",
+"file": "cb2-d2.flac",
+"sec": 3.08,
+"heard": "First, the normal way, around half of the chip's power."
+},
+{
+"voice": "cb2",
+"line": "d3",
+"text": "Now, Hallow.",
+"file": "cb2-d3.flac",
+"sec": 0.763,
+"heard": "Now, halo."
+},
+{
+"voice": "cb2",
+"line": "d4",
+"text": "Under a quarter.",
+"file": "cb2-d4.flac",
+"sec": 0.738,
+"heard": "under a quarter."
+},
+{
+"voice": "cb2",
+"line": "e1",
+"text": "And not for ten seconds.",
+"file": "cb2-e1.flac",
+"sec": 1.455,
+"heard": "and not for 10 seconds."
+},
+{
+"voice": "cb2",
+"line": "e2",
+"text": "For twenty minutes.",
+"file": "cb2-e2.flac",
+"sec": 0.966,
+"heard": "for 20 minutes."
+},
+{
+"voice": "cb2",
+"line": "f1",
+"text": "About a hundred and twenty frames a second.",
+"file": "cb2-f1.flac",
+"sec": 1.761,
+"heard": "about 120 frames a second."
+},
+{
+"voice": "cb2",
+"line": "f2",
+"text": "And the phone cooled down, while it ran.",
+"file": "cb2-f2.flac",
+"sec": 1.807,
+"heard": "and the phone cooled down while it ran."
+},
+{
+"voice": "cb2",
+"line": "g1",
+"text": "This is Hallow.",
+"file": "cb2-g1.flac",
+"sec": 1.013,
+"heard": "This is Hollow."
+},
+{
+"voice": "cb2",
+"line": "g2",
+"text": "Not just a game. A whole console, built entirely in software, made for your iPhone.",
+"file": "cb2-g2.flac",
+"sec": 4.36,
+"heard": "not just a game, a whole console built entirely in software made for your iPhone."
+},
+{
+"voice": "cb2",
+"line": "h1",
+"text": "And this coastline? It's only the beginning.",
+"file": "cb2-h1.flac",
+"sec": 2.222,
+"heard": "And as coastline, it's only the beginning."
+},
+{
+"voice": "cb2",
+"line": "h2",
+"text": "Massive open worlds. Brutal boss fights. Games your phone was never meant to touch.",
+"file": "cb2-h2.flac",
+"sec": 4.785,
+"heard": "Massive open worlds, brutal boss fights, games your phone was never meant to touch."
+},
+{
+"voice": "cb2",
+"line": "i1",
+"text": "And we're not stopping at the newest phones. Older iPhones are next.",
+"file": "cb2-i1.flac",
+"sec": 3.16,
+"heard": "And we're not stopping at the newest phones. Older iPhones are next."
+},
+{
+"voice": "cb2",
+"line": "j1",
+"text": "How? We solve the hardest part, before you ever press play.",
+"file": "cb2-j1.flac",
+"sec": 3.439,
+"heard": "How? We solved the hardest part before you ever press play."
+},
+{
+"voice": "cb2",
+"line": "k1",
+"text": "Want to see it in my hands? Where does the game live?",
+"file": "cb2-k1.flac",
+"sec": 2.579,
+"heard": "Want to see it in my hands? Where does the game live?"
+},
+{
+"voice": "cb2",
+"line": "k2",
+"text": "That's part two.",
+"file": "cb2-k2.flac",
+"sec": 0.885,
+"heard": "That's part two."
+},
+{
+"voice": "cb3",
+"line": "a1",
+"text": "That was an iPhone seventeen Pro Max.",
+"file": "cb3-a1.flac",
+"sec": 1.989,
+"heard": "That was an iPhone 17 Pro Max."
+},
+{
+"voice": "cb3",
+"line": "a2",
+"text": "No cloud. No rented GPU.",
+"file": "cb3-a2.flac",
+"sec": 2.177,
+"heard": "No cloud, no rented GPU."
+},
+{
+"voice": "cb3",
+"line": "a3",
+"text": "Everything you saw, ran on this phone.",
+"file": "cb3-a3.flac",
+"sec": 1.931,
+"heard": "Everything you saw ran on this bone."
+},
+{
+"voice": "cb3",
+"line": "b1",
+"text": "It's a beast. But here's the thing.",
+"file": "cb3-b1.flac",
+"sec": 1.74,
+"heard": "It's a beast. But here's the thing."
+},
+{
+"voice": "cb3",
+"line": "b2",
+"text": "The game barely uses it.",
+"file": "cb3-b2.flac",
+"sec": 1.295,
+"heard": "The game barely uses it."
+},
+{
+"voice": "cb3",
+"line": "c1",
+"text": "Every big game on your phone ends the same way.",
+"file": "cb3-c1.flac",
+"sec": 2.414,
+"heard": "Every big game on your phone ends the same way."
+},
+{
+"voice": "cb3",
+"line": "c2",
+"text": "It burns.",
+"file": "cb3-c2.flac",
+"sec": 1.062,
+"heard": "It burns."
+},
+{
+"voice": "cb3",
+"line": "c3",
+"text": "It stutters.",
+"file": "cb3-c3.flac",
+"sec": 0.756,
+"heard": "stutters."
+},
+{
+"voice": "cb3",
+"line": "c4",
+"text": "It gives up.",
+"file": "cb3-c4.flac",
+"sec": 0.8,
+"heard": "It gives up."
+},
+{
+"voice": "cb3",
+"line": "d1",
+"text": "Don't believe me? Good. Same phone. Same road.",
+"file": "cb3-d1.flac",
+"sec": 2.716,
+"heard": "Don't believe me? Good. Same phone, same road."
+},
+{
+"voice": "cb3",
+"line": "d2",
+"text": "First, the normal way. Around half of the chip's power.",
+"file": "cb3-d2.flac",
+"sec": 3.074,
+"heard": "First, the normal way, around half of the chip's power."
+},
+{
+"voice": "cb3",
+"line": "d3",
+"text": "Now, Hallow.",
+"file": "cb3-d3.flac",
+"sec": 1.11,
+"heard": "Now, holo."
+},
+{
+"voice": "cb3",
+"line": "d4",
+"text": "Under a quarter.",
+"file": "cb3-d4.flac",
+"sec": 1.637,
+"heard": "Janam, under a quarter."
+},
+{
+"voice": "cb3",
+"line": "e1",
+"text": "And not for ten seconds.",
+"file": "cb3-e1.flac",
+"sec": 1.903,
+"heard": "and nod for 10 seconds."
+},
+{
+"voice": "cb3",
+"line": "e2",
+"text": "For twenty minutes.",
+"file": "cb3-e2.flac",
+"sec": 0.979,
+"heard": "for 20 minutes."
+},
+{
+"voice": "cb3",
+"line": "f1",
+"text": "About a hundred and twenty frames a second.",
+"file": "cb3-f1.flac",
+"sec": 1.75,
+"heard": "about 120 frames a second."
+},
+{
+"voice": "cb3",
+"line": "f2",
+"text": "And the phone cooled down, while it ran.",
+"file": "cb3-f2.flac",
+"sec": 2.048,
+"heard": "and the phone cooled down while it ran."
+},
+{
+"voice": "cb3",
+"line": "g1",
+"text": "This is Hallow.",
+"file": "cb3-g1.flac",
+"sec": 0.816,
+"heard": "This is Hollow."
+},
+{
+"voice": "cb3",
+"line": "g2",
+"text": "Not just a game. A whole console, built entirely in software, made for your iPhone.",
+"file": "cb3-g2.flac",
+"sec": 4.659,
+"heard": "not just a game, a whole console built entirely in software made for your iPhone."
+},
+{
+"voice": "cb3",
+"line": "h1",
+"text": "And this coastline? It's only the beginning.",
+"file": "cb3-h1.flac",
+"sec": 2.177,
+"heard": "And this coastline, it's only the beginning."
+},
+{
+"voice": "cb3",
+"line": "h2",
+"text": "Massive open worlds. Brutal boss fights. Games your phone was never meant to touch.",
+"file": "cb3-h2.flac",
+"sec": 4.98,
+"heard": "Massive open worlds, brutal boss fights, games your phone was never meant to touch."
+},
+{
+"voice": "cb3",
+"line": "i1",
+"text": "And we're not stopping at the newest phones. Older iPhones are next.",
+"file": "cb3-i1.flac",
+"sec": 3.37,
+"heard": "And we're not stopping at the newest phones. Older iPhones are next."
+},
+{
+"voice": "cb3",
+"line": "j1",
+"text": "How? We solve the hardest part, before you ever press play.",
+"file": "cb3-j1.flac",
+"sec": 2.89,
+"heard": "How? We solved the hardest part before you ever press play."
+},
+{
+"voice": "cb3",
+"line": "k1",
+"text": "Want to see it in my hands? Where does the game live?",
+"file": "cb3-k1.flac",
+"sec": 2.443,
+"heard": "Want to see it in my hands? Where does the game live?"
+},
+{
+"voice": "cb3",
+"line": "k2",
+"text": "That's part two.",
+"file": "cb3-k2.flac",
+"sec": 1.146,
+"heard": "That's part two."
+}
+]
