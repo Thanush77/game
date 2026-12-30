@@ -127,8 +127,13 @@ if HERO:
         u=HERO['time'](t); lap=0
         if clip!='combo': lap=int(u//clen); u=u%clen
         seek(u); D={p:(xa.matrix_world@xa.pose.bones[q].matrix).to_quaternion()@R2[p].inverted() for p,q in MAP.items()}; 
+        if lib_=='solus':       # his own straight back; from the recording only how it sways
+            TOR=('Hips','Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder'); now={p:D[p]@R2[p] for p in TOR if p in D}
+            if t==TS[0]:
+                seek(clen*.02); REF={p:(xa.matrix_world@xa.pose.bones[MAP[p]].matrix).to_quaternion() for p in now}; seek(u)
         def fun(n,w):
             r=D[n]@AL[n]@R1[n] if n in D else None
+            if lib_=='solus' and n in now: r=Q((1,0,0),rad({'Spine':2.5,'Spine1':2,'Neck':1}.get(n,0)+(2 if clip=='walk' else 0)))@(now[n]@REF[n].inverted())@R1[n]
             if n in curl:       # close the hand round its own knuckle line
                 b=ka.data.bones[n]; sd='Left' if n[0]=='L' else 'Right'; ax=(w if r is None else r)@b.matrix_local.to_quaternion().inverted()@V((0,1,0)); r=Q(ax,rad(curl[n]))@(w if r is None else r)
             if SHOT=='C' and n=='Head': r=Q((0,0,1),rad(kf(t,(0,-24),(.5,-24),(1.5,2))))@Q((1,0,0),rad(kf(t,(0,16),(.5,16),(1.5,-1))))@r
@@ -237,7 +242,7 @@ if HERO:
     lv=[];lf=[]
     for sgn in(1,-1):
         for i in range(60): u=i/59*.86+.03; y=.13+1.08*u; cx=.045*(u*u-.25*u)*1.3+.0035+math.sin(u*37)*.0010+math.sin(u*91)*.0006; hw=.0009*(1-.6*u); z_=.0036*(1-.35*u)*sgn; b0=len(lv); lv+=[(cx-hw,y,z_),(cx+hw,y,z_)]; lf+=[(b0,b0+1,b0-1,b0-2)] if i else []
-    li=meshobj('line',lv,lf,glow('line',(.12,.38,1),8)); li.parent=he
+    li=meshobj('line',lv,lf,glow('line',(.12,.38,1),5)); li.parent=he
     gm,T,P=tree('guard'); P.inputs['Base Color'].default_value=(.03,.03,.034,1); P.inputs['Metallic'].default_value=1; P.inputs['Roughness'].default_value=.32; gr,T,P=tree('grip'); P.inputs['Base Color'].default_value=(.010,.010,.013,1); P.inputs['Roughness'].default_value=.7; wv=T.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value=28; wv.bands_direction='DIAGONAL'; tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],wv.inputs[0]); b_=T.nodes.new('ShaderNodeBump'); b_.inputs['Distance'].default_value=.002; T.links.new(wv.outputs[0],b_.inputs['Height']); T.links.new(b_.outputs[0],P.inputs['Normal'])
     for r_,d_,y_,m_,sx in((.034,.007,.125,gm,1.25),(.0145,.27,-.02,gr,1.25),(.0165,.022,-.158,gm,1.25),(.016,.018,.108,gm,1.25)): bpy.ops.mesh.primitive_cylinder_add(vertices=40,radius=r_,depth=d_); o=bpy.context.object; o.rotation_euler=(rad(90),0,0); o.scale=(sx,1,1); o.location=(0,y_,0); o.data.materials.append(m_); o.parent=he; o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); b_=o.modifiers.new('b','BEVEL'); b_.width=.0015; b_.segments=2
     he.parent=k; SM=[]; he.rotation_mode='QUATERNION'
@@ -299,7 +304,7 @@ def sparks(t):
             tb=t-b/FPS*.9
             if tb<0: continue
             r3=np.random.default_rng(int(round(tb*FPS))+900); n=26; pt=np.array(tm(tb)[1]); pt[2]=.012; v=r3.normal([.1,-1.6,1.1],[.8,.9,.7],(n,3)); u=t-tb; q=pt+v*u+np.array([0,0,-4.9])*u*u; ok=(q[:,2]>0)&(r3.uniform(.05,.32,n)>u); P0.append(q[ok]); D_.append((v+np.array([0,0,-9.8])*u)[ok]*.022)
-    P0=np.concatenate(P0) if P0 else np.zeros((0,3)); D_=np.concatenate(D_) if D_ else np.zeros((0,3)); setstreaks(spk,P0,D_,np.full(len(P0),.00045 if SHOT=='B' else .0011))
+    P0=np.concatenate(P0) if P0 else np.zeros((0,3)); D_=np.concatenate(D_) if D_ else np.zeros((0,3)); setstreaks(spk,P0,D_,np.full(len(P0),.00032 if SHOT=='B' else .0011))
 # dust in the sunlight, and what flies off a monster when the blade goes through
 mo,T,P=tree('mote'); P.inputs['Base Color'].default_value=(.8,.76,.7,1); emb.data.materials[0]=mo; NE=700; e0=rg.uniform([-9,-9,0],[9,16,6],(NE,3)); ev=rg.normal([.35,-.2,.05],[.25,.25,.12],(NE,3)); eph=rg.uniform(0,6.3,(NE,3)); er=rg.uniform(.0008,.0022,NE)
 def embers(t):
