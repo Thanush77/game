@@ -1,7 +1,7 @@
 # The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -345,6 +345,25 @@ if PART=='X12':       # what comes next: a giant city, then a world of mountains
             key.data.color=(1,.62,.40); key.data.energy=5200; rm.data.color=(1,.35,.14); rm.data.energy=52000; s2.data.energy=12000
             c=V((kf(b_,(0,3.6),(4.3,-3.4)),kf(b_,(0,-9.8),(4.3,-13.6)),kf(b_,(0,2.2),(4.3,3.6)))); l=V((kf(b_,(0,-1.0),(4.3,-.5)),0,kf(b_,(0,2.9),(4.3,3.2)))); ln=30
         look(c+handshake(t,.05+.5*math.exp(-max(0,t-TS-.2)*6)*(t>TS+.2),1.6),l,ln,(c-V((l[0],-.6,2.5))).length,8)
+if PART=='X14':       # the app itself: its name, the game's own start screen, a tap, the count, the drive (the screens were made by the game's own code, in the simulator)
+    e,m,t0=phone(); stand(e,(0,0,4.02),0,-3); UI={k:A+'/ui/%s.jpg'%k for k in('splash','title','count','hud')}
+    def show(pth):
+        im=bpy.data.images.load(pth,check_existing=True); old=t0.image; t0.image=im
+        if old!=im and old.users==0: bpy.data.images.remove(old)
+    light('key','AREA',(.75,.85,1),9000,34,(-30,-30,34),(0,0,4),10); light('rim','AREA',(.35,.6,1),24000,46,(26,32,22),(0,0,4),12); light('rim2','AREA',(1,.62,.35),8000,30,(-36,26,12),(0,0,4),6); gl=light('gl','AREA',(.55,.8,1),0,15,(0,-.7,4),(0,-20,3),6.5); gl.visible_camera=False
+    rm_=mat('tap',(0,0,0),.3,0,(1,1,1),0); bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.07,major_segments=64,minor_segments=8); ring=bpy.context.object; ring.data.materials.append(rm_); ring.parent=e; ring.location=(-4.79,-.62,.46)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=1,depth=.004); dot=bpy.context.object; dot.data.materials.append(rm_); dot.parent=e; dot.location=(-4.79,-.62,.455)
+    do,de=dots('dots',6); n=900; a0=rg.uniform(0,6.283,n); r0=rg.uniform(14,60,n); FAR=np.stack([np.cos(a0)*r0,np.abs(np.sin(a0))*r0*.8+6,rg.uniform(0,30,n)],1); TG=np.stack([rg.uniform(-7.5,7.5,n),np.full(n,.5),4.02+rg.uniform(-3.3,3.3,n)],1); dl=rg.uniform(0,.9,n); CUT=(1.5,3.3,4.4); TAP=2.7
+    def step(f,t):
+        if t<CUT[0]: show(UI['splash'])
+        elif t<CUT[1]: show(UI['title'])
+        elif t<CUT[2]: show(UI['count'])
+        else: setimg(t0,(t-CUT[2])*30+30)
+        dip=min(1,min(abs(t-c_) for c_ in CUT)/.09); P_(m).inputs['Emission Strength'].default_value=1.4*dip*ease(t/.45)
+        u=(t-TAP)/.55; on=0<u<1; ring.scale=((.25+1.9*u) if on else .001,)*3; dot.scale=((.42*(1-u)) if on else .001,)*3; P_(rm_).inputs['Emission Strength'].default_value=9*(1-u)**1.5 if on else 0
+        gl.data.energy=sum(4200*math.exp(-(t-c_)*5) for c_ in CUT if t>=c_)+900*ease(t/.5)
+        uu=np.clip((t-CUT[2]+.9-dl)/1.0,0,1); k=(uu*uu*(3-2*uu))[:,None]; p=FAR*(1-k)+TG*k; vis=(uu>0)&(uu<1); quads(do,np.where(vis[:,None],p,-90.),np.full(n,.05),np.tile([[.38,.75,1.1]],(n,1)))
+        c=V((kf(t,(0,-7.5),(3.3,-2.5),(7.5,8.5)),kf(t,(0,-19.5),(3.3,-21.5),(7.5,-25)),kf(t,(0,5.4),(7.5,4.7)))); look(c+handshake(t,.08,1.3),(kf(t,(0,-2.2),(3.3,-.8),(7.5,0)),0,4.1),kf(t,(0,46),(7.5,40)),(c-V((0,0,4))).length,5.6)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 for f in FRAMES: t1=time.time(); step(f,f/FPS); R.filepath=f'{O}/{PART}_{f:04d}.exr'; bpy.ops.render.render(write_still=True); print('DONE',PART,f,round(time.time()-t1,1),'s',flush=True)
