@@ -1,0 +1,22 @@
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:25.22 (Saving: 00:00.03)
+DONE Y2 0 25.3 s
+Time: 00:22.39 (Saving: 00:00.03)
+DONE Y2 60 22.4 s
+Time: 00:19.41 (Saving: 00:00.03)
+DONE Y2 120 19.4 s
+Time: 00:15.23 (Saving: 00:00.03)
+DONE Y2 180 15.2 s
+Time: 00:14.87 (Saving: 00:00.03)
+DONE Y2 240 14.9 s
+Time: 00:13.94 (Saving: 00:00.03)
+DONE Y2 300 14.0 s
+Time: 00:13.86 (Saving: 00:00.03)
+DONE Y2 360 13.9 s
+Time: 00:17.52 (Saving: 00:00.03)
+DONE Y2 420 17.6 s
+Time: 00:22.08 (Saving: 00:00.03)
+DONE Y2 480 22.1 s
+Time: 00:27.83 (Saving: 00:00.03)
+DONE Y2 540 27.9 s
+Blender quit
