@@ -1,0 +1,40 @@
+DONE X12 10 50.9 s
+Time: 01:24.56 (Saving: 00:00.04)
+DONE X12 22 84.6 s
+Time: 01:11.75 (Saving: 00:00.04)
+DONE X12 34 71.8 s
+Time: 01:10.10 (Saving: 00:00.04)
+DONE X12 46 70.1 s
+Time: 01:06.71 (Saving: 00:00.04)
+DONE X12 58 66.7 s
+Time: 01:07.28 (Saving: 00:00.04)
+DONE X12 70 67.3 s
+Time: 01:04.65 (Saving: 00:00.04)
+DONE X12 82 64.7 s
+Time: 01:04.16 (Saving: 00:00.04)
+DONE X12 94 64.2 s
+Time: 01:02.91 (Saving: 00:00.04)
+DONE X12 106 62.9 s
+Time: 01:10.12 (Saving: 00:00.04)
+DONE X12 118 70.1 s
+Time: 00:59.52 (Saving: 00:00.04)
+DONE X12 130 59.5 s
+Time: 01:11.00 (Saving: 00:00.04)
+DONE X12 142 71.0 s
+Time: 01:10.20 (Saving: 00:00.05)
+DONE X12 154 70.2 s
+Time: 01:08.60 (Saving: 00:00.04)
+DONE X12 166 68.6 s
+Time: 01:07.63 (Saving: 00:00.05)
+DONE X12 178 67.7 s
+Time: 01:10.31 (Saving: 00:00.04)
+DONE X12 190 70.3 s
+Time: 01:09.03 (Saving: 00:00.04)
+DONE X12 202 69.0 s
+Time: 01:06.64 (Saving: 00:00.04)
+DONE X12 214 66.7 s
+Time: 01:06.02 (Saving: 00:00.05)
+DONE X12 226 66.0 s
+Time: 00:58.97 (Saving: 00:00.04)
+DONE X12 238 59.0 s
+Blender quit
