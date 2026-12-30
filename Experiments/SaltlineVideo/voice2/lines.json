@@ -1,160 +1,44 @@
-{
-"lines": [
-[
-"a1",
-"What if I told you this game is running on a phone?"
-],
-[
-"a2",
-"Modern, triple-A level graphics, at a smooth one hundred and twenty frames per second."
-],
-[
-"a2b",
-"Triple-A level graphics. A smooth one hundred and twenty frames per second."
-],
-[
-"b1",
-"Phones were never built for games like this."
-],
-[
-"b2",
-"They overheat."
-],
-[
-"b3",
-"Frame rates collapse."
-],
-[
-"b4",
-"And the game falls apart."
-],
-[
-"i1",
-"So we started with a different idea."
-],
-[
-"i2",
-"Do the heavy work before you press play."
-],
-[
-"i3",
-"Then all your phone has to do is play."
-],
-[
-"g1",
-"We built that idea into an app."
-],
-[
-"g2",
-"We call it Hallow."
-],
-[
-"g2b",
-"We call it Hallo."
-],
-[
-"h1",
-"A console, made entirely of software."
-],
-[
-"a5",
-"Open it. Choose your game. And play."
-],
-[
-"p0",
-"A bold claim. So we measured it."
-],
-[
-"d2",
-"The conventional way takes around half of the phone's graphics power."
-],
-[
-"d3",
-"Hallow takes less than a quarter."
-],
-[
-"d3b",
-"Hallo takes less than a quarter."
-],
-[
-"e1",
-"Around one hundred and twenty frames per second, for twenty minutes straight."
-],
-[
-"f6",
-"And the phone cooled down as it played."
-],
-[
-"n1",
-"No console. No gaming PC. No cloud."
-],
-[
-"n2",
-"Only the phone you already own."
-],
-[
-"s1",
-"And your games will live in your own private space, arriving as you play."
-],
-[
-"p1",
-"The proof is Saltline."
-],
-[
-"p2",
-"Our own game, built to modern triple-A visual standards."
-],
-[
-"r1",
-"This is real gameplay, recorded on an iPhone."
-],
-[
-"x1",
-"Next: a vast, open-world city."
-],
-[
-"x2",
-"And an epic action adventure."
-],
-[
-"x3",
-"Both with the breathtaking visuals of modern triple-A games."
-],
-[
-"j1",
-"So, how does it really work?"
-],
-[
-"k1",
-"That's part two."
-],
-[
-"k2",
-"Hallow. Console-class gaming, on the phone you already own."
-],
-[
-"k2b",
-"Hallo. Console-class gaming, on the phone you already own."
-],
-[
-"k3",
-"Follow along, so you don't miss it."
-],
-[
-"x12a",
-"Next: a vast open-world city, and an epic action adventure."
-],
-[
-"x3b",
-"Both with breathtaking, triple-A visuals."
-],
-[
-"r1b",
-"And Saltline is only the beginning."
-],
-[
-"p2b",
-"Our own game, with modern triple-A level graphics."
-]
-]
-}
+{"lines": [
+["a1", "What if I told you this game is running on a phone?"],
+["a2", "Modern, triple-A level graphics, at a smooth one hundred and twenty frames per second."],
+["a2b", "Triple-A level graphics. A smooth one hundred and twenty frames per second."],
+["b1", "Phones were never built for games like this."],
+["b2", "They overheat."],
+["b3", "Frame rates collapse."],
+["b4", "And the game falls apart."],
+["i1", "So we started with a different idea."],
+["i2", "Do the heavy work before you press play."],
+["i3", "Then all your phone has to do is play."],
+["g1", "We built that idea into an app."],
+["g2", "We call it Hallow."],
+["g2b", "We call it Hallo."],
+["h1", "A console, made entirely of software."],
+["a5", "Open it. Choose your game. And play."],
+["m1", "It was built to remove two limits from triple-A gaming."],
+["m2", "Your processor. And your storage."],
+["n1", "No console. No gaming PC. No cloud."],
+["n2", "Only the phone you already own."],
+["p0", "A bold claim. So we measured it."],
+["d2", "The conventional way takes around half of the phone's graphics power."],
+["d3", "Hallow takes less than a quarter."],
+["d3b", "Hallo takes less than a quarter."],
+["e1", "Around one hundred and twenty frames per second, for twenty minutes straight."],
+["f6", "And the phone cooled down as it played."],
+["s1", "Your games will live in your own private space, and arrive as you play."],
+["s2", "So storage is never the limit."],
+["p1", "The proof is Saltline."],
+["p2", "Our own game, built to modern triple-A visual standards."],
+["p2b", "Our own game, with modern triple-A level graphics."],
+["r1", "This is real gameplay, recorded on an iPhone."],
+["r1b", "And Saltline is only the beginning."],
+["x12a", "Next: a vast open-world city, and an epic action adventure."],
+["x1", "Next: a vast, open-world city."],
+["x2", "And an epic action adventure."],
+["x3", "Both with the breathtaking visuals of modern triple-A games."],
+["x3b", "Both with breathtaking, triple-A visuals."],
+["j1", "So, how does it really work?"],
+["k1", "That's part two."],
+["k2", "Hallow. Console-class gaming, on the phone you already own."],
+["k2b", "Hallo. Console-class gaming, on the phone you already own."],
+["k3", "Follow along, so you don't miss it."]
+]}
