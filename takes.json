@@ -1,0 +1,290 @@
+[
+{
+"voice": "cb9",
+"line": "h1",
+"text": "This is Saltline. A real game, running on a real iPhone.",
+"file": "cb9-h1.flac",
+"sec": 3.179,
+"heard": "This is Salt Line, a real game running on a real iPhone."
+},
+{
+"voice": "cb9",
+"line": "h1b",
+"text": "This is Saltline. Our own game. Running on an iPhone.",
+"file": "cb9-h1b.flac",
+"sec": 2.976,
+"heard": "This is Saltline, our own game, running on an iPhone."
+},
+{
+"voice": "cb9",
+"line": "a5a",
+"text": "Open Hallo.",
+"file": "cb9-a5a.flac",
+"sec": 0.82,
+"heard": "OpenHalo."
+},
+{
+"voice": "cb9",
+"line": "a5b",
+"text": "Pick your game.",
+"file": "cb9-a5b.flac",
+"sec": 0.817,
+"heard": "Pick your game!"
+},
+{
+"voice": "cb9",
+"line": "a5c",
+"text": "And play.",
+"file": "cb9-a5c.flac",
+"sec": 0.647,
+"heard": "and play."
+},
+{
+"voice": "cb9",
+"line": "a5d",
+"text": "That's it.",
+"file": "cb9-a5d.flac",
+"sec": 0.526,
+"heard": "That's it."
+},
+{
+"voice": "cb9",
+"line": "a5e",
+"text": "Open it. Pick your game. And play.",
+"file": "cb9-a5e.flac",
+"sec": 2.379,
+"heard": "Open it, pick your game, and play."
+},
+{
+"voice": "cb9",
+"line": "k3",
+"text": "Part two. How it works.",
+"file": "cb9-k3.flac",
+"sec": 1.461,
+"heard": "Part 2, How It Works"
+},
+{
+"voice": "cb9",
+"line": "t1",
+"text": "Hallo. A console, made of software.",
+"file": "cb9-t1.flac",
+"sec": 2.081,
+"heard": "Hello, a console made of software."
+},
+{
+"voice": "cb10",
+"line": "h1",
+"text": "This is Saltline. A real game, running on a real iPhone.",
+"file": "cb10-h1.flac",
+"sec": 3.366,
+"heard": "This is Saltline, a real game running on a real iPhone."
+},
+{
+"voice": "cb10",
+"line": "h1b",
+"text": "This is Saltline. Our own game. Running on an iPhone.",
+"file": "cb10-h1b.flac",
+"sec": 2.979,
+"heard": "This is Saltline, our own game, running on an iPhone."
+},
+{
+"voice": "cb10",
+"line": "a5a",
+"text": "Open Hallo.",
+"file": "cb10-a5a.flac",
+"sec": 0.873,
+"heard": "Open Hello!"
+},
+{
+"voice": "cb10",
+"line": "a5b",
+"text": "Pick your game.",
+"file": "cb10-a5b.flac",
+"sec": 0.81,
+"heard": "Pick your game."
+},
+{
+"voice": "cb10",
+"line": "a5c",
+"text": "And play.",
+"file": "cb10-a5c.flac",
+"sec": 0.879,
+"heard": "and play."
+},
+{
+"voice": "cb10",
+"line": "a5d",
+"text": "That's it.",
+"file": "cb10-a5d.flac",
+"sec": 0.735,
+"heard": "That's it."
+},
+{
+"voice": "cb10",
+"line": "a5e",
+"text": "Open it. Pick your game. And play.",
+"file": "cb10-a5e.flac",
+"sec": 2.327,
+"heard": "Open it, pick your game, and play."
+},
+{
+"voice": "cb10",
+"line": "k3",
+"text": "Part two. How it works.",
+"file": "cb10-k3.flac",
+"sec": 1.501,
+"heard": "Part two, how it works."
+},
+{
+"voice": "cb10",
+"line": "t1",
+"text": "Hallo. A console, made of software.",
+"file": "cb10-t1.flac",
+"sec": 2.303,
+"heard": "Hello, a console made of software."
+},
+{
+"voice": "cb11",
+"line": "h1",
+"text": "This is Saltline. A real game, running on a real iPhone.",
+"file": "cb11-h1.flac",
+"sec": 3.325,
+"heard": "This is Saltline, a real game running on a real iPhone."
+},
+{
+"voice": "cb11",
+"line": "h1b",
+"text": "This is Saltline. Our own game. Running on an iPhone.",
+"file": "cb11-h1b.flac",
+"sec": 3.266,
+"heard": "This is Saltline, our own game, running on an iPhone."
+},
+{
+"voice": "cb11",
+"line": "a5a",
+"text": "Open Hallo.",
+"file": "cb11-a5a.flac",
+"sec": 0.797,
+"heard": "OpenHalo."
+},
+{
+"voice": "cb11",
+"line": "a5b",
+"text": "Pick your game.",
+"file": "cb11-a5b.flac",
+"sec": 0.703,
+"heard": "Pick your game."
+},
+{
+"voice": "cb11",
+"line": "a5c",
+"text": "And play.",
+"file": "cb11-a5c.flac",
+"sec": 1.096,
+"heard": "and play."
+},
+{
+"voice": "cb11",
+"line": "a5d",
+"text": "That's it.",
+"file": "cb11-a5d.flac",
+"sec": 0.507,
+"heard": "That's it."
+},
+{
+"voice": "cb11",
+"line": "a5e",
+"text": "Open it. Pick your game. And play.",
+"file": "cb11-a5e.flac",
+"sec": 2.32,
+"heard": "Open it, pick your game, and play."
+},
+{
+"voice": "cb11",
+"line": "k3",
+"text": "Part two. How it works.",
+"file": "cb11-k3.flac",
+"sec": 1.922,
+"heard": "Part two, how it works."
+},
+{
+"voice": "cb11",
+"line": "t1",
+"text": "Hallo. A console, made of software.",
+"file": "cb11-t1.flac",
+"sec": 2.348,
+"heard": "Hello, a console made of software."
+},
+{
+"voice": "cb12",
+"line": "h1",
+"text": "This is Saltline. A real game, running on a real iPhone.",
+"file": "cb12-h1.flac",
+"sec": 3.017,
+"heard": "This is Saltline, a real game running on a real iPhone."
+},
+{
+"voice": "cb12",
+"line": "h1b",
+"text": "This is Saltline. Our own game. Running on an iPhone.",
+"file": "cb12-h1b.flac",
+"sec": 3.084,
+"heard": "This is Saltline, our own game, running on an iPhone."
+},
+{
+"voice": "cb12",
+"line": "a5a",
+"text": "Open Hallo.",
+"file": "cb12-a5a.flac",
+"sec": 0.838,
+"heard": "OpenHalo!"
+},
+{
+"voice": "cb12",
+"line": "a5b",
+"text": "Pick your game.",
+"file": "cb12-a5b.flac",
+"sec": 1.059,
+"heard": "Pick your game."
+},
+{
+"voice": "cb12",
+"line": "a5c",
+"text": "And play.",
+"file": "cb12-a5c.flac",
+"sec": 0.856,
+"heard": "and play."
+},
+{
+"voice": "cb12",
+"line": "a5d",
+"text": "That's it.",
+"file": "cb12-a5d.flac",
+"sec": 0.493,
+"heard": "That's it."
+},
+{
+"voice": "cb12",
+"line": "a5e",
+"text": "Open it. Pick your game. And play.",
+"file": "cb12-a5e.flac",
+"sec": 2.388,
+"heard": "Open it, pick your game, and play."
+},
+{
+"voice": "cb12",
+"line": "k3",
+"text": "Part two. How it works.",
+"file": "cb12-k3.flac",
+"sec": 1.559,
+"heard": "Part two, how it works."
+},
+{
+"voice": "cb12",
+"line": "t1",
+"text": "Hallo. A console, made of software.",
+"file": "cb12-t1.flac",
+"sec": 2.044,
+"heard": "Hello, a console made of software."
+}
+]
