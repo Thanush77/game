@@ -213,15 +213,15 @@ if PART=='X10':       # the game's own car, the one that drives on the phone, br
         if old!=im and old.users==0: bpy.data.images.remove(old)
     def mix_(nt,fac,a_,b_,kind='RGBA'):
         n=nt.nodes.new('ShaderNodeMix'); n.data_type=kind; q=(0,6,7,2) if kind=='RGBA' else (0,4,5,1); [nt.links.new(s_,n.inputs[i_]) for s_,i_ in zip((fac,a_,b_),q)]; return n.outputs[q[3]]
-    PC=os.path.join(BK,'parts','p40_car.py'); ns=dict(bpy=bpy,os=os,sys=sys,math=math,time=time,Vector=V,scn=S,S={'car':{'pos':[0,0,0],'yaw':-math.pi/2}},DAY=True,HERO=False,LOOK=True,AREA_RUN=False,ASSETS='',OUT=O,SEC='',mark=lambda k_:print('STEP',k_,flush=True),mix=mix_,img=lambda p_,c_:bpy.data.images.load(p_,check_existing=True),scan_nodes=None,__file__=os.path.join(BK,'bake.py')); exec(compile(open(PC).read(),PC,'exec'),ns); rig=ns['rig']; cars=ns['car_objs']; KS=3.1; rig.scale=(.946*KS,)*3; rig.rotation_mode='XYZ'
+    PC=os.path.join(BK,'parts','p40_car.py'); ns=dict(bpy=bpy,os=os,sys=sys,math=math,time=time,Vector=V,scn=S,S={'car':{'pos':[0,0,0],'yaw':-math.pi/2}},DAY=True,HERO=False,LOOK=True,AREA_RUN=False,ASSETS='',OUT=O,SEC='',mark=lambda k_:print('STEP',k_,flush=True),mix=mix_,img=lambda p_,c_:bpy.data.images.load(p_,check_existing=True),scan_nodes=None,__file__=os.path.join(BK,'bake.py')); S.unit_settings.scale_length=1.0; exec(compile(open(PC).read(),PC,'exec'),ns); S.unit_settings.scale_length=.01; rig=ns['rig']; cars=ns['car_objs']; KS=3.1; rig.scale=(.946*KS,)*3; rig.rotation_mode='XYZ'
     PL=-.42       # what is still behind the glass is not seen
     for mm in {q for o in cars if o.type=='MESH' for q in o.data.materials if q and q.use_nodes}:
         T=mm.node_tree; ou=[n for n in T.nodes if n.type=='OUTPUT_MATERIAL'][0]
         if not ou.inputs['Surface'].links: continue
         was=ou.inputs['Surface'].links[0].from_socket; ge=T.nodes.new('ShaderNodeNewGeometry'); sx=T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(ge.outputs['Position'],sx.inputs[0]); gt=T.nodes.new('ShaderNodeMath'); gt.operation='GREATER_THAN'; gt.inputs[1].default_value=PL; T.links.new(sx.outputs[1],gt.inputs[0]); tr=T.nodes.new('ShaderNodeBsdfTransparent'); mx=T.nodes.new('ShaderNodeMixShader'); T.links.new(gt.outputs[0],mx.inputs[0]); T.links.new(was,mx.inputs[1]); T.links.new(tr.outputs[0],mx.inputs[2]); T.links.new(mx.outputs[0],ou.inputs['Surface'])
     import re; WH=[o for o in cars if re.match(r'^Wheel(Front|Rear)[LR](\.\d+)?$',o.name)]; W0={o.name:o.rotation_euler.copy() for o in WH}; print('WHEELS',list(W0),flush=True)
-    key=light('key','AREA',(.92,.96,1),26000,9,(-9,-16,24),(0,-9,1),46); s1=light('s1','AREA',(.45,.66,1),15000,3,(-26,-14,8),(0,-10,2),34); s2=light('s2','AREA',(1,.82,.62),9000,3,(27,-8,9),(0,-10,2),30); rm=light('rim','AREA',(.4,.62,1),30000,50,(0,34,24),(0,-4,3),14); fr=light('fr','AREA',(.8,.9,1),2600,16,(6,-44,14),(0,-10,2),6)
-    por=light('por','AREA',(.75,.9,1),0,14.5,(0,-.75,4.0),(0,-20,2.5),6.4); por.visible_camera=False; fl_=light('flash','POINT',(.8,.92,1),0,1.2,(0,-3,3.2)); hl=[]
+    key=light('key','AREA',(.92,.96,1),17000,9,(-9,-16,24),(0,-9,1),46); s1=light('s1','AREA',(.45,.66,1),15000,3,(-26,-14,8),(0,-10,2),34); s2=light('s2','AREA',(1,.82,.62),9000,3,(27,-8,9),(0,-10,2),30); rm=light('rim','AREA',(.4,.62,1),30000,50,(0,34,24),(0,-4,3),14); fr=light('fr','AREA',(.8,.9,1),2600,16,(6,-44,14),(0,-10,2),6)
+    por=light('por','AREA',(.75,.9,1),0,14.5,(0,-.75,4.0),(0,-20,2.5),6.4); por.visible_camera=False; por.visible_glossy=False; fl_=light('flash','POINT',(.8,.92,1),0,1.2,(0,-3,3.2)); hl=[]
     for x_ in(-.68,.68): h=light('hl','SPOT',(1,.96,.88),0,.12); h.data.spot_size=rad(62); h.data.spot_blend=.7; h.parent=rig; h.location=(x_,-2.42,.60); h.rotation_euler=(rad(-84),0,0); h.scale=(1/(.946*KS),)*3; hl.append(h)
     # the glass: small sharp pieces, each still carrying its bit of the picture
     im=bpy.data.images.load(FA[32]); iw,ih=im.size; px=np.empty(iw*ih*4,np.float32); im.pixels.foreach_get(px); px=px.reshape(ih,iw,4)[...,:3]**2.2; nx,ny=52,24; gx=np.linspace(-7.72,7.72,nx+1); gz=np.linspace(-3.47,3.47,ny+1); GX,GZ=np.meshgrid(gx,gz); j=rg.uniform(-.13,.13,(2,)+GX.shape); j[:,0]=j[:,-1]=0; j[:,:,0]=j[:,:,-1]=0; GX=GX+j[0]; GZ=GZ+j[1]; I=lambda a_,b_:np.stack([GX[a_,b_],np.zeros(np.shape(GX[a_,b_])),GZ[a_,b_]],-1)
@@ -241,14 +241,14 @@ if PART=='X10':       # the game's own car, the one that drives on the phone, br
         for o in [rig,cam]+WH:
             for fc in o.animation_data.action.fcurves:
                 for kp in fc.keyframe_points: kp.interpolation='LINEAR'
-        S.frame_set(1); u_=t-TB; x,y,z,th,pi,ro,s_=pose(t); on=ease((u_-.05)/.25); por.data.energy=5200*on*(.35+.65*math.exp(-max(0,u_-.2)*.8)); fl_.data.energy=60000*math.exp(-max(0,u_)*9)*(u_>=0)
+        S.frame_set(1); u_=t-TB; x,y,z,th,pi,ro,s_=pose(t); on=ease((u_-.05)/.25); por.data.energy=5200*on*(.35+.65*math.exp(-max(0,u_-.2)*.8)); fl_.data.energy=20000*math.exp(-max(0,u_)*9)*(u_>=0)
         for h in hl: h.data.energy=9000*ease((u_-.22)/.12)
         tau=np.maximum(0,u_-dl); 
         if u_<-.12: p_=ce*0+np.array([0,0,-50.]); R3=lo*0
         else:
             dr=(1-np.exp(-tau*.55))/.55; p_=ce+np.array([0,-.47,4.02])+vel*dr[:,None]; p_[:,2]-=6.5*tau**2; hit=p_[:,2]<.04; p_[:,2]=np.maximum(p_[:,2],.04); an=wsp*np.minimum(tau,.9)*np.where(hit,.9,1.0); c_,s2_=np.cos(an)[:,None,None],np.sin(an)[:,None,None]; K_=axn[:,None,:]; R3=lo*c_+np.cross(np.broadcast_to(K_,lo.shape),lo)*s2_+K_*(lo*K_).sum(-1,keepdims=True)*(1-c_); R3[hit]=np.stack([lo[hit][...,0],lo[hit][...,2],lo[hit][...,1]],-1)
         cl=ccol*(1.35*np.exp(-tau*1.5)+.03)[:,None]*(1 if u_>-.12 else 0); meshset(sh,(p_[:,None]+R3).reshape(-1,3),np.arange(ns_*3).reshape(-1,3),np.concatenate([cl,np.ones((ns_,1))],1))
-        q=max(0,u_); p=e0+ev*(1-math.exp(-q*.8))/.8; p[:,2]=np.maximum(.05,p[:,2]-4.5*q*q); quads(do,p if u_>0 else p*0-90,np.full(n,.030),np.tile([[1,.86,.62]],(n,1))*math.exp(-q*1.1)*1.6); smoke(sm,t+1,x*.4,min(-.8,y*.45),.6,6,.17*ease(u_/.35)*(1-.5*ease((u_-2.5)/2)),2.6,2.6,5)
+        q=max(0,u_); p=e0+ev*(1-math.exp(-q*.8))/.8; p[:,2]=np.maximum(.05,p[:,2]-4.5*q*q); quads(do,p if u_>0 else p*0-90,np.full(n,.030),np.tile([[1,.86,.62]],(n,1))*math.exp(-q*1.1)*1.6); smoke(sm,t+1,x*.4,min(-.8,y*.45),.6,6,.09*ease(u_/.35)*(1-.5*ease((u_-2.5)/2)),2.6,2.6,5)
     S.render.use_motion_blur=True; S.render.motion_blur_shutter=1.0
 if PART=='X13':       # no console, no PC, no cloud: one after the other they go into the phone
     e,m,t0=phone(); stand(e,(0,-3,4.02),0,0); dk=mat('dk',(.018,.019,.022),.32,.5,coat=.5); wt=mat('wt',(.42,.43,.45),.35,0,coat=.6); gls=mat('gls',(.01,.012,.016),.04,0,coat=1,alpha=.16); bl=emi_=None
