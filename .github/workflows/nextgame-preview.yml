@@ -2,7 +2,7 @@ name: NEXT GAME preview
 on:
   push:
     branches: [saltline-bake]
-    paths: ['Experiments/NextGame/cast.txt', 'Experiments/NextGame/preview.py']
+    paths: ['Experiments/NextGame/look.txt', 'Experiments/NextGame/preview.py']
 permissions: { contents: write }
 jobs:
   see:
@@ -20,9 +20,9 @@ jobs:
           mkdir -p ~/m ~/o ~/out
           while read n p; do curl -sSL -o ~/m/$n.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/$p.glb
             timeout 400 ~/blender/blender -b --python Experiments/NextGame/preview.py -- $n ~/m/$n.glb ~/o 2>&1 | grep -E 'CAST|Error' | cut -c1-1700 >> ~/out/cast.log || true
-            convert ~/o/$n-?.png +append -gravity NorthWest -fill white -pointsize 28 -annotate +8+4 "$n" ~/o/row-$n.jpg || true; done < Experiments/NextGame/cast.txt
-          cd ~/o; ls row-*.jpg | split -l 6 - part-; for f in part-*; do convert $(cat $f) -append -quality 85 ~/out/$f.jpg; done; ls -la ~/m
+            convert ~/o/$n-?.png +append -gravity NorthWest -fill white -pointsize 28 -annotate +8+4 "$n" ~/o/row-$n.jpg || true; done < Experiments/NextGame/look.txt
+          cd ~/o; ls row-*.jpg | split -l 6 - part-; for f in part-*; do convert $(cat $f) -append -quality 85 ~/out/$f.jpg; done; for f in big-*.png; do convert $f -quality 88 ~/out/${f%.png}.jpg; done; ls -la ~/m
       - if: always()
         run: |
           cd ~/out && git init -q . && git add -A && git -c user.name=nextgame -c user.email=nextgame@users.noreply.github.com commit -qm preview
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/nextgame-preview
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/nextgame-preview2

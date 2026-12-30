@@ -1,0 +1,152 @@
+{
+"hero": {
+"name": "Man base mesh",
+"by": "BlakkMato",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/a870a28384fb428da535b6a816fea73e"
+},
+"jacketman": {
+"name": "3d Male",
+"by": "sakshamm",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/860ddc5a5a064acfafe6c862a05282c3"
+},
+"manrig": {
+"name": "Man Rigged",
+"by": "Tangue",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/19b2316028234cb68c1f0bf7b956a35f"
+},
+"pants": {
+"name": "Male apparel pack",
+"by": "assetfactory",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/e98b41c617ea4cb9a2b30ce93c31bda9"
+},
+"zombie": {
+"name": "Zombie Walk Test",
+"by": "oscar_creativo",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/165fd9342c364216bfdd8c2f1102223c"
+},
+"scary": {
+"name": "Scary Creature",
+"by": "shedmon",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/b996bf84da3d49edb52202cb4fab457c"
+},
+"deadhead": {
+"name": "Dead Head",
+"by": "shedmon",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/acf56725b66a418c93ed47056e98a7bb"
+},
+"crawler": {
+"name": "Alien",
+"by": "bumstrum",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/4028043549f64b40a14b6b12392663a7"
+},
+"void": {
+"name": "Void Creature",
+"by": "derrick.storm",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/a3a8d9ba14dd4a958075d87d575c8ab6"
+},
+"sticks": {
+"name": "STICKS",
+"by": "nataliedesign",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/1154b39b15ea44baab4c3b6c336919bb"
+},
+"flesh": {
+"name": "Flesh Blob",
+"by": "ChopperManiac",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/b3f5bb51f8144a30b6fa6b22f5d44bf7"
+},
+"cherub": {
+"name": "Red Cherub",
+"by": "Spinnee",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/6daf0cd669934d1cae88e31fedfa183f"
+},
+"bike": {
+"name": "Three Cylinder Naked Street Bike",
+"by": "jamie3d",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/0897a975845647919728095d117a6255"
+},
+"neon": {
+"name": "Neon Signs",
+"by": "nashalanandas",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/307e887d740649f88fbc77b061f3a742"
+},
+"billboard": {
+"name": "Neon Signs Billboard Japanese Vaporwave Shibuya",
+"by": "freshlybaked",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/f4fb7741b2a94ae3938355c1c34554a8"
+},
+"oldres": {
+"name": "Old Residential Building [4k]",
+"by": "andrej.grave",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/dd400ed693cf416e940c5b8e3107205e"
+},
+"office": {
+"name": "Office building",
+"by": "vrcityphoto",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/af9782245c134c21ae0c8df7f57077e6"
+},
+"office2": {
+"name": "Office building 2",
+"by": "vrcityphoto",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/1bed6986113d4a2f86d9ded3a61c78e7"
+},
+"deadend": {
+"name": "Street Exterior Dead End",
+"by": "yulaflibiskuvi",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/1836a0d439dd4f77bb777349288697d0"
+},
+"block": {
+"name": "Modern City Block",
+"by": "akselmot",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/c80dba249d9547cbb48d00828d23cfa7"
+},
+"hotel": {
+"name": "Melodia City Hotel",
+"by": "DreamingDogg",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/a2fb8e4065ce470296d6d801daa37f18"
+},
+"props": {
+"name": "Street Props",
+"by": "syedraza",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/741e544242a9481fa54c1f7bca6e92b2"
+},
+"postwar": {
+"name": "Postwar City - Exterior Scene",
+"by": "aurelien_martel",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/30b694d1a4074855a1116a15a0f75731"
+},
+"far": {
+"name": "City",
+"by": "jeandiz",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/1f50f0d6ec5a493d8e91d7db1106b324"
+},
+"apoc": {
+"name": "Post Apocalyptic Building with Props",
+"by": "nermin",
+"lic": "by",
+"url": "https://sketchfab.com/3d-models/bd9ab14874804f43a18de387253953cc"
+}
+}

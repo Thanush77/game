@@ -21,3 +21,7 @@ S.render.engine='CYCLES'; S.cycles.samples=16; S.cycles.use_denoising=True; S.re
 for i in range(5):
     S.frame_set(int(f0+(f1-f0)*i/5)); an=math.radians([-60,-20,35,-60,160][i]); d=mathutils.Vector((math.sin(an),-math.cos(an),.22)); k.location=c+d*r*1.75; k.rotation_euler=(c-k.location).to_track_quat('-Z','Y').to_euler()
     S.render.filepath=f'{o}/{n}-{i}.png'; bpy.ops.render.render(write_still=True)
+
+if n in('hero','manrig','pants'):
+    k.data.type='ORTHO'; k.data.ortho_scale=r*1.05; S.render.resolution_x=S.render.resolution_y=1100; S.cycles.samples=24; print('CAST',n,'ortho centre',[round(v,3) for v in c],'scale',round(r*1.05,3))
+    for i,an in enumerate((0,90)): a=math.radians(an); d=mathutils.Vector((math.sin(a),-math.cos(a),0)); k.location=c+d*r*2; k.rotation_euler=(c-k.location).to_track_quat('-Z','Y').to_euler(); S.render.filepath=f'{o}/big-{n}-{i}.png'; bpy.ops.render.render(write_still=True)
