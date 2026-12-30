@@ -346,8 +346,8 @@ cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); C.objects.link(cam)
 def sh(t,k_,f=9): return V((NZ.noise(V((t*f,1,0))),NZ.noise(V((t*f,5,0))),NZ.noise(V((t*f,9,0)))))*k_
 def view(t):     # place, look at, lens, shake, focus distance, f-number
     if SHOT=='A': p=V((kf(t,(0,-9),(3.4,-2.0)),kf(t,(0,-30),(3.4,-7.2)),kf(t,(0,15),(3.4,1.35)))); return p,V((0,kf(t,(0,16),(3.4,10)),kf(t,(0,2),(3.4,2.5)))),26,sh(t,.04,1.4),None,8
-    if SHOT=='B': y=-3.0+t*1.32; p=V((kf(t,(0,1.15),(2.6,.42)),y+kf(t,(0,3.0),(2.6,1.75)),kf(t,(0,.28),(2.6,1.42)))); l=V((kf(t,(0,-.15),(2.6,0)),y,kf(t,(0,.55),(2.6,1.50)))); return p,l,46,sh(t,.035,3),(l-p).length,2.2
-    if SHOT=='C': p=V((kf(t,(0,.34),(2.4,.12)),kf(t,(0,1.05),(2.4,.74)),1.70)); return p,V((0,.02,1.735)),62,sh(t,.007,1.6),(p-V((0,.085,1.74))).length,1.8
+    if SHOT=='B': y=-3.0+t*1.32; p=V((kf(t,(0,1.15),(2.6,.42)),y+kf(t,(0,3.0),(2.3,1.95)),kf(t,(0,.28),(2.1,1.50)))); l=V((kf(t,(0,-.15),(2.6,0)),y,kf(t,(0,.55),(2.1,1.655)))); return p,l,46,sh(t,.035,3),(l-p).length,2.2
+    if SHOT=='C': p=V((kf(t,(0,.34),(2.4,.12)),kf(t,(0,1.05),(2.4,.74)),1.70)); return p,V((0,.02,1.742)),46,sh(t,.007,1.6),(p-V((0,.085,1.74))).length,1.8
     if SHOT=='D': p=V((2.5-t*.35,-5.2-t*.25,1.05)); return p,V((.7,16,kf(t,(0,3.4),(2.4,5.2)))),30,sh(t,.05+.35*sum(math.exp(-(t-h[0])*6) for h in STEP if t>=h[0]),11),None,8
     if SHOT=='E': an=rad(-66+t*24); c_=V((0,3.5,1.25)); return c_+V((math.sin(an)*4.6,-math.cos(an)*4.6,-.35+t*.12)),c_+V((0,.2,.05)),27,sh(t,.05+.2*sum(math.exp(-(t-h[0])*7) for h in HIT if t>=h[0]),12),None,8
     if SHOT=='F': p=V((2.3-t*.4,2.6+t*.9,4.0)); return p,V((.05,9.9,8.75-.35*ease((t-.6)*3))),36,sh(t,.03+.20*ease((t-.7)*5),14),(p-V((0,9.3,8.7))).length,5.6
