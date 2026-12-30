@@ -1,7 +1,7 @@
 # The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=13.4,Y2=19.0)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -389,7 +389,7 @@ if PART=='Y1':        # one travelling shot past three results: the frames, the 
     _,cv=tube('line',.15,9.0); gm=emi('grid',(.35,.5,.8),.30)
     for v in(60,90,120): bpy.ops.mesh.primitive_cube_add(size=1,location=((X0+X1_)/2,5.4,Z(v))); q=bpy.context.object; q.scale=(X1_-X0,.03,.05); q.data.materials.append(gm); a_=text3(str(v),1.1,.03,emi('gt%d'%v,(.7,.82,1),.75),0,fn='InterDisplay-SemiBold.otf'); a_.location=(X0+1.6,5.3,Z(v)+.25)
     head=light('head','POINT',(.3,.6,1),0,.5,(0,2.4,10)); sparks,se=dots('sp',7.0); NS=240; so=rg.normal(0,1,(NS,3))*[.4,.35,.5]; sl=rg.uniform(0,1,NS)
-    n1=emi('n1',(.72,.87,1),0); a_=text3('120',9.0,.9,n1,.05,fn='InterDisplay-Bold.otf'); a_.location=(43,-1.5,.35); n1b=emi('n1b',(.75,.85,1),0); b_=text3('frames per second  ·  119.6 measured average',1.12,.03,n1b,0,fn='InterDisplay-SemiBold.otf'); b_.location=(43,-4.2,.25)
+    n1=emi('n1',(.72,.87,1),0); a_=text3('120',9.0,.9,n1,.05,fn='InterDisplay-Bold.otf'); a_.location=(43,-1.5,2.3); n1b=emi('n1b',(.75,.85,1),0); b_=text3('frames per second  ·  119.6 measured average',1.12,.03,n1b,0,fn='InterDisplay-SemiBold.otf'); b_.location=(43,-1.8,.55)
     # the bar: a tall column of glass; the light stops below a quarter
     HH=30.; g_=mat('tube',(.6,.7,.8),.03,0,alpha=.12,coat=1); bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=3.0,depth=HH,location=(XB,4,HH/2)); q=bpy.context.object; q.data.materials.append(g_); [setattr(f_,'use_smooth',True) for f_ in q.data.polygons]
     me_=mat('steel',(.5,.52,.56),.16,1)
@@ -403,7 +403,7 @@ if PART=='Y1':        # one travelling shot past three results: the frames, the 
     # the heat: the same phone from behind, its chip goes from warm to calm
     e2,m2,t2=phone(True); stand(e2,(XC,0,5.0),180+12,0); hm=emi('chip',(1,.3,.05),0); ch=slab('chip',1.9,1.9,.16,.2,hm,.03,e2,-.12); ch.location.x=1.2; hl=light('hl','POINT',(1,.35,.08),0,.7,(XC-1.2,-1.6,5.0)); hb=light('hb','AREA',(1,.4,.1),0,20,(XC,14,14),(XC,0,5),12); light('hk','AREA',(.8,.88,1),5200,30,(XC-20,-30,28),(XC,0,5),8); sm=smokecards(18)
     n3=emi('n3',(.72,.87,1),0); a_=text3('Cooled down',2.6,.3,n3,.02,al='LEFT',fn='InterDisplay-Bold.otf'); a_.location=(XC+10.6,-1,5.2); n3b=emi('n3b',(.75,.85,1),0); b_=text3('while it was running',1.12,.03,n3b,0,al='LEFT',fn='InterDisplay-SemiBold.otf'); b_.location=(XC+10.8,-1,3.5)
-    LA,LB,LC=2.6,6.6,10.0         # the three moments (seconds)
+    LA,LB,LC=2.8,6.6,10.4         # the three moments (seconds)
     def step(f,t):
         screens([t0]+ww,f+70); P_(m).inputs['Emission Strength'].default_value=1.35*ease(t/.4); P_(m2).inputs['Emission Strength'].default_value=1.0
         u=ease((t-LA+.4)/2.7); cv.bevel_factor_end=max(.0001,u); i=u*(len(P)-1); j=int(min(i,len(P)-2)); h=V(P[j]).lerp(V(P[j+1]),i-j); on=(0<u<1); head.location=h+V((0,-1.8,.3)); head.data.energy=2600 if on else 0
@@ -413,8 +413,8 @@ if PART=='Y1':        # one travelling shot past three results: the frames, the 
         bright(n2,1.15*ease((t-LB-1.2)/.35)*(1+.8*math.exp(-max(0,t-LB-1.2)*4))); bright(n2b,1.0*ease((t-LB-1.6)/.5))
         w_=1-ease((t-LC-.3)/2.0); col=lerp3((.10,.42,1.0),(1,.26,.04),w_); P_(hm).inputs['Emission Color'].default_value=(*col,1); P_(hm).inputs['Emission Strength'].default_value=4+16*w_; hl.data.color=hb.data.color=col; hl.data.energy=1500+5200*w_; hb.data.energy=9000+15000*w_; smoke(sm,t+3,XC-1,-.6,6.5,4,.15*w_,9,2.4,3.4)
         bright(n3,1.15*ease((t-LC-1.1)/.35)*(1+.8*math.exp(-max(0,t-LC-1.1)*4))); bright(n3b,1.0*ease((t-LC-1.5)/.5))
-        cx=kf(t,(0,-8),(LA-.4,4),(LA+2.3,42),(LB-.7,46),(LB+.7,XB+3),(LC-.9,XB+7),(LC+.5,XC+3),(13.4,XC+8)); cy_=kf(t,(0,-21),(LA-.4,-28),(LA+2.3,-37),(LB-.7,-36),(LB+.7,-45),(LC-.9,-41),(LC+.5,-36),(13.4,-33)); cz=kf(t,(0,2.2),(LA-.4,5),(LA+2.3,6.5),(LB-.7,6),(LB+.7,9),(LC-.9,14),(LC+.5,7),(13.4,6))
-        l=V((kf(t,(0,1),(LA-.4,8),(LA+2.3,42),(LB-.7,48),(LB+.7,XB+4),(LC-.9,XB+5),(LC+.5,XC+5.5),(13.4,XC+7)),0,kf(t,(0,4.8),(LA-.4,5.4),(LA+2.3,6.0),(LB-.7,6),(LB+.7,10.5),(LC-.9,12),(LC+.5,5.6),(13.4,5.2)))); c=V((cx,cy_,cz)); look(c+handshake(t,.12,1.5),l,34,(c-l).length,3.2)
+        cx=kf(t,(0,-8),(LA-.4,4),(LA+2.3,42),(LB-.7,46),(LB+.7,XB+3),(LC-.9,XB+7),(LC+.5,XC+3),(14.0,XC+8)); cy_=kf(t,(0,-21),(LA-.4,-28),(LA+2.3,-37),(LB-.7,-36),(LB+.7,-45),(LC-.9,-41),(LC+.5,-36),(14.0,-33)); cz=kf(t,(0,2.2),(LA-.4,5),(LA+2.3,6.5),(LB-.7,6),(LB+.7,9),(LC-.9,14),(LC+.5,7),(14.0,6))
+        l=V((kf(t,(0,1),(LA-.4,8),(LA+2.3,42),(LB-.7,48),(LB+.7,XB+4),(LC-.9,XB+5),(LC+.5,XC+5.5),(14.0,XC+7)),0,kf(t,(0,4.8),(LA-.4,5.4),(LA+2.3,6.0),(LB-.7,6),(LB+.7,10.5),(LC-.9,12),(LC+.5,5.6),(14.0,5.2)))); c=V((cx,cy_,cz)); look(c+handshake(t,.12,1.5),l,34,(c-l).length,3.2)
 if PART=='Y2':        # the phone is buried under its games; they leave for a locked place of your own; a thin stream comes back, and the game runs
     e,m,t0=phone(); FLAT=Q((0,0,1),rad(-14)); UP=Q((1,0,0),rad(87)); e.rotation_mode='QUATERNION'; SP=V((0,34,25)); NX,NY,NZ_=14,7,7; CE=1.06
     light('key','AREA',(.75,.85,1),12000,40,(-30,-34,40),(0,0,6),10); light('rim','AREA',(1,.6,.32),16000,36,(36,26,22),(0,0,6),8); rb=light('rb','AREA',BLUE,14000,40,(-34,30,24),(0,0,6),10); vl=light('vl','POINT',(.3,.6,1),0,5,tuple(SP)); gl=light('gl','AREA',(.6,.8,1),0,15,(0,-.8,5.0),(0,-20,4),6.5); gl.visible_camera=False; gl.visible_glossy=False
@@ -443,7 +443,7 @@ if PART=='Y2':        # the phone is buried under its games; they leave for a lo
         bpy.ops.mesh.primitive_torus_add(major_radius=r_-.40,minor_radius=.09,major_segments=200,minor_segments=8); q=bpy.context.object; q.data.materials.append(rl); q.parent=h_; h_.location=SP; RG.append((h_,a0))
     lm=emi('lm',(.75,.88,1),0); a_=text3('Your private cloud space',3.0,.2,lm,.02,fn='InterDisplay-Bold.otf'); a_.location=(0,17,4.6); a_.data.space_character=1.04
     # the phone's storage, a strip of light on the floor before it
-    trk=mat('trk',(.05,.055,.06),.2,.6); q=slab('trk',16.6,.9,.14,.45,trk,.03,None,.08); q.location.y=-8.5; q.location.x=0; sf=emi('sf',(1,.25,.05),2.6); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-8.5,.2)); sb=bpy.context.object; sb.data.materials.append(sf); st=emi('st',(.75,.85,1),.9); a_=text3('iPhone storage',.95,.02,st,0,al='LEFT',fn='InterDisplay-SemiBold.otf'); a_.location=(-8.2,-7.7,.05)
+    trk=mat('trk',(.05,.055,.06),.2,.6); q=slab('trk',16.6,.9,.14,.45,trk,.03,None,.08); q.location.y=-8.5; q.location.x=0; sf=emi('sf',(1,.25,.05),2.6); bpy.ops.mesh.primitive_cube_add(size=1,location=(0,-8.5,.2)); sb=bpy.context.object; sb.data.materials.append(sf); st=emi('st',(.75,.85,1),.9); a_=text3('iPhone storage',.95,.02,st,0,al='LEFT',fn='InterDisplay-SemiBold.otf'); a_.location=(-8.2,-7.7,.75)
     L0,LK,ST,EN=2.3,9.4,11.0,15.2       # they leave; the lock shuts; the stream begins; into the screen
     def step(f,t):
         rot=.22*t; cr,sr=math.cos(rot),math.sin(rot); R3=np.array([[cr,sr,0],[-sr,cr,0],[0,0,1]]); S_=tg@R3+np.array(SP); u=np.clip((t-L0-dl*4.3)/2.3,0,1); us=u*u*(3-2*u); k=us[:,None]
