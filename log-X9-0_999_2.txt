@@ -1,0 +1,40 @@
+DONE X9 98 47.0 s
+Time: 00:47.17 (Saving: 00:00.07)
+DONE X9 100 47.2 s
+Time: 00:46.97 (Saving: 00:00.08)
+DONE X9 102 47.0 s
+Time: 00:46.97 (Saving: 00:00.07)
+DONE X9 104 47.0 s
+Time: 00:46.83 (Saving: 00:00.07)
+DONE X9 106 46.8 s
+Time: 00:46.72 (Saving: 00:00.07)
+DONE X9 108 46.7 s
+Time: 00:46.58 (Saving: 00:00.07)
+DONE X9 110 46.6 s
+Time: 00:46.55 (Saving: 00:00.07)
+DONE X9 112 46.6 s
+Time: 00:46.55 (Saving: 00:00.07)
+DONE X9 114 46.6 s
+Time: 00:46.53 (Saving: 00:00.07)
+DONE X9 116 46.5 s
+Time: 00:45.44 (Saving: 00:00.07)
+DONE X9 118 45.4 s
+Time: 00:45.30 (Saving: 00:00.07)
+DONE X9 120 45.3 s
+Time: 00:45.28 (Saving: 00:00.07)
+DONE X9 122 45.3 s
+Time: 00:45.38 (Saving: 00:00.07)
+DONE X9 124 45.4 s
+Time: 00:45.47 (Saving: 00:00.07)
+DONE X9 126 45.5 s
+Time: 00:45.52 (Saving: 00:00.07)
+DONE X9 128 45.5 s
+Time: 00:45.60 (Saving: 00:00.07)
+DONE X9 130 45.6 s
+Time: 00:45.58 (Saving: 00:00.07)
+DONE X9 132 45.6 s
+Time: 00:45.38 (Saving: 00:00.07)
+DONE X9 134 45.4 s
+Time: 00:45.31 (Saving: 00:00.07)
+DONE X9 136 45.3 s
+Blender quit

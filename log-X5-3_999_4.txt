@@ -1,0 +1,40 @@
+DONE X5 139 50.9 s
+Time: 00:54.96 (Saving: 00:00.07)
+DONE X5 143 55.0 s
+Time: 01:04.97 (Saving: 00:00.06)
+DONE X5 147 65.0 s
+Time: 01:12.21 (Saving: 00:00.07)
+DONE X5 151 72.2 s
+Time: 01:16.46 (Saving: 00:00.07)
+DONE X5 155 76.5 s
+Time: 01:14.28 (Saving: 00:00.06)
+DONE X5 159 74.3 s
+Time: 01:08.41 (Saving: 00:00.07)
+DONE X5 163 68.4 s
+Time: 01:05.87 (Saving: 00:00.06)
+DONE X5 167 65.9 s
+Time: 01:06.69 (Saving: 00:00.06)
+DONE X5 171 66.7 s
+Time: 01:02.92 (Saving: 00:00.06)
+DONE X5 175 62.9 s
+Time: 01:02.74 (Saving: 00:00.06)
+DONE X5 179 62.8 s
+Time: 01:05.02 (Saving: 00:00.06)
+DONE X5 183 65.0 s
+Time: 01:04.57 (Saving: 00:00.06)
+DONE X5 187 64.6 s
+Time: 01:05.32 (Saving: 00:00.06)
+DONE X5 191 65.3 s
+Time: 01:04.98 (Saving: 00:00.06)
+DONE X5 195 65.0 s
+Time: 01:06.09 (Saving: 00:00.06)
+DONE X5 199 66.1 s
+Time: 01:05.07 (Saving: 00:00.06)
+DONE X5 203 65.1 s
+Time: 01:07.54 (Saving: 00:00.07)
+DONE X5 207 67.6 s
+Time: 01:10.31 (Saving: 00:00.07)
+DONE X5 211 70.3 s
+Time: 01:10.00 (Saving: 00:00.06)
+DONE X5 215 70.0 s
+Blender quit

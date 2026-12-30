@@ -1,0 +1,40 @@
+DONE X7 81 59.0 s
+Time: 00:58.69 (Saving: 00:00.07)
+DONE X7 83 58.7 s
+Time: 00:58.60 (Saving: 00:00.07)
+DONE X7 85 58.6 s
+Time: 00:58.49 (Saving: 00:00.07)
+DONE X7 87 58.5 s
+Time: 00:58.20 (Saving: 00:00.07)
+DONE X7 89 58.2 s
+Time: 00:58.03 (Saving: 00:00.07)
+DONE X7 91 58.0 s
+Time: 00:57.94 (Saving: 00:00.07)
+DONE X7 93 58.0 s
+Time: 00:57.98 (Saving: 00:00.07)
+DONE X7 95 58.0 s
+Time: 00:57.92 (Saving: 00:00.07)
+DONE X7 97 57.9 s
+Time: 00:57.96 (Saving: 00:00.07)
+DONE X7 99 58.0 s
+Time: 00:57.74 (Saving: 00:00.07)
+DONE X7 101 57.8 s
+Time: 00:57.69 (Saving: 00:00.09)
+DONE X7 103 57.7 s
+Time: 00:58.14 (Saving: 00:00.07)
+DONE X7 105 58.1 s
+Time: 00:57.94 (Saving: 00:00.07)
+DONE X7 107 57.9 s
+Time: 00:57.91 (Saving: 00:00.07)
+DONE X7 109 57.9 s
+Time: 00:57.89 (Saving: 00:00.07)
+DONE X7 111 57.9 s
+Time: 00:57.76 (Saving: 00:00.07)
+DONE X7 113 57.8 s
+Time: 00:57.83 (Saving: 00:00.07)
+DONE X7 115 57.8 s
+Time: 00:57.73 (Saving: 00:00.07)
+DONE X7 117 57.7 s
+Time: 00:57.79 (Saving: 00:00.07)
+DONE X7 119 57.8 s
+Blender quit
