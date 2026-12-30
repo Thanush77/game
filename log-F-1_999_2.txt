@@ -1,0 +1,67 @@
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 02:17.60 (Saving: 00:00.04)
+ground -1.4890278577804565 [(0, 5, 0.26), (0, 10, 1.05), (0, 20, 1.34), (0, 30, 1.35), (3, 5, 0.24), (-3, 5, 0.34), (3, 10, 1.03), (-3, 10, 1.14), (0, -10, 0.0)]
+CITYMAT material_5 Image_15 ['Base Color', 'Alpha', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_6 Image_18 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_3 Image_9 ['Base Color', 'Alpha', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_2 Image_6 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_1 Image_3 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_4 Image_12 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material Image_0 ['Base Color', 'Alpha', 'Metallic', 'Roughness', 'Normal']
+BOSS {'b_Spine_Middle01_02': 0, 'b_Neck_05': 1, 'b_Head_06': 2, 'b_Mouth_Lower_08': 3, 'b_UpperArm_Big_R_034': 4, 'b_LowerArm_Big_R_035': 5, 'b_UpperArm_Big_L_069': 6, 'b_LowerArm_Big_L_070': 7, 'b_Thigh_R_092': 9, 'b_Thigh_L_085': 11, 'b_Calf_R_093': 10, 'b_Calf_L_086': 12} ['_rootJoint', 'b_Thigh_L_085', 'b_Thigh_R_092']
+CAR size 2.7283555269241333 4.357386589050293 -0.1592988222837448
+SUN in sky u 0.600341796875 elevation 42.978515625 max 329728.0 median 0.7636719
+DONE F 1 137.8 s
+Time: 02:13.95 (Saving: 00:00.03)
+DONE F 3 134.0 s
+Time: 02:14.06 (Saving: 00:00.03)
+DONE F 5 134.2 s
+Time: 02:15.47 (Saving: 00:00.03)
+DONE F 7 135.6 s
+Time: 02:14.66 (Saving: 00:00.03)
+DONE F 9 134.7 s
+Time: 02:14.11 (Saving: 00:00.03)
+DONE F 11 134.2 s
+Time: 02:16.29 (Saving: 00:00.03)
+DONE F 13 136.4 s
+Time: 02:15.68 (Saving: 00:00.03)
+DONE F 15 135.8 s
+Time: 02:14.69 (Saving: 00:00.03)
+DONE F 17 134.8 s
+Time: 02:18.66 (Saving: 00:00.03)
+DONE F 19 138.8 s
+Time: 02:23.02 (Saving: 00:00.03)
+DONE F 21 143.1 s
+Time: 02:22.31 (Saving: 00:00.03)
+DONE F 23 142.4 s
+Time: 02:31.57 (Saving: 00:00.03)
+DONE F 25 151.7 s
+Time: 02:28.09 (Saving: 00:00.03)
+DONE F 27 148.2 s
+Time: 02:34.59 (Saving: 00:00.03)
+DONE F 29 154.7 s
+Time: 02:21.64 (Saving: 00:00.03)
+DONE F 31 141.7 s
+Time: 02:41.94 (Saving: 00:00.03)
+DONE F 33 162.0 s
+Time: 02:32.69 (Saving: 00:00.03)
+DONE F 35 152.8 s
+Time: 02:25.67 (Saving: 00:00.03)
+DONE F 37 145.8 s
+Time: 02:33.53 (Saving: 00:00.03)
+DONE F 39 153.6 s
+Time: 02:31.43 (Saving: 00:00.02)
+DONE F 41 151.5 s
+Time: 02:29.73 (Saving: 00:00.03)
+DONE F 43 149.8 s
+Time: 02:34.97 (Saving: 00:00.03)
+DONE F 45 155.1 s
+Time: 02:33.15 (Saving: 00:00.03)
+DONE F 47 153.2 s
+Time: 02:29.89 (Saving: 00:00.02)
+DONE F 49 150.0 s
+Time: 02:27.71 (Saving: 00:00.02)
+DONE F 51 147.8 s
+Time: 02:37.41 (Saving: 00:00.03)
+DONE F 53 157.5 s
+Blender quit

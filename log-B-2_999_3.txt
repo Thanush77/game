@@ -1,0 +1,68 @@
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 02:33.82 (Saving: 00:00.02)
+ground -1.4890278577804565 [(0, 5, 0.26), (0, 10, 1.05), (0, 20, 1.34), (0, 30, 1.35), (3, 5, 0.24), (-3, 5, 0.34), (3, 10, 1.03), (-3, 10, 1.14), (0, -10, 0.0)]
+CITYMAT material_5 Image_15 ['Base Color', 'Alpha', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_6 Image_18 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_3 Image_9 ['Base Color', 'Alpha', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_2 Image_6 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_1 Image_3 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material_4 Image_12 ['Base Color', 'Metallic', 'Roughness', 'Normal']
+CITYMAT material Image_0 ['Base Color', 'Alpha', 'Metallic', 'Roughness', 'Normal']
+CLIP Solus_Rig|anim_walk_2_root_Object_5 (0.0, 32.0)
+MAP missing []
+hip ratio -0.4319581334070309
+foot lift -0.072 0.06
+CAR size 2.7283555269241333 4.357386589050293 -0.1592988222837448
+SUN in sky u 0.600341796875 elevation 42.978515625 max 329728.0 median 0.7636719
+DONE B 2 154.1 s
+Time: 02:30.48 (Saving: 00:00.02)
+DONE B 5 150.6 s
+Time: 02:30.77 (Saving: 00:00.02)
+DONE B 8 150.9 s
+Time: 02:27.13 (Saving: 00:00.02)
+DONE B 11 147.2 s
+Time: 02:26.02 (Saving: 00:00.02)
+DONE B 14 146.1 s
+Time: 02:36.99 (Saving: 00:00.02)
+DONE B 17 157.1 s
+Time: 02:43.37 (Saving: 00:00.03)
+DONE B 20 163.5 s
+Time: 02:45.68 (Saving: 00:00.02)
+DONE B 23 165.8 s
+Time: 02:51.37 (Saving: 00:00.02)
+DONE B 26 171.5 s
+Time: 02:44.34 (Saving: 00:00.02)
+DONE B 29 164.5 s
+Time: 02:35.45 (Saving: 00:00.02)
+DONE B 32 155.6 s
+Time: 02:37.82 (Saving: 00:00.02)
+DONE B 35 157.9 s
+Time: 02:36.42 (Saving: 00:00.02)
+DONE B 38 156.5 s
+Time: 02:39.77 (Saving: 00:00.02)
+DONE B 41 159.9 s
+Time: 02:39.23 (Saving: 00:00.02)
+DONE B 44 159.3 s
+Time: 02:45.10 (Saving: 00:00.02)
+DONE B 47 165.2 s
+Time: 02:42.11 (Saving: 00:00.02)
+DONE B 50 162.2 s
+Time: 02:47.09 (Saving: 00:00.02)
+DONE B 53 167.2 s
+Time: 02:48.39 (Saving: 00:00.02)
+DONE B 56 168.5 s
+Time: 02:47.49 (Saving: 00:00.02)
+DONE B 59 167.6 s
+Time: 02:40.68 (Saving: 00:00.02)
+DONE B 62 160.8 s
+Time: 02:45.45 (Saving: 00:00.02)
+DONE B 65 165.6 s
+Time: 02:43.62 (Saving: 00:00.02)
+DONE B 68 163.7 s
+Time: 02:46.01 (Saving: 00:00.02)
+DONE B 71 166.1 s
+Time: 02:44.50 (Saving: 00:00.02)
+DONE B 74 164.6 s
+Time: 02:47.85 (Saving: 00:00.02)
+DONE B 77 168.0 s
+Blender quit
