@@ -523,8 +523,8 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
             if rg.random()<.62: SEG.append((x,y,x,y+G,.22))
     for k in range(9):          # a few great roads that wander
         ph_=rg.uniform(0,6.28); am=rg.uniform(60,200); x0=rg.uniform(-700,700); pts=[(x0+am*math.sin(ph_+yy/160.),yy) for yy in np.arange(-150,1200,14.)]; SEG+=[(pts[q][0],pts[q][1],pts[q+1][0],pts[q+1][1],.7) for q in range(len(pts)-1)]
-    SEG+=[(40+10*math.sin(yy/90.),yy,40+10*math.sin((yy+14)/90.),yy+14,1.1) for yy in np.arange(-40,1200,14.)]          # the road the camera follows
-    SEG=np.array(SEG); SEG=SEG[(np.abs(SEG[:,0])>12)|(np.abs(SEG[:,1])>10)]; d0=np.hypot((SEG[:,0]+SEG[:,2])/2,(SEG[:,1]+SEG[:,3])/2); dx=SEG[:,2]-SEG[:,0]; dy=SEG[:,3]-SEG[:,1]; ln=np.hypot(dx,dy); nx_=-dy/ln*SEG[:,4]; ny_=dx/ln*SEG[:,4]; n_=len(SEG)
+    rx=lambda y_: (40+10*math.sin(y_/90.))*ease(y_/260.)          # the one road: it begins at the phone, and the camera follows it
+    SEG=np.array(SEG); SEG=SEG[(np.abs(SEG[:,0])>12)|(np.abs(SEG[:,1])>10)]; SEG=np.concatenate([SEG,np.array([(rx(yy),yy,rx(yy+14),yy+14,1.1) for yy in np.arange(2,1200,14.)])]); d0=np.hypot((SEG[:,0]+SEG[:,2])/2,(SEG[:,1]+SEG[:,3])/2); dx=SEG[:,2]-SEG[:,0]; dy=SEG[:,3]-SEG[:,1]; ln=np.hypot(dx,dy); nx_=-dy/ln*SEG[:,4]; ny_=dx/ln*SEG[:,4]; n_=len(SEG)
     VV=np.stack([np.stack([SEG[:,0]+nx_,SEG[:,1]+ny_],1),np.stack([SEG[:,2]+nx_,SEG[:,3]+ny_],1),np.stack([SEG[:,2]-nx_,SEG[:,3]-ny_],1),np.stack([SEG[:,0]-nx_,SEG[:,1]-ny_],1)],1); VV=np.concatenate([VV,np.full((n_,4,1),.06)],2).reshape(-1,3); FF=np.arange(n_*4).reshape(-1,4)
     mp,mpe=dots('map',5.0); tint=np.where((rg.random(n_)<.12)[:,None],[[1,.6,.25]],[[.25,.6,1.0]])*(.5+rg.random((n_,1))); tint[SEG[:,4]>.5]=[.75,.9,1.2]; tint*=np.clip(1.25-d0/1300,.2,1)[:,None]
     NX,NY=110,26; gx=np.linspace(-2300,2300,NX); gy=np.linspace(1160,2100,NY); hv=[]          # mountains at the end of the world: dark and solid, with lines of light over them
@@ -546,12 +546,13 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
                 SV+=P4; SC_.append((*cc,1)); SP.append((i,sz))
     SV=np.array(SV,float); SC_=np.array(SC_); SI=np.repeat(np.array([p_[0] for p_ in SP]),4); SZ=np.repeat(np.array([p_[1] for p_ in SP],float),4)
     CUT,HIT=T4; ROAD=SEG[:,4]>1.0       # only the phone is left; the last blow of the music; the one road that is lit first
+    sb=light('sb','AREA',(.82,.9,1),0,60,(-30,60,9),(0,0,4.8),26); only(sb,[o_ for o_ in C.objects if o_.parent==e]+[e])          # a wide soft light that only the phone's back mirrors
     def step(f,t):
         pre=t<PRE; tt=max(0,t-PRE)
         if t<CUT+1.0:
             R=kf(tt,(.3,0),(1.8,150),(4.8,1900)) if t<CUT else 330*(1-ease((t-CUT)/.85)); b=np.clip((R-d0)/60,0,1)*(1+3.0*np.exp(-((R-d0)/45)**2))
             if pre: b[:]=0
-            if t<CUT: dr=kf(t,(.25,0),(1.9,1350))-(SEG[ROAD,1]+40); b[ROAD]=np.maximum(b[ROAD],np.clip(dr/40,0,1)*(1+3.0*np.exp(-(dr/45)**2)))
+            if t<CUT: dr=kf(t,(.35,0),(2.2,1350))-(SEG[ROAD,1]+30); b[ROAD]=np.maximum(b[ROAD],np.clip(dr/40,0,1)*(1+3.0*np.exp(-(dr/45)**2)))
             meshset(mp,VV,FF,np.concatenate([tint*b[:,None],np.ones((n_,1))],1))
         elif len(mp.data.polygons)>1: meshset(mp,np.array([(0,0,-9),(1,0,-9),(1,1,-9),(0,1,-9.)]),np.arange(4).reshape(-1,4),np.zeros((1,4)))
         far=t<CUT; ter.hide_render=tw.hide_render=so.hide_render=sl.hide_render=not far
@@ -559,13 +560,12 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
             k4=ease((tt-3.0)/1.6); P_(wm).inputs['Emission Strength'].default_value=5*k4; sk.inputs[1].default_value=1.6*ease((tt-2.4)/2.0); moon.data.energy=3.2e7*ease((tt-2.2)/2.5); mo2.data.energy=1.6e7*ease((tt-4)/2.5); KK=[]
             for i,(q,sz,x,y,sx,sy) in enumerate(MO): k=ease((tt-5.0-i*.17)/1.2); KK.append(k); q.scale=(1,1,max(.001,k)); q.location.z=sz*k/2; q.hide_render=k<=0
             KK=np.array(KK); v=SV.copy(); v[:,2]=(v[:,2]+SZ/2)*KK[SI]; meshset(sl,v,np.arange(len(v)).reshape(-1,4),SC_); sle.inputs[1].default_value=7*ease((tt-5.6)/1.4)
-            E_=CUT-PRE+1.6; c=V((kf(tt,(0,0),(2.2,0),(5.4,-30),(E_,40)),kf(tt,(0,-23),(2.2,-70),(5.4,-190),(E_,820)),kf(tt,(0,5.4),(2.2,46),(5.4,170),(E_,40)))); l=V((kf(tt,(0,0),(5.4,0),(E_,40)),kf(tt,(0,0),(2.2,90),(5.4,360),(E_,1700)),kf(tt,(0,4.6),(2.2,0),(5.4,0),(E_,200)))); look(c+handshake(tt,.3*ease(tt/3),1.2),l,kf(tt,(0,40),(2.2,26),(E_,22)),None)
-            if pre: c=V((30,-62+t*6.0,2.5+t*.3)); l=V((40,400,12)); look(c+handshake(t,.06,1.2),l,24,None)          # low beside the road, looking along it; the phone stands to the left
+            E_=CUT+1.6; A_,B_=PRE+2.2,PRE+5.4; c=V((kf(t,(0,0),(B_,-30),(E_,40)),kf(t,(0,-23),(A_,-70),(B_,-190),(E_,820)),kf(t,(0,5.4),(A_,46),(B_,170),(E_,40)))); l=V((kf(t,(0,0),(B_,0),(E_,40)),kf(t,(0,0),(A_,110),(B_,360),(E_,1700)),kf(t,(0,4.6),(A_,0),(B_,0),(E_,200)))); look(c+handshake(t,.3*ease(t/3),1.2),l,kf(t,(0,40),(A_,26),(E_,22)),None)
         else:
             moon.data.energy=0; mo2.data.energy=0
             for q,*_ in MO: q.hide_render=True
-            if t<HIT: u=t-CUT; st.data.energy=0; rim.data.energy=7000; c=V((12.5-u*.8,25+u*.3,6.6-u*.06)); l=V((0,0,4.6)); look(c+handshake(t,.05,1.2),l,44,(c-l).length,3.6)          # from behind: its back, and the light of its glass on the floor before it
-            else: v_=t-HIT; rim.data.energy=2600; st.data.energy=5200*(v_<2.6); st.location.x=22-44*ease(v_/2.4); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler(); c=V((13-v_*.75,-27-v_*.3,4.4+v_*.06)); l=V((0,0,4.6)); look(c+handshake(t,.04,1.2),l,44,(c-l).length,3.6)
+            if t<HIT: u=t-CUT; st.data.energy=0; rim.data.energy=7000; sb.data.energy=30000*ease(u/1.0); sb.location.x=-38+u*2.2; c=V((12.5-u*.8,25+u*.3,3.2+u*.03)); l=V((0,0,4.9)); look(c+handshake(t,.05,1.2),l,44,(c-l).length,3.6)          # from behind: its back, and the light of its glass on the floor before it
+            else: v_=t-HIT; rim.data.energy=2600; sb.data.energy=0; st.data.energy=5200*(v_<2.6); st.location.x=22-44*ease(v_/2.4); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler(); c=V((13-v_*.75,-27-v_*.3,4.4+v_*.06)); l=V((0,0,4.6)); look(c+handshake(t,.04,1.2),l,44,(c-l).length,3.6)
 if PART=='Y6':        # a different approach: the hot chip goes calm, and over the phone a small world stands up in fine lines of light
     e,m,t0=phone(True); stand(e,(0,0,5.0),180+10,0); glowscreen(t0,m,.6); hm=emi('chip',(1,.26,.04),20); ch=slab('chip',1.9,1.9,.16,.2,hm,.03,e,-.12); ch.location.x=1.2
     hl=light('hl','POINT',(1,.3,.06),8000,.7,(-1.2,-1.6,5.0)); key=light('key','AREA',(.75,.85,1),0,30,(-22,-34,30),(0,0,6),9); rim=light('rim','AREA',BLUE,0,34,(-30,30,20),(0,0,6),8); red=light('red','AREA',(1,.10,.04),20000,40,(30,-30,44),(24,0,5),16); sm=smokecards(14)
@@ -574,15 +574,17 @@ if PART=='Y6':        # a different approach: the hot chip goes calm, and over t
     for y_ in ys:
         for x_ in xs: d_=abs(y_-rdy(x_)); hv.append((x_,y_,max(0,(3.4*abs(NZ.noise(V((x_/10,y_/10,1.7))))+1.5*NZ.noise(V((x_/3.6,y_/3.6,5.1)))+.5*NZ.noise(V((x_/1.5,y_/1.5,9.3)))+.4)*min(1,d_/2.6)**1.5*(.45+.55*min(1,(y_+10)/9)))))
     tf=[(j*GX+i,j*GX+i+1,(j+1)*GX+i+1,(j+1)*GX+i) for j in range(GY-1) for i in range(GX-1)]; tm=mat('hrock',(.004,.006,.010),.6,0); me=bpy.data.meshes.new('hter'); me.from_pydata(hv,[],tf); me.materials.append(tm); ht=obj('hter',me,hol)
-    wm=emi('hwire',(.28,.6,1.0),0); me2=me.copy(); me2.materials.clear(); me2.materials.append(wm); hw=obj('hterw',me2,hol); wf=hw.modifiers.new('w','WIREFRAME'); wf.thickness=.045; wf.use_replace=True; wf.use_even_offset=False
+    wm=emi('hwire',(.14,.44,1.0),0); me2=me.copy(); me2.materials.clear(); me2.materials.append(wm); hw=obj('hterw',me2,hol); wf=hw.modifiers.new('w','WIREFRAME'); wf.thickness=.03; wf.use_replace=True; wf.use_even_offset=False
     rdm=emi('hroad',(.9,.96,1),0); rc=bpy.data.curves.new('hroad','CURVE'); rc.dimensions='3D'; sp=rc.splines.new('POLY'); RX=np.linspace(-22,22,90); sp.points.add(len(RX)-1); [setattr(q,'co',(x_,rdy(x_),.08,1)) for q,x_ in zip(sp.points,RX)]; rc.bevel_depth=.09; rc.bevel_resolution=4; rc.bevel_factor_mapping_end='SPLINE'; rc.materials.append(rdm); obj('hroad',rc,hol)
-    hgl=light('hgl','AREA',(.3,.6,1),0,36,(0,3,12),(0,3,0),16)
+    hgl=light('hgl','AREA',(.3,.6,1),0,36,(0,3,12),(0,3,0),16); pm_=emi('pulse',(1,1,1),40); PU=[]
+    for i in range(4): bpy.ops.mesh.primitive_uv_sphere_add(radius=.2,segments=16,ring_count=8); q=bpy.context.object; q.data.materials.append(pm_); q.parent=hol; PU.append(q)
     def step(f,t):
         w_=1-ease((t-.45)/1.3); col=lerp3((.10,.42,1.0),(1,.26,.04),w_); P_(hm).inputs['Emission Color'].default_value=(*col,1); P_(hm).inputs['Emission Strength'].default_value=3+19*w_; hl.data.color=col; hl.data.energy=900+7000*w_; red.data.energy=20000*w_; key.data.energy=7500*(1-.7*w_); rim.data.energy=13000*(1-.6*w_)
         smoke(sm,t,-1,-.6,6.5,4.5,.2*ease(t/.15)*(1-ease(t/1.4)),10,2.3,3.8)
         rr=1+75*ease((t-.5)/1.6); rg_.scale=(rr,)*3; rg_.hide_render=not(.5<t<2.2); P_(rgm).inputs['Emission Strength'].default_value=16*(1-ease((t-.7)/1.4))
-        kh=ease((t-1.7)/1.9); hol.hide_render=ht.hide_render=hw.hide_render=t<1.5; hol.scale=(1,1,.02+.98*kh); hol.location.z=8+5.5*ease((t-1.5)/2.1); P_(wm).inputs['Emission Strength'].default_value=7*ease((t-1.55)/.8)+6*ease((t-7.1)/1.0); rc.bevel_factor_end=max(.0001,ease((t-2.6)/1.6)); P_(rdm).inputs['Emission Strength'].default_value=14*ease((t-2.6)/.4); hgl.data.energy=5000*ease((t-1.8)/1.5); hgl.location.z=hol.location.z-.6
-        for o_ in hol.children: o_.hide_render=t<1.5
+        kx=.03+.97*ease((t-1.6)/1.3); kh=ease((t-2.3)/1.8); hol.scale=(kx,kx,.02+.98*kh); hol.location.z=10+3.5*ease((t-1.6)/2.0); P_(wm).inputs['Emission Strength'].default_value=3.2*ease((t-1.6)/.6)+2.6*ease((t-7.0)/1.0); rc.bevel_factor_end=max(.0001,ease((t-3.0)/1.5)); P_(rdm).inputs['Emission Strength'].default_value=12*ease((t-3.0)/.4); hgl.data.energy=4200*ease((t-1.8)/1.5); hgl.location.z=hol.location.z-.6
+        for o_ in hol.children: o_.hide_render=t<1.6
+        for i,q in enumerate(PU): u_=((t-4.4)*.3+i/4)%1; x_=-22+44*u_; q.location=(x_,rdy(x_),.3); q.hide_render=t<4.5
         c=V((kf(t,(0,-3),(1.8,-5),(4.6,-12),(D6,10)),kf(t,(0,-24),(1.8,-30),(4.6,-47),(D6,-50)),kf(t,(0,6.4),(1.8,8),(4.6,15.5),(D6,16.5)))); l=V((kf(t,(0,-.6),(1.8,0)),kf(t,(0,0),(1.8,1),(4.6,3)),kf(t,(0,5.2),(1.8,7),(4.6,12),(D6,12.5)))); look(c+handshake(t,.08,1.3),l,kf(t,(0,38),(4.6,32)),(c-l).length,4.0)
 if PART=='Y5':        # what this is not: three words in metal, and a red line through each as it is said
     tt=mat('tt',(.24,.25,.27),.24,1); T=tt.node_tree; nz=T.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3; nz.inputs['Detail'].default_value=8; mp_=T.nodes.new('ShaderNodeMapping'); mp_.inputs['Scale'].default_value=(.4,9,9); tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],mp_.inputs[0]); T.links.new(mp_.outputs[0],nz.inputs[0]); mr=T.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.16; mr.inputs[4].default_value=.38; T.links.new(nz.outputs[0],mr.inputs[0]); T.links.new(mr.outputs[0],P_(tt).inputs['Roughness'])
