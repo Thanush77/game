@@ -1,0 +1,40 @@
+DONE Y5 133 24.9 s
+Time: 00:24.99 (Saving: 00:00.05)
+DONE Y5 134 25.0 s
+Time: 00:23.29 (Saving: 00:00.05)
+DONE Y5 135 23.3 s
+Time: 00:24.45 (Saving: 00:00.05)
+DONE Y5 136 24.5 s
+Time: 00:24.59 (Saving: 00:00.05)
+DONE Y5 137 24.6 s
+Time: 00:24.69 (Saving: 00:00.05)
+DONE Y5 138 24.7 s
+Time: 00:24.76 (Saving: 00:00.05)
+DONE Y5 139 24.8 s
+Time: 00:24.83 (Saving: 00:00.05)
+DONE Y5 140 24.8 s
+Time: 00:24.82 (Saving: 00:00.05)
+DONE Y5 141 24.8 s
+Time: 00:24.88 (Saving: 00:00.05)
+DONE Y5 142 24.9 s
+Time: 00:24.88 (Saving: 00:00.05)
+DONE Y5 143 24.9 s
+Time: 00:24.88 (Saving: 00:00.05)
+DONE Y5 144 24.9 s
+Time: 00:24.96 (Saving: 00:00.05)
+DONE Y5 145 25.0 s
+Time: 00:24.95 (Saving: 00:00.05)
+DONE Y5 146 25.0 s
+Time: 00:24.97 (Saving: 00:00.06)
+DONE Y5 147 25.0 s
+Time: 00:25.02 (Saving: 00:00.05)
+DONE Y5 148 25.0 s
+Time: 00:25.04 (Saving: 00:00.06)
+DONE Y5 149 25.1 s
+Time: 00:25.09 (Saving: 00:00.05)
+DONE Y5 150 25.1 s
+Time: 00:25.03 (Saving: 00:00.05)
+DONE Y5 151 25.0 s
+Time: 00:25.08 (Saving: 00:00.05)
+DONE Y5 152 25.1 s
+Blender quit
