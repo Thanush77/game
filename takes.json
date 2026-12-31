@@ -1,0 +1,2159 @@
+[
+{
+"voice": "cb-mo-3",
+"line": "end",
+"text": "The full video and the hand cam are on my channel.",
+"file": "cb-mo-3-end.flac",
+"sec": 3.138,
+"heard": "the full video and the hand camera on my channel.",
+"words": [
+[
+"the",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.54
+],
+[
+"video",
+0.54,
+1.06
+],
+[
+"and",
+1.06,
+1.5
+],
+[
+"the",
+1.5,
+1.62
+],
+[
+"hand",
+1.62,
+1.9
+],
+[
+"camera",
+1.9,
+2.22
+],
+[
+"on",
+2.22,
+2.5
+],
+[
+"my",
+2.5,
+2.7
+],
+[
+"channel.",
+2.7,
+2.96
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s1b",
+"text": "And honestly, the graphics aren't even the most interesting part.",
+"file": "cb-mo-3-s1b.flac",
+"sec": 3.431,
+"heard": "And honestly, the graphics aren't even the most interesting part.",
+"words": [
+[
+"And",
+0.0,
+0.16
+],
+[
+"honestly,",
+0.16,
+0.56
+],
+[
+"the",
+0.84,
+1.0
+],
+[
+"graphics",
+1.0,
+1.42
+],
+[
+"aren't",
+1.42,
+1.8
+],
+[
+"even",
+1.8,
+1.96
+],
+[
+"the",
+1.96,
+2.16
+],
+[
+"most",
+2.16,
+2.42
+],
+[
+"interesting",
+2.42,
+2.94
+],
+[
+"part.",
+2.94,
+3.3
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s1cx",
+"text": "This ran at around one hundred and twenty frames per second, without using even a quarter of the phone's graphics power.",
+"file": "cb-mo-3-s1cx.flac",
+"sec": 6.161,
+"heard": "This ran at around 120 frames per second without using even a quarter of the phone's graphics power.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"ran",
+0.22,
+0.58
+],
+[
+"at",
+0.58,
+0.76
+],
+[
+"around",
+0.76,
+1.02
+],
+[
+"120",
+1.02,
+2.06
+],
+[
+"frames",
+2.06,
+2.4
+],
+[
+"per",
+2.4,
+2.72
+],
+[
+"second",
+2.72,
+3.08
+],
+[
+"without",
+3.08,
+3.52
+],
+[
+"using",
+3.52,
+3.88
+],
+[
+"even",
+3.88,
+4.12
+],
+[
+"a",
+4.12,
+4.26
+],
+[
+"quarter",
+4.26,
+4.56
+],
+[
+"of",
+4.56,
+4.78
+],
+[
+"the",
+4.78,
+4.9
+],
+[
+"phone's",
+4.9,
+5.26
+],
+[
+"graphics",
+5.26,
+5.58
+],
+[
+"power.",
+5.58,
+6.02
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s1e",
+"text": "After twenty minutes of running, the phone was actually cooler than at the start.",
+"file": "cb-mo-3-s1e.flac",
+"sec": 3.724,
+"heard": "After 20 minutes of running, the foam was actually cooler than at the start.",
+"words": [
+[
+"After",
+0.0,
+0.26
+],
+[
+"20",
+0.26,
+0.58
+],
+[
+"minutes",
+0.58,
+0.78
+],
+[
+"of",
+0.78,
+0.98
+],
+[
+"running,",
+0.98,
+1.22
+],
+[
+"the",
+1.52,
+1.58
+],
+[
+"foam",
+1.58,
+1.82
+],
+[
+"was",
+1.82,
+2.02
+],
+[
+"actually",
+2.02,
+2.42
+],
+[
+"cooler",
+2.42,
+2.78
+],
+[
+"than",
+2.78,
+3.02
+],
+[
+"at",
+3.02,
+3.18
+],
+[
+"the",
+3.18,
+3.28
+],
+[
+"start.",
+3.28,
+3.56
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s1g",
+"text": "Now imagine what this could mean for mobile gaming.",
+"file": "cb-mo-3-s1g.flac",
+"sec": 2.977,
+"heard": "Now imagine what this could mean for mobile gaming.",
+"words": [
+[
+"Now",
+0.0,
+0.28
+],
+[
+"imagine",
+0.28,
+0.8
+],
+[
+"what",
+0.8,
+1.22
+],
+[
+"this",
+1.22,
+1.42
+],
+[
+"could",
+1.42,
+1.6
+],
+[
+"mean",
+1.6,
+1.84
+],
+[
+"for",
+1.84,
+2.08
+],
+[
+"mobile",
+2.08,
+2.4
+],
+[
+"gaming.",
+2.4,
+2.78
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s2b",
+"text": "Just look at this for a second.",
+"file": "cb-mo-3-s2b.flac",
+"sec": 1.334,
+"heard": "Just look at this for a second.",
+"words": [
+[
+"Just",
+0.0,
+0.2
+],
+[
+"look",
+0.2,
+0.4
+],
+[
+"at",
+0.4,
+0.54
+],
+[
+"this",
+0.54,
+0.7
+],
+[
+"for",
+0.7,
+0.88
+],
+[
+"a",
+0.88,
+1.04
+],
+[
+"second.",
+1.04,
+1.16
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s2cx",
+"text": "This is actual gameplay, running on an iPhone. It ran at around one hundred and twenty frames per second.",
+"file": "cb-mo-3-s2cx.flac",
+"sec": 5.976,
+"heard": "This is actual gameplay, running on an iPhone. It ran at around 120 frames per second.",
+"words": [
+[
+"This",
+0.0,
+0.3
+],
+[
+"is",
+0.3,
+0.88
+],
+[
+"actual",
+0.88,
+1.34
+],
+[
+"gameplay,",
+1.34,
+1.84
+],
+[
+"running",
+1.92,
+2.18
+],
+[
+"on",
+2.18,
+2.4
+],
+[
+"an",
+2.4,
+2.52
+],
+[
+"iPhone.",
+2.52,
+2.86
+],
+[
+"It",
+3.22,
+3.28
+],
+[
+"ran",
+3.28,
+3.52
+],
+[
+"at",
+3.52,
+3.66
+],
+[
+"around",
+3.66,
+3.9
+],
+[
+"120",
+3.9,
+4.92
+],
+[
+"frames",
+4.92,
+5.26
+],
+[
+"per",
+5.26,
+5.56
+],
+[
+"second.",
+5.56,
+5.8
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s2e",
+"text": "After running for twenty minutes, the phone was actually cooler than at the start.",
+"file": "cb-mo-3-s2e.flac",
+"sec": 3.923,
+"heard": "After running for 20 minutes, the phone was actually cooler than at the start.",
+"words": [
+[
+"After",
+0.0,
+0.26
+],
+[
+"running",
+0.26,
+0.52
+],
+[
+"for",
+0.52,
+0.74
+],
+[
+"20",
+0.74,
+1.04
+],
+[
+"minutes,",
+1.04,
+1.38
+],
+[
+"the",
+1.76,
+1.8
+],
+[
+"phone",
+1.8,
+2.0
+],
+[
+"was",
+2.0,
+2.22
+],
+[
+"actually",
+2.22,
+2.64
+],
+[
+"cooler",
+2.64,
+3.0
+],
+[
+"than",
+3.0,
+3.24
+],
+[
+"at",
+3.24,
+3.38
+],
+[
+"the",
+3.38,
+3.5
+],
+[
+"start.",
+3.5,
+3.76
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s2g",
+"text": "Now imagine the kind of games we could experience, if we started looking at mobile gaming differently.",
+"file": "cb-mo-3-s2g.flac",
+"sec": 5.62,
+"heard": "Now imagine the kind of games we could experience if we started looking at mobile gaming differently",
+"words": [
+[
+"Now",
+0.0,
+0.22
+],
+[
+"imagine",
+0.22,
+0.6
+],
+[
+"the",
+0.6,
+0.88
+],
+[
+"kind",
+0.88,
+1.04
+],
+[
+"of",
+1.04,
+1.2
+],
+[
+"games",
+1.2,
+1.4
+],
+[
+"we",
+1.4,
+1.68
+],
+[
+"could",
+1.68,
+1.82
+],
+[
+"experience",
+1.82,
+2.4
+],
+[
+"if",
+2.4,
+2.98
+],
+[
+"we",
+2.98,
+3.48
+],
+[
+"started",
+3.48,
+3.82
+],
+[
+"looking",
+3.82,
+4.04
+],
+[
+"at",
+4.04,
+4.3
+],
+[
+"mobile",
+4.3,
+4.52
+],
+[
+"gaming",
+4.52,
+4.9
+],
+[
+"differently",
+4.9,
+5.34
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s3a",
+"text": "If you're someone who loves gaming on your phone, seriously, take a moment to look at this.",
+"file": "cb-mo-3-s3a.flac",
+"sec": 4.741,
+"heard": "If you're someone who loves gaming on your phone, seriously, take a moment to look at this.",
+"words": [
+[
+"If",
+0.0,
+0.18
+],
+[
+"you're",
+0.18,
+0.38
+],
+[
+"someone",
+0.38,
+0.62
+],
+[
+"who",
+0.62,
+0.84
+],
+[
+"loves",
+0.84,
+1.12
+],
+[
+"gaming",
+1.12,
+1.42
+],
+[
+"on",
+1.42,
+1.66
+],
+[
+"your",
+1.66,
+1.84
+],
+[
+"phone,",
+1.84,
+2.1
+],
+[
+"seriously,",
+2.56,
+2.84
+],
+[
+"take",
+3.32,
+3.44
+],
+[
+"a",
+3.44,
+3.62
+],
+[
+"moment",
+3.62,
+3.78
+],
+[
+"to",
+3.78,
+4.0
+],
+[
+"look",
+4.0,
+4.16
+],
+[
+"at",
+4.16,
+4.32
+],
+[
+"this.",
+4.32,
+4.54
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s3c",
+"text": "We're talking around one hundred and twenty FPS, with more than seventy-five percent of the phone's graphics power still unused.",
+"file": "cb-mo-3-s3c.flac",
+"sec": 7.289,
+"heard": "We're talking around 120 FPS, with more than 75% of the phone's graphics power still unused.",
+"words": [
+[
+"We're",
+0.0,
+0.26
+],
+[
+"talking",
+0.26,
+0.52
+],
+[
+"around",
+0.52,
+0.82
+],
+[
+"120",
+0.82,
+1.86
+],
+[
+"FPS,",
+1.86,
+2.36
+],
+[
+"with",
+2.88,
+3.06
+],
+[
+"more",
+3.06,
+3.26
+],
+[
+"than",
+3.26,
+3.46
+],
+[
+"75",
+3.46,
+4.12
+],
+[
+"%",
+4.12,
+4.56
+],
+[
+"of",
+4.56,
+4.8
+],
+[
+"the",
+4.8,
+4.94
+],
+[
+"phone's",
+4.94,
+5.32
+],
+[
+"graphics",
+5.32,
+5.66
+],
+[
+"power",
+5.66,
+6.06
+],
+[
+"still",
+6.06,
+6.48
+],
+[
+"unused.",
+6.48,
+7.04
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s3d",
+"text": "And you know what surprised me the most?",
+"file": "cb-mo-3-s3d.flac",
+"sec": 1.602,
+"heard": "and you know what surprised me the most?",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"you",
+0.12,
+0.22
+],
+[
+"know",
+0.22,
+0.34
+],
+[
+"what",
+0.34,
+0.46
+],
+[
+"surprised",
+0.46,
+0.82
+],
+[
+"me",
+0.82,
+1.06
+],
+[
+"the",
+1.06,
+1.16
+],
+[
+"most?",
+1.16,
+1.4
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s3f",
+"text": "On top of that, the game files are designed to live in your own private cloud space.",
+"file": "cb-mo-3-s3f.flac",
+"sec": 4.789,
+"heard": "On top of that, the game files are designed to live in your own private cloud space.",
+"words": [
+[
+"On",
+0.0,
+0.14
+],
+[
+"top",
+0.14,
+0.38
+],
+[
+"of",
+0.38,
+0.54
+],
+[
+"that,",
+0.54,
+0.76
+],
+[
+"the",
+1.0,
+1.08
+],
+[
+"game",
+1.08,
+1.36
+],
+[
+"files",
+1.36,
+1.64
+],
+[
+"are",
+1.64,
+1.9
+],
+[
+"designed",
+1.9,
+2.36
+],
+[
+"to",
+2.36,
+2.6
+],
+[
+"live",
+2.6,
+2.78
+],
+[
+"in",
+2.78,
+2.92
+],
+[
+"your",
+2.92,
+3.04
+],
+[
+"own",
+3.04,
+3.3
+],
+[
+"private",
+3.3,
+3.82
+],
+[
+"cloud",
+3.82,
+4.1
+],
+[
+"space.",
+4.1,
+4.5
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s3h",
+"text": "Wouldn't that completely change the way we game on our phones?",
+"file": "cb-mo-3-s3h.flac",
+"sec": 2.918,
+"heard": "Wouldn't that completely change the way we game on our phones?",
+"words": [
+[
+"Wouldn't",
+0.0,
+0.38
+],
+[
+"that",
+0.38,
+0.48
+],
+[
+"completely",
+0.48,
+0.88
+],
+[
+"change",
+0.88,
+1.3
+],
+[
+"the",
+1.3,
+1.48
+],
+[
+"way",
+1.48,
+1.62
+],
+[
+"we",
+1.62,
+1.82
+],
+[
+"game",
+1.82,
+2.04
+],
+[
+"on",
+2.04,
+2.24
+],
+[
+"our",
+2.24,
+2.38
+],
+[
+"phones?",
+2.38,
+2.62
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s4b",
+"text": "It's running directly on an iPhone. It ran at around one hundred and twenty FPS.",
+"file": "cb-mo-3-s4b.flac",
+"sec": 4.399,
+"heard": "It's running directly on an iPhone. It ran at around 120 FPS.",
+"words": [
+[
+"It's",
+0.0,
+0.2
+],
+[
+"running",
+0.2,
+0.4
+],
+[
+"directly",
+0.4,
+0.78
+],
+[
+"on",
+0.78,
+1.06
+],
+[
+"an",
+1.06,
+1.2
+],
+[
+"iPhone.",
+1.2,
+1.56
+],
+[
+"It",
+1.98,
+2.04
+],
+[
+"ran",
+2.04,
+2.28
+],
+[
+"at",
+2.28,
+2.42
+],
+[
+"around",
+2.42,
+2.64
+],
+[
+"120",
+2.64,
+3.46
+],
+[
+"FPS.",
+3.46,
+3.88
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s4c",
+"text": "Looks pretty good, right?",
+"file": "cb-mo-3-s4c.flac",
+"sec": 1.275,
+"heard": "Looks pretty good, right?",
+"words": [
+[
+"Looks",
+0.0,
+0.2
+],
+[
+"pretty",
+0.2,
+0.46
+],
+[
+"good,",
+0.46,
+0.78
+],
+[
+"right?",
+0.82,
+1.08
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s4e",
+"text": "And after twenty minutes of running, the phone was actually cooler than at the start.",
+"file": "cb-mo-3-s4e.flac",
+"sec": 3.977,
+"heard": "and after 20 minutes of running, the phone was actually cooler than at the start.",
+"words": [
+[
+"and",
+0.0,
+0.1
+],
+[
+"after",
+0.1,
+0.32
+],
+[
+"20",
+0.32,
+0.68
+],
+[
+"minutes",
+0.68,
+0.94
+],
+[
+"of",
+0.94,
+1.1
+],
+[
+"running,",
+1.1,
+1.38
+],
+[
+"the",
+1.74,
+1.8
+],
+[
+"phone",
+1.8,
+2.04
+],
+[
+"was",
+2.04,
+2.22
+],
+[
+"actually",
+2.22,
+2.64
+],
+[
+"cooler",
+2.64,
+3.0
+],
+[
+"than",
+3.0,
+3.28
+],
+[
+"at",
+3.28,
+3.42
+],
+[
+"the",
+3.42,
+3.54
+],
+[
+"start.",
+3.54,
+3.82
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s4g",
+"text": "Now, if this is possible with just a fraction of the phone's graphics power, imagine what else could be possible.",
+"file": "cb-mo-3-s4g.flac",
+"sec": 5.76,
+"heard": "Now, if this is possible with just a fraction of the phone's graphics power, imagine what else could be possible.",
+"words": [
+[
+"Now,",
+0.0,
+0.3
+],
+[
+"if",
+0.56,
+0.72
+],
+[
+"this",
+0.72,
+0.92
+],
+[
+"is",
+0.92,
+1.1
+],
+[
+"possible",
+1.1,
+1.5
+],
+[
+"with",
+1.5,
+1.7
+],
+[
+"just",
+1.7,
+1.88
+],
+[
+"a",
+1.88,
+2.06
+],
+[
+"fraction",
+2.06,
+2.38
+],
+[
+"of",
+2.38,
+2.62
+],
+[
+"the",
+2.62,
+2.74
+],
+[
+"phone's",
+2.74,
+3.08
+],
+[
+"graphics",
+3.08,
+3.34
+],
+[
+"power,",
+3.34,
+3.8
+],
+[
+"imagine",
+4.26,
+4.38
+],
+[
+"what",
+4.38,
+4.72
+],
+[
+"else",
+4.72,
+4.86
+],
+[
+"could",
+4.86,
+5.02
+],
+[
+"be",
+5.02,
+5.16
+],
+[
+"possible.",
+5.16,
+5.52
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s5a",
+"text": "Imagine a day when graphics like these are just a normal part of gaming on your phone.",
+"file": "cb-mo-3-s5a.flac",
+"sec": 4.481,
+"heard": "Imagine a day when graphics like these are just a normal part of gaming on your phone.",
+"words": [
+[
+"Imagine",
+0.0,
+0.38
+],
+[
+"a",
+0.38,
+0.62
+],
+[
+"day",
+0.62,
+0.76
+],
+[
+"when",
+0.76,
+1.0
+],
+[
+"graphics",
+1.0,
+1.32
+],
+[
+"like",
+1.32,
+1.6
+],
+[
+"these",
+1.6,
+1.92
+],
+[
+"are",
+1.92,
+2.22
+],
+[
+"just",
+2.22,
+2.34
+],
+[
+"a",
+2.34,
+2.52
+],
+[
+"normal",
+2.52,
+2.78
+],
+[
+"part",
+2.78,
+3.12
+],
+[
+"of",
+3.12,
+3.3
+],
+[
+"gaming",
+3.3,
+3.54
+],
+[
+"on",
+3.54,
+3.86
+],
+[
+"your",
+3.86,
+4.04
+],
+[
+"phone.",
+4.04,
+4.32
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s5c",
+"text": "It ran at around one hundred and twenty FPS, with less than a quarter of its graphics power being used.",
+"file": "cb-mo-3-s5c.flac",
+"sec": 5.675,
+"heard": "It ran at around 120 FPS, with less than a quarter of its graphics power being used.",
+"words": [
+[
+"It",
+0.0,
+0.14
+],
+[
+"ran",
+0.14,
+0.34
+],
+[
+"at",
+0.34,
+0.48
+],
+[
+"around",
+0.48,
+0.74
+],
+[
+"120",
+0.74,
+1.84
+],
+[
+"FPS,",
+1.84,
+2.34
+],
+[
+"with",
+2.82,
+3.02
+],
+[
+"less",
+3.02,
+3.22
+],
+[
+"than",
+3.22,
+3.44
+],
+[
+"a",
+3.44,
+3.58
+],
+[
+"quarter",
+3.58,
+3.84
+],
+[
+"of",
+3.84,
+4.06
+],
+[
+"its",
+4.06,
+4.18
+],
+[
+"graphics",
+4.18,
+4.52
+],
+[
+"power",
+4.52,
+4.84
+],
+[
+"being",
+4.84,
+5.1
+],
+[
+"used.",
+5.1,
+5.52
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s5d",
+"text": "And here's something genuinely surprising.",
+"file": "cb-mo-3-s5d.flac",
+"sec": 2.469,
+"heard": "And here's something genuinely surprising.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"here's",
+0.12,
+0.52
+],
+[
+"something",
+0.52,
+0.78
+],
+[
+"genuinely",
+0.78,
+1.44
+],
+[
+"surprising.",
+1.44,
+2.12
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s5f",
+"text": "What about those massive game files? They're designed to live in your own private cloud space, leaving more room on your phone.",
+"file": "cb-mo-3-s5f.flac",
+"sec": 7.022,
+"heard": "What about those massive gain files? They're designed to live in your own private cloud space, leaving more room on your phone.",
+"words": [
+[
+"What",
+0.0,
+0.12
+],
+[
+"about",
+0.12,
+0.34
+],
+[
+"those",
+0.34,
+0.58
+],
+[
+"massive",
+0.58,
+1.08
+],
+[
+"gain",
+1.08,
+1.42
+],
+[
+"files?",
+1.42,
+1.98
+],
+[
+"They're",
+2.38,
+2.54
+],
+[
+"designed",
+2.54,
+2.88
+],
+[
+"to",
+2.88,
+3.12
+],
+[
+"live",
+3.12,
+3.28
+],
+[
+"in",
+3.28,
+3.4
+],
+[
+"your",
+3.4,
+3.54
+],
+[
+"own",
+3.54,
+3.78
+],
+[
+"private",
+3.78,
+4.24
+],
+[
+"cloud",
+4.24,
+4.52
+],
+[
+"space,",
+4.52,
+4.98
+],
+[
+"leaving",
+5.18,
+5.44
+],
+[
+"more",
+5.44,
+5.76
+],
+[
+"room",
+5.76,
+6.12
+],
+[
+"on",
+6.12,
+6.32
+],
+[
+"your",
+6.32,
+6.5
+],
+[
+"phone.",
+6.5,
+6.8
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s5h",
+"text": "How exciting would that be?",
+"file": "cb-mo-3-s5h.flac",
+"sec": 1.447,
+"heard": "How exciting would that be?",
+"words": [
+[
+"How",
+0.0,
+0.16
+],
+[
+"exciting",
+0.16,
+0.54
+],
+[
+"would",
+0.54,
+0.82
+],
+[
+"that",
+0.82,
+1.04
+],
+[
+"be?",
+1.04,
+1.34
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s6b",
+"text": "Everything you're seeing is running directly on an iPhone.",
+"file": "cb-mo-3-s6b.flac",
+"sec": 3.116,
+"heard": "Everything you're seeing is running directly on an iPhone.",
+"words": [
+[
+"Everything",
+0.0,
+0.36
+],
+[
+"you're",
+0.36,
+0.64
+],
+[
+"seeing",
+0.64,
+0.88
+],
+[
+"is",
+0.88,
+1.2
+],
+[
+"running",
+1.2,
+1.48
+],
+[
+"directly",
+1.48,
+2.02
+],
+[
+"on",
+2.02,
+2.48
+],
+[
+"an",
+2.48,
+2.62
+],
+[
+"iPhone.",
+2.62,
+2.82
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s6cx",
+"text": "It delivered around one hundred and twenty frames per second, without even using a quarter of the phone's graphics power.",
+"file": "cb-mo-3-s6cx.flac",
+"sec": 5.918,
+"heard": "It delivered around 120 frames per second without even using a quarter of the phone's graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.12
+],
+[
+"delivered",
+0.12,
+0.42
+],
+[
+"around",
+0.42,
+0.78
+],
+[
+"120",
+0.78,
+1.9
+],
+[
+"frames",
+1.9,
+2.24
+],
+[
+"per",
+2.24,
+2.54
+],
+[
+"second",
+2.54,
+2.94
+],
+[
+"without",
+2.94,
+3.42
+],
+[
+"even",
+3.42,
+3.64
+],
+[
+"using",
+3.64,
+3.96
+],
+[
+"a",
+3.96,
+4.16
+],
+[
+"quarter",
+4.16,
+4.42
+],
+[
+"of",
+4.42,
+4.64
+],
+[
+"the",
+4.64,
+4.74
+],
+[
+"phone's",
+4.74,
+5.04
+],
+[
+"graphics",
+5.04,
+5.4
+],
+[
+"power.",
+5.4,
+5.78
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s6e",
+"text": "Even the game files are designed to stay in your own private cloud space, rather than fill up your phone.",
+"file": "cb-mo-3-s6e.flac",
+"sec": 5.018,
+"heard": "Even the game files are designed to stay in your own private cloud space, rather than fill up your phone.",
+"words": [
+[
+"Even",
+0.0,
+0.2
+],
+[
+"the",
+0.2,
+0.38
+],
+[
+"game",
+0.38,
+0.62
+],
+[
+"files",
+0.62,
+0.94
+],
+[
+"are",
+0.94,
+1.14
+],
+[
+"designed",
+1.14,
+1.44
+],
+[
+"to",
+1.44,
+1.62
+],
+[
+"stay",
+1.62,
+1.88
+],
+[
+"in",
+1.88,
+1.98
+],
+[
+"your",
+1.98,
+2.08
+],
+[
+"own",
+2.08,
+2.26
+],
+[
+"private",
+2.26,
+2.64
+],
+[
+"cloud",
+2.64,
+2.9
+],
+[
+"space,",
+2.9,
+3.34
+],
+[
+"rather",
+3.46,
+3.74
+],
+[
+"than",
+3.74,
+3.98
+],
+[
+"fill",
+3.98,
+4.2
+],
+[
+"up",
+4.2,
+4.38
+],
+[
+"your",
+4.38,
+4.54
+],
+[
+"phone.",
+4.54,
+4.8
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+},
+{
+"voice": "cb-mo-3",
+"line": "s6g",
+"text": "It's not about bringing one game to a phone. It's about exploring what's possible, when we completely rethink how games run on our phones.",
+"file": "cb-mo-3-s6g.flac",
+"sec": 7.144,
+"heard": "It's not about bringing one game to a phone. It's about exploring what's possible when we completely rethink how games run on our phones.",
+"words": [
+[
+"It's",
+0.0,
+0.14
+],
+[
+"not",
+0.14,
+0.26
+],
+[
+"about",
+0.26,
+0.5
+],
+[
+"bringing",
+0.5,
+0.72
+],
+[
+"one",
+0.72,
+1.04
+],
+[
+"game",
+1.04,
+1.22
+],
+[
+"to",
+1.22,
+1.44
+],
+[
+"a",
+1.44,
+1.56
+],
+[
+"phone.",
+1.56,
+1.8
+],
+[
+"It's",
+2.1,
+2.24
+],
+[
+"about",
+2.24,
+2.4
+],
+[
+"exploring",
+2.4,
+2.96
+],
+[
+"what's",
+2.96,
+3.38
+],
+[
+"possible",
+3.38,
+3.86
+],
+[
+"when",
+3.86,
+4.26
+],
+[
+"we",
+4.26,
+4.4
+],
+[
+"completely",
+4.4,
+4.82
+],
+[
+"rethink",
+4.82,
+5.48
+],
+[
+"how",
+5.48,
+5.72
+],
+[
+"games",
+5.72,
+6.08
+],
+[
+"run",
+6.08,
+6.32
+],
+[
+"on",
+6.32,
+6.44
+],
+[
+"our",
+6.44,
+6.6
+],
+[
+"phones.",
+6.6,
+6.84
+]
+],
+"mos": "[Errno 2] No such file or directory: 'ffmpeg'"
+}
+]
