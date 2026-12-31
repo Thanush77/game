@@ -1,9 +1,9 @@
 # The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=10.4,Y1=14.0,Y2=19.2,Y3=14.4,Y4=24.6)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
-SC=sorted(glob.glob(A+'/*.jpg')); T3=(7.1,10.3,12.2); T4=(12.3,14.9); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
+SC=sorted(glob.glob(A+'/*.jpg')); T3=(7.1,10.3,12.2); D3=14.4; T4=(11.8,19.2); D4=27.6; T5=(2.3,3.1,3.9); D5=5.3; BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
 def kf(t,*K):
     if t<=K[0][0]: return K[0][1]
@@ -375,7 +375,6 @@ def screens(t,img):
 if PART=='Y0':        # along the metal of the phone, over its edge, and there is the game
     e,m,t0=phone(); stand(e,(0,0,4.6),0,-4); light('key','AREA',(.8,.88,1),6500,26,(-24,-26,26),(0,0,5),7); light('rim','AREA',(1,.72,.48),9000,30,(30,22,16),(0,0,5),5); light('rim2','AREA',(.4,.6,1),11000,34,(-30,24,20),(0,0,5),7); st=light('st','AREA',(1,1,1),5200,1.6,(-20,-3,16),(0,0,8),1.2,None); gl=light('gl','AREA',(.6,.8,1),900,15,(0,-.8,4.6),(0,-20,3),6.5); gl.visible_camera=False
     def step(f,t):
-        t=kf(t,(0,0),(5.2,1.75),(10.4,5.2))          # cut 8: slow along the metal while the voice says what this is not, then over the edge
         setimg(t0,f+40); P_(m).inputs['Emission Strength'].default_value=1.35*ease(t/.3); st.location.x=-22+44*ease(t/3.2); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler()
         c=V((kf(t,(0,-11.6),(2.1,2.5),(5.2,4.6)),kf(t,(0,-4.2),(2.1,-8.5),(5.2,-24)),kf(t,(0,9.8),(2.1,10.6),(5.2,5.6)))); l=V((kf(t,(0,-4.5),(2.1,.6),(5.2,0)),0,kf(t,(0,7.9),(2.1,6.6),(5.2,4.5)))); look(c+handshake(t,.05,1.2),l,kf(t,(0,46),(5.2,42)),(c-l).length,kf(t,(0,3.2),(5.2,6)))
 if PART=='Y1':        # one travelling shot past three results: the frames, the share of the chip, the heat
@@ -472,9 +471,9 @@ if PART=='Y3':        # what it costs: big machines pour a game into the phone; 
     hm=emi('chip',(.10,.42,1.0),3); ch=slab('chip',1.9,1.9,.16,.2,hm,.03,e,-.12); ch.location.x=1.2
     hl=light('hl','POINT',(.2,.5,1),800,.7,(-1.2,-1.6,5.0)); hb=light('hb','AREA',(1,.3,.06),0,24,(0,16,16),(0,0,5),14)
     key=light('key','AREA',(.75,.85,1),7000,30,(-22,-34,30),(0,0,5),9); rim=light('rim','AREA',BLUE,12000,34,(-30,30,20),(0,0,5),8); red=light('red','AREA',(1,.10,.04),0,40,(30,-30,44),(24,0,5),16); bk=light('bk','AREA',(.5,.65,1),90000,60,(-10,10,90),(-10,60,10),30)
-    sm=smokecards(22); dk=mat('machine',(.012,.013,.016),.22,.6,coat=.5); stp=emi('strip',(.55,.8,1),0)
-    for n_,sx,sy,sz,x,y in(('console',34,24,6,-30,46),('tower',18,40,44,24,58),('rack',22,26,70,-70,72),('tower2',16,36,40,62,80)): box(n_,sx,sy,sz,(x,y,sz/2+.05),dk,.8); box(n_+'s',sx*.7,.3,.35,(x,y-sy/2-.05,sz*.72),stp,.05)
-    do,de=dots('stream',6.0); NS=220; fa=rg.uniform(0,1,NS); fb=rg.normal(0,1,(NS,2)); p0=np.array([-30.,34,6]); p1=np.array([0.,1.2,9.6]); md=np.array([-16.,16,26])
+    sm=smokecards(22); dk=mat('machine',(.05,.055,.065),.28,.9,coat=.5); stp=emi('strip',(.55,.8,1),0); mk=light('mk','AREA',(.5,.7,1),0,120,(-20,120,120),(-10,60,10),60); ml=light('ml','AREA',(.35,.55,1),0,80,(-140,40,50),(-20,60,20),50)
+    for n_,sx,sy,sz,x,y in(('console',34,24,6,-30,46),('tower',18,40,44,24,58),('rack',22,26,70,-70,72),('tower2',16,36,40,62,80)): box(n_,sx,sy,sz,(x,y,sz/2+.05),dk,.8); box(n_+'s',sx*.7,.3,.8,(x,y-sy/2-.05,sz*.72),stp,.05); box(n_+'t',sx*.3,.3,.5,(x-sx*.2,y-sy/2-.05,sz*.42),stp,.05)
+    do,de=dots('stream',9.0); NS=520; fa=rg.uniform(0,1,NS); fb=rg.normal(0,1,(NS,2)); p0=np.array([-30.,34,6]); p1=np.array([0.,1.2,9.6]); md=np.array([-16.,16,26])
     bs=mat('bshell',(.3,.31,.33),.25,1); sh=slab('bat',15,7,1.0,1.2,bs,.12,None,0,((13.6,5.6,.7),)); sh.rotation_euler=(rad(90),0,0); sh.location=(26,0,6); box('nub',.9,1.0,2.6,(26+7.9,0,6),bs,.2); CL=[]
     for i in range(5): cm=emi('cell%d'%i,(.2,1,.4),0); q=box('cell%d'%i,2.3,.5,4.6,(26-5.2+i*2.6,0,6),cm,.15); CL.append((q,cm))
     bl=light('bl','POINT',(.2,1,.4),0,1.5,(26,-4,6))
@@ -485,8 +484,8 @@ if PART=='Y3':        # what it costs: big machines pour a game into the phone; 
     a_=text3('frames per second',1.3,.03,gm,0,al='LEFT',fn='InterDisplay-SemiBold.otf'); a_.location=(X0-1,4.2,Z(60)+1.6); hd=light('hd','POINT',(1,.2,.08),0,.6,(X0,0,8))
     SL,BA,PE=T3      # the heat begins; the battery; the frames (seconds, from the voice)
     def step(f,t):
-        on=ease((t-.3)/1.0)*(1-ease((t-SL+2.1)/1.2)); P_(stp).inputs['Emission Strength'].default_value=5*on+.6
-        u=(fa+t*.45)%1; P3=p0*((1-u)**2)[:,None]+md*(2*u*(1-u))[:,None]+p1*(u*u)[:,None]; w_=(.3+np.sin(u*math.pi))*.9; P3[:,0]+=fb[:,0]*w_; P3[:,2]+=fb[:,1]*w_; vis=(u<on*1.3)&(on>.02); quads(do,np.where(vis[:,None],P3,-90.),np.full(NS,.16),np.tile([[.3,.65,1.1]],(NS,1))*(.4+fa[:,None]*1.4))
+        on=ease((t-.3)/1.0)*(1-ease((t-SL+2.1)/1.2)); P_(stp).inputs['Emission Strength'].default_value=14*on+.6; mk.data.energy=2.2e6*on; ml.data.energy=9e5*on
+        u=(fa+t*.45)%1; P3=p0*((1-u)**2)[:,None]+md*(2*u*(1-u))[:,None]+p1*(u*u)[:,None]; w_=(.3+np.sin(u*math.pi))*.9; P3[:,0]+=fb[:,0]*w_; P3[:,2]+=fb[:,1]*w_; vis=(u<on*1.3)&(on>.02); quads(do,np.where(vis[:,None],P3,-90.),np.full(NS,.2),np.tile([[.3,.65,1.1]],(NS,1))*(.4+fa[:,None]*1.4))
         dark=1-.85*ease((t-SL+2.5)/1.6); h=ease((t-SL)/.25); w2=h*(1-.5*ease((t-BA)/2.5))      # how hot
         col=lerp3((.10,.42,1.0),(1,.24,.03),h); P_(hm).inputs['Emission Color'].default_value=(*col,1); P_(hm).inputs['Emission Strength'].default_value=3*dark*(1-h)+(10+22*w2)*h
         hl.data.color=col; hl.data.energy=800*dark*(1-h)+9000*w2; hb.data.energy=30000*w2; red.data.energy=26000*h*(1+.12*math.sin(t*17)); key.data.energy=7000*dark*(1-.75*h); rim.data.energy=12000*dark*(1-.6*h); bk.data.energy=90000*dark*(1-h)
@@ -501,10 +500,12 @@ if PART=='Y3':        # what it costs: big machines pour a game into the phone; 
         c=V((kf(t,(0,-34),(a-3.2,-8),(a,1.5),(b_,5),(c2,13),(d_,27),(e_,36),(e_+1.1,60),(14.4,70)),kf(t,(0,-46),(a-3.2,-30),(a,-15),(b_,-29),(c2,-32),(d_,-30),(e_,-33),(e_+1.1,-40),(14.4,-42)),kf(t,(0,26),(a-3.2,8),(a,5.6),(b_,8),(c2,8.5),(d_,7),(e_,8),(e_+1.1,9),(14.4,9))))
         l=V((kf(t,(0,-18),(a-3.2,0),(a,-1.2),(b_,1),(c2,11),(d_,26),(e_,40),(e_+1.1,64),(14.4,70)),kf(t,(0,40),(a-3.2,2),(a,0),(e_+1.1,3),(14.4,3)),kf(t,(0,12),(a-3.2,6),(a,5.0),(b_,5.2),(c2,5.6),(d_,6),(e_,6.5),(e_+1.1,7),(14.4,6.4))))
         look(c+handshake(t,.05+.5*math.exp(-max(0,t-SL)*2.2)*(t>=SL),1.4 if t<SL else 6),l,34,(c-l).length,3.2)
-if PART=='Y4':        # something far greater: from the phone, streets of light run out to the horizon; great machines stand up among them; then only the phone
+if PART=='Y4':        # something far greater: from the phone, streets of light run out to mountains; great machines stand up among them; then it all goes back into the phone
     e,m,t0=phone(); stand(e,(0,0,4.6),0,-3)
+    for o_ in C.objects:
+        if o_.type=='MESH' and o_.data.materials and o_.data.materials[0]==fl: o_.scale=(14,14,1)          # the floor goes on to the mountains
     key=light('key','AREA',(.8,.88,1),5200,26,(-22,-28,26),(0,0,5),7); rim=light('rim','AREA',(1,.72,.48),9000,30,(30,22,16),(0,0,5),5); rim2=light('rim2','AREA',(.4,.6,1),11000,34,(-30,24,20),(0,0,5),7); st=light('st','AREA',(1,1,1),0,1.6,(-20,-3,16),(0,0,8),1.2,None); gl=light('gl','AREA',(.6,.8,1),900,15,(0,-.8,4.6),(0,-20,3),6.5); gl.visible_camera=False; gl.visible_glossy=False
-    moon=light('moon','AREA',(.55,.7,1),0,500,(-500,100,800),(0,500,0),500)
+    moon=light('moon','AREA',(.55,.7,1),0,500,(-500,100,800),(0,500,0),500); mo2=light('mo2','AREA',(.4,.6,1),0,600,(700,-200,500),(0,600,100),400)
     SEG=[]; G=26.
     for i in range(-34,35):
         for j in range(-6,46):
@@ -513,33 +514,63 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
             if rg.random()<.62: SEG.append((x,y,x,y+G,.22))
     for k in range(9):          # a few great roads that wander
         ph_=rg.uniform(0,6.28); am=rg.uniform(60,200); x0=rg.uniform(-700,700); pts=[(x0+am*math.sin(ph_+yy/160.),yy) for yy in np.arange(-150,1200,14.)]; SEG+=[(pts[q][0],pts[q][1],pts[q+1][0],pts[q+1][1],.7) for q in range(len(pts)-1)]
+    SEG+=[(40+10*math.sin(yy/90.),yy,40+10*math.sin((yy+14)/90.),yy+14,1.1) for yy in np.arange(-40,1200,14.)]          # the road the camera follows
     SEG=np.array(SEG); SEG=SEG[(np.abs(SEG[:,0])>12)|(np.abs(SEG[:,1])>10)]; d0=np.hypot((SEG[:,0]+SEG[:,2])/2,(SEG[:,1]+SEG[:,3])/2); dx=SEG[:,2]-SEG[:,0]; dy=SEG[:,3]-SEG[:,1]; ln=np.hypot(dx,dy); nx_=-dy/ln*SEG[:,4]; ny_=dx/ln*SEG[:,4]; n_=len(SEG)
     VV=np.stack([np.stack([SEG[:,0]+nx_,SEG[:,1]+ny_],1),np.stack([SEG[:,2]+nx_,SEG[:,3]+ny_],1),np.stack([SEG[:,2]-nx_,SEG[:,3]-ny_],1),np.stack([SEG[:,0]-nx_,SEG[:,1]-ny_],1)],1); VV=np.concatenate([VV,np.full((n_,4,1),.06)],2).reshape(-1,3); FF=np.arange(n_*4).reshape(-1,4)
     mp,mpe=dots('map',5.0); tint=np.where((rg.random(n_)<.12)[:,None],[[1,.6,.25]],[[.25,.6,1.0]])*(.5+rg.random((n_,1))); tint[SEG[:,4]>.5]=[.75,.9,1.2]; tint*=np.clip(1.25-d0/1300,.2,1)[:,None]
-    rv=[]; rc=[]          # mountains of lines at the end of the world
-    for k,(yy,hs) in enumerate(((1260,1.0),(1420,1.5),(1620,2.1))):
-        xs=np.arange(-1900,1900,30.); zz=(70+60*np.sin(xs/210+k*2)+34*np.sin(xs/77+k)+np.abs(rg.normal(0,26,len(xs))))*hs
-        for q in range(len(xs)-1):
-            rv+=[(xs[q],yy,zz[q]),(xs[q+1],yy,zz[q+1]),(xs[q+1],yy,zz[q+1]+2.2*hs),(xs[q],yy,zz[q]+2.2*hs)]; rc.append((.3,.55,1.0,1))
-            if q%3==0: rv+=[(xs[q],yy,0),(xs[q]+1.4*hs,yy,0),(xs[q]+1.4*hs,yy,zz[q]),(xs[q],yy,zz[q])]; rc.append((.12,.25,.5,1))
-    rid,ride=dots('rid',0.0); meshset(rid,np.array(rv),np.arange(len(rv)).reshape(-1,4),np.array(rc))
-    dk=mat('machine',(.01,.011,.014),.16,.7,coat=.6); stp=emi('strip',(.55,.8,1),0); stw=emi('stripw',(1,.62,.3),0); MO=[]
-    for i,(sx,sy,sz,x,y) in enumerate(((70,90,250,-210,300),(90,70,330,230,380),(150,110,54,-120,560),(60,80,290,-420,520),(80,80,380,420,640),(130,100,60,150,700),(70,70,420,-330,820),(90,90,360,60,900),(60,90,300,560,900),(100,80,330,-620,900))):
-        q=box('mo%d'%i,sx,sy,sz,(x,y,sz/2),dk,2.5); s_=box('ms%d'%i,sx*.62,.8,1.6 if sz<100 else sz*.5,(0,0,0),stw if i%3==0 else stp,0); s_.parent=q; s_.location=(sx*(.0 if sz<100 else .28),-sy/2-.5,sz*(.2 if sz<100 else .12)); s_.scale=(1 if sz<100 else .05,1,1); MO.append((q,sz))
+    NX,NY=110,26; gx=np.linspace(-2300,2300,NX); gy=np.linspace(1160,2100,NY); hv=[]          # mountains at the end of the world: dark and solid, with lines of light over them
+    for y_ in gy:
+        for x_ in gx: u_=(y_-1160)/940; hv.append((x_,y_,(u_**.7)*(40+520*abs(NZ.noise(V((x_/420,y_/420,3.1)))+.5*NZ.noise(V((x_/160,y_/160,7.7)))))*(.55+.45*math.sin(x_/700+1)**2)))
+    tf=[(j*NX+i,j*NX+i+1,(j+1)*NX+i+1,(j+1)*NX+i) for j in range(NY-1) for i in range(NX-1)]; tm=mat('rock',(.006,.008,.012),.5,0); me=bpy.data.meshes.new('ter'); me.from_pydata(hv,[],tf); me.materials.append(tm); ter=obj('ter',me)
+    wm=emi('wire',(.25,.55,1.0),0); me2=me.copy(); me2.materials.clear(); me2.materials.append(wm); tw=obj('terw',me2); wf=tw.modifiers.new('w','WIREFRAME'); wf.thickness=2.6; wf.use_replace=True; wf.use_even_offset=False
+    sky=mat('sky',(0,0,0),1,0,(.10,.28,.75),1); T=sky.node_tree; tc=T.nodes.new('ShaderNodeTexCoord'); sx_=T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(tc.outputs['UV'],sx_.inputs[0]); mr=T.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=0; mr.inputs[2].default_value=.75; mr.inputs[3].default_value=1; mr.inputs[4].default_value=0; pw=T.nodes.new('ShaderNodeMath'); pw.operation='POWER'; pw.inputs[1].default_value=2.2; sk=T.nodes.new('ShaderNodeMath'); sk.operation='MULTIPLY'; sk.inputs[1].default_value=0
+    T.links.new(sx_.outputs['Y'],mr.inputs[0]); T.links.new(mr.outputs[0],pw.inputs[0]); T.links.new(pw.outputs[0],sk.inputs[0]); T.links.new(sk.outputs[0],P_(sky).inputs['Emission Strength']); bpy.ops.mesh.primitive_plane_add(size=1,location=(0,2500,600)); so=bpy.context.object; so.scale=(9000,1400,1); so.rotation_euler=(rad(90),0,0); so.data.materials.append(sky)
+    dk=mat('machine',(.035,.038,.046),.24,.85,coat=.6); MO=[]; sl,sle=dots('slit',0.0); SV=[]; SC_=[]; SP=[]
+    for i,(sx,sy,sz,x,y) in enumerate(((70,90,250,-170,300),(90,70,330,250,380),(150,110,54,-150,560),(60,80,290,-420,520),(80,80,380,330,640),(130,100,60,230,760),(70,70,420,-250,820),(90,90,360,150,1000),(60,90,300,560,900),(100,80,330,-620,900),(70,80,300,-120,1040),(80,70,260,470,300))):
+        q=box('mo%d'%i,sx,sy,sz,(x,y,sz/2),dk,2.5); MO.append((q,sz,x,y,sx,sy)); nr=1 if sz<100 else int(sz/11)
+        for r_ in range(nr):
+            if nr>1 and rg.random()<.3: continue
+            zc=(sz*.5 if nr==1 else 8+r_*11)-sz/2; w_=sx*(.7 if nr==1 else rg.uniform(.25,.8)); xo=0 if nr==1 else rg.uniform(-.5,.5)*(sx*.84-w_); hh=1.4 if nr==1 else rg.uniform(.5,1.2); cc=(1,.6,.28) if rg.random()<.14 else (.45,.75,1.1)
+            for sgn,ax in((-1,1),(-1,0),(1,0)):          # the face toward the camera, and both sides
+                if ax==1: P4=[(x+xo-w_/2,y-sy/2-.4,zc-hh),(x+xo+w_/2,y-sy/2-.4,zc-hh),(x+xo+w_/2,y-sy/2-.4,zc+hh),(x+xo-w_/2,y-sy/2-.4,zc+hh)]
+                else: ww=sy*.6; P4=[(x+sgn*(sx/2+.4),y-ww/2,zc-hh),(x+sgn*(sx/2+.4),y+ww/2,zc-hh),(x+sgn*(sx/2+.4),y+ww/2,zc+hh),(x+sgn*(sx/2+.4),y-ww/2,zc+hh)]
+                SV+=P4; SC_.append((*cc,1)); SP.append((i,sz))
+    SV=np.array(SV,float); SC_=np.array(SC_); SI=np.repeat(np.array([p_[0] for p_ in SP]),4); SZ=np.repeat(np.array([p_[1] for p_ in SP],float),4)
     CUT,HIT=T4       # only the phone is left; the last blow of the music
     def step(f,t):
         setimg(t0,f+200); P_(m).inputs['Emission Strength'].default_value=1.35
-        if t<CUT:
-            R=kf(t,(.5,0),(2.4,150),(6.3,1750)); b=np.clip((R-d0)/60,0,1)*(1+3.0*np.exp(-((R-d0)/45)**2)); meshset(mp,VV,FF,np.concatenate([tint*b[:,None],np.ones((n_,1))],1)); ride.inputs[1].default_value=4.5*ease((t-5.2)/1.6); moon.data.energy=2.6e7*ease((t-3)/4)
-            for i,(q,sz) in enumerate(MO): k=ease((t-6.6-i*.22)/1.5); q.scale=(1,1,max(.001,k)); q.location.z=sz*k/2; q.hide_render=k<=0
-            P_(stp).inputs['Emission Strength'].default_value=9*ease((t-7.4)/1.5); P_(stw).inputs['Emission Strength'].default_value=9*ease((t-7.4)/1.5)
-            c=V((kf(t,(0,0),(3.2,0),(6.8,-30),(CUT,90)),kf(t,(0,-23),(3.2,-70),(6.8,-170),(CUT,150)),kf(t,(0,5.4),(3.2,46),(6.8,160),(CUT,70)))); l=V((kf(t,(0,0),(6.8,0),(CUT,40)),kf(t,(0,0),(3.2,90),(6.8,330),(CUT,950)),kf(t,(0,4.6),(3.2,0),(6.8,0),(CUT,150)))); look(c+handshake(t,.3*ease(t/3),1.2),l,kf(t,(0,40),(3.2,26),(CUT,24)),None)
+        if t<CUT+1.0:
+            R=kf(t,(.5,0),(2.4,150),(6.0,1900)) if t<CUT else 330*(1-ease((t-CUT)/.85)); b=np.clip((R-d0)/60,0,1)*(1+3.0*np.exp(-((R-d0)/45)**2)); meshset(mp,VV,FF,np.concatenate([tint*b[:,None],np.ones((n_,1))],1))
+        elif len(mp.data.polygons)>1: meshset(mp,np.array([(0,0,-9),(1,0,-9),(1,1,-9),(0,1,-9.)]),np.arange(4).reshape(-1,4),np.zeros((1,4)))
+        far=t<CUT; ter.hide_render=tw.hide_render=so.hide_render=sl.hide_render=not far
+        if far:
+            k4=ease((t-4.2)/1.8); P_(wm).inputs['Emission Strength'].default_value=5*k4; sk.inputs[1].default_value=1.6*ease((t-3.4)/2.4); moon.data.energy=3.2e7*ease((t-3)/3); mo2.data.energy=1.6e7*ease((t-5)/3); KK=[]
+            for i,(q,sz,x,y,sx,sy) in enumerate(MO): k=ease((t-6.1-i*.2)/1.3); KK.append(k); q.scale=(1,1,max(.001,k)); q.location.z=sz*k/2; q.hide_render=k<=0
+            KK=np.array(KK); v=SV.copy(); v[:,2]=(v[:,2]+SZ/2)*KK[SI]; meshset(sl,v,np.arange(len(v)).reshape(-1,4),SC_); sle.inputs[1].default_value=7*ease((t-6.6)/1.6)
+            c=V((kf(t,(0,0),(3.0,0),(6.4,-30),(CUT,40)),kf(t,(0,-23),(3.0,-70),(6.4,-190),(CUT,560)),kf(t,(0,5.4),(3.0,46),(6.4,170),(CUT,44)))); l=V((kf(t,(0,0),(6.4,0),(CUT,40)),kf(t,(0,0),(3.0,90),(6.4,360),(CUT,1500)),kf(t,(0,4.6),(3.0,0),(6.4,0),(CUT,190)))); look(c+handshake(t,.3*ease(t/3),1.2),l,kf(t,(0,40),(3.0,26),(CUT,22)),None)
         else:
-            if mp.data.polygons and len(mp.data.polygons)>1: meshset(mp,np.array([(0,0,-9),(1,0,-9),(1,1,-9),(0,1,-9.)]),np.arange(4).reshape(-1,4),np.zeros((1,4)))
-            ride.inputs[1].default_value=0; moon.data.energy=0; rid.hide_render=True
-            for q,sz in MO: q.hide_render=True
-            u=t-CUT; hs=t-HIT; st.data.energy=5200*(0<hs<2.4); st.location.x=-22+44*ease(hs/2.2); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler()
-            c=V((-10+u*1.25,-27+u*.22,6.8-u*.08)); l=V((0,0,4.6)); look(c+handshake(t,.05,1.2),l,46,(c-l).length,4.0)
+            moon.data.energy=0; mo2.data.energy=0
+            for q,*_ in MO: q.hide_render=True
+            if t<HIT: u=t-CUT; st.data.energy=0; c=V((-13.5+u*.75,-25+u*.35,6.6-u*.06)); l=V((0,0,4.6)); look(c+handshake(t,.05,1.2),l,44,(c-l).length,3.6)
+            else: v_=t-HIT; st.data.energy=5200*(v_<2.6); st.location.x=22-44*ease(v_/2.4); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler(); c=V((10.5-v_*.55,-18.5-v_*.3,3.4+v_*.07)); l=V((.6,0,4.8)); look(c+handshake(t,.04,1.2),l,50,(c-l).length,3.6)
+if PART=='Y5':        # what this is not: three words in metal, and a red line through each as it is said
+    tt=mat('tt',(.24,.25,.27),.24,1); T=tt.node_tree; nz=T.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3; nz.inputs['Detail'].default_value=8; mp_=T.nodes.new('ShaderNodeMapping'); mp_.inputs['Scale'].default_value=(.4,9,9); tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],mp_.inputs[0]); T.links.new(mp_.outputs[0],nz.inputs[0]); mr=T.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.16; mr.inputs[4].default_value=.38; T.links.new(nz.outputs[0],mr.inputs[0]); T.links.new(mr.outputs[0],P_(tt).inputs['Roughness'])
+    WD=[]; rm=emi('strike',(1,.07,.03),0)
+    for i,(w_,x) in enumerate((('RENDER',-58),('TRAILER',0),('CONCEPT',60))):
+        o=text3(w_,9.4,2.6,tt,.14); o.data.space_character=1.08; o.location=(x,0,.05); bpy.context.view_layer.update(); wd=o.dimensions.x
+        bar=box('bar%d'%i,1,.5,.62,(0,0,0),rm,.1); bar.location=(x-wd/2-2.5,-2.0,3.55); kl=light('k%d'%i,'AREA',(.86,.92,1),0,7,(x-6,-30,24),(x,0,4),38); tl=light('tl%d'%i,'AREA',(.7,.8,1),0,5,(x,-5,30),(x,0,3),44); rl=light('r%d'%i,'AREA',(.3,.5,1),0,60,(x+10,34,24),(x,0,4),12); wl=light('w%d'%i,'AREA',(1,.7,.45),0,30,(x+34,16,10),(x,0,5),8); rd=light('rd%d'%i,'AREA',(1,.08,.03),0,3,(x,-9,3.6),(x,0,3.6),wd+6); WD.append((o,bar,wd,x,kl,tl,rl,wl,rd))
+    TT=list(T5)+[D5]
+    def step(f,t):
+        cur=-1 if t<TT[0] else 0 if t<TT[1] else 1 if t<TT[2] else 2
+        for i,(o,bar,wd,x,kl,tl,rl,wl,rd) in enumerate(WD):
+            see=cur<0 or cur==i; o.hide_render=not see; u=t-TT[i]; s_=ease((u-.16)/.2) if cur==i else 0; bar.hide_render=not(see and s_>0); bar.scale=(max(.001,(wd+5)*s_),1,1); bar.location.x=x-wd/2-2.5+(wd+5)*s_/2
+            if cur<0: kl.data.energy=1500*ease((t-.3)/1.6); tl.data.energy=600*ease((t-.3)/1.6); rl.data.energy=52000*ease(t/.8); wl.data.energy=0; rd.data.energy=0
+            elif cur==i: dm=1-.72*ease((u-.3)/.35); kl.data.energy=42000*dm; tl.data.energy=5000*dm; rl.data.energy=60000; wl.data.energy=16000*dm; rd.data.energy=2600*s_*(1+.2*math.sin(t*31))
+            else: kl.data.energy=tl.data.energy=rl.data.energy=wl.data.energy=rd.data.energy=0
+        P_(rm).inputs['Emission Strength'].default_value=30
+        if cur<0: c=V((kf(t,(0,-98),(TT[0],-88)),kf(t,(0,-74),(TT[0],-66)),kf(t,(0,7.5),(TT[0],6.2)))); l=V((-6,0,4.2)); look(c+handshake(t,.08,1.2),l,24,None)
+        else:
+            x=WD[cur][3]; u=t-TT[cur]; A_=((x-17,-43,2.0),(x+3,-50,6.4),(x+19,-41,1.8))[cur]; l=V((x,0,(3.9,3.5,3.9)[cur])); c=V(A_); c=c+(l-c)*(.05*u+.03*ease(u/.25)); look(c+handshake(t,.1,2.0),l,(30,36,29)[cur],(c-l).length,5.6)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 for f in FRAMES: t1=time.time(); step(f,f/FPS); R.filepath=f'{O}/{PART}_{f:04d}.exr'; bpy.ops.render.render(write_still=True); print('DONE',PART,f,round(time.time()-t1,1),'s',flush=True)
