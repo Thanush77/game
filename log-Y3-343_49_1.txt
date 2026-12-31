@@ -1,0 +1,40 @@
+DONE Y3 372 36.3 s
+Time: 00:36.45 (Saving: 00:00.07)
+DONE Y3 373 36.5 s
+Time: 00:36.50 (Saving: 00:00.07)
+DONE Y3 374 36.5 s
+Time: 00:36.53 (Saving: 00:00.07)
+DONE Y3 375 36.5 s
+Time: 00:36.37 (Saving: 00:00.07)
+DONE Y3 376 36.4 s
+Time: 00:36.50 (Saving: 00:00.07)
+DONE Y3 377 36.5 s
+Time: 00:36.16 (Saving: 00:00.07)
+DONE Y3 378 36.2 s
+Time: 00:36.14 (Saving: 00:00.07)
+DONE Y3 379 36.2 s
+Time: 00:36.34 (Saving: 00:00.07)
+DONE Y3 380 36.4 s
+Time: 00:36.35 (Saving: 00:00.07)
+DONE Y3 381 36.4 s
+Time: 00:36.47 (Saving: 00:00.07)
+DONE Y3 382 36.5 s
+Time: 00:36.41 (Saving: 00:00.07)
+DONE Y3 383 36.4 s
+Time: 00:36.46 (Saving: 00:00.07)
+DONE Y3 384 36.5 s
+Time: 00:36.56 (Saving: 00:00.07)
+DONE Y3 385 36.6 s
+Time: 00:36.61 (Saving: 00:00.07)
+DONE Y3 386 36.6 s
+Time: 00:36.59 (Saving: 00:00.07)
+DONE Y3 387 36.6 s
+Time: 00:36.68 (Saving: 00:00.07)
+DONE Y3 388 36.7 s
+Time: 00:36.37 (Saving: 00:00.07)
+DONE Y3 389 36.4 s
+Time: 00:36.28 (Saving: 00:00.07)
+DONE Y3 390 36.3 s
+Time: 00:36.16 (Saving: 00:00.07)
+DONE Y3 391 36.2 s
+Blender quit

@@ -1,0 +1,40 @@
+DONE Y3 29 40.4 s
+Time: 00:41.47 (Saving: 00:00.07)
+DONE Y3 30 41.5 s
+Time: 00:42.49 (Saving: 00:00.08)
+DONE Y3 31 42.5 s
+Time: 00:42.01 (Saving: 00:00.07)
+DONE Y3 32 42.0 s
+Time: 00:41.45 (Saving: 00:00.07)
+DONE Y3 33 41.5 s
+Time: 00:41.53 (Saving: 00:00.06)
+DONE Y3 34 41.5 s
+Time: 00:41.93 (Saving: 00:00.07)
+DONE Y3 35 41.9 s
+Time: 00:42.17 (Saving: 00:00.06)
+DONE Y3 36 42.2 s
+Time: 00:41.64 (Saving: 00:00.06)
+DONE Y3 37 41.7 s
+Time: 00:42.58 (Saving: 00:00.06)
+DONE Y3 38 42.6 s
+Time: 00:43.00 (Saving: 00:00.06)
+DONE Y3 39 43.0 s
+Time: 00:43.66 (Saving: 00:00.07)
+DONE Y3 40 43.7 s
+Time: 00:43.10 (Saving: 00:00.06)
+DONE Y3 41 43.1 s
+Time: 00:43.19 (Saving: 00:00.06)
+DONE Y3 42 43.2 s
+Time: 00:43.31 (Saving: 00:00.08)
+DONE Y3 43 43.3 s
+Time: 00:43.60 (Saving: 00:00.06)
+DONE Y3 44 43.6 s
+Time: 00:44.40 (Saving: 00:00.06)
+DONE Y3 45 44.4 s
+Time: 00:44.34 (Saving: 00:00.06)
+DONE Y3 46 44.4 s
+Time: 00:43.93 (Saving: 00:00.06)
+DONE Y3 47 43.9 s
+Time: 00:45.13 (Saving: 00:00.08)
+DONE Y3 48 45.1 s
+Blender quit
