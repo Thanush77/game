@@ -365,6 +365,9 @@ if PART=='X14':       # the app itself: its name, the game's own start screen, a
         gl.data.energy=sum(4200*math.exp(-(t-c_)*5) for c_ in CUT if t>=c_)+900*ease(t/.5)
         uu=np.clip((t-CUT[2]+.9-dl)/1.0,0,1); k=(uu*uu*(3-2*uu))[:,None]; p=FAR*(1-k)+TG*k; vis=(uu>0)&(uu<1); quads(do,np.where(vis[:,None],p,-90.),np.full(n,.05),np.tile([[.38,.75,1.1]],(n,1)))
         c=V((kf(t,(0,-8.5),(3.3,-2.8),(7.5,9.0)),kf(t,(0,-24.5),(3.3,-26),(7.5,-29)),kf(t,(0,5.6),(7.5,4.9)))); look(c+handshake(t,.08,1.3),(kf(t,(0,-1.2),(3.3,-.4),(7.5,0)),0,3.55),kf(t,(0,44),(7.5,40)),(c-V((0,0,4))).length,5.6)
+def only(lt,objs):          # this light falls on these things and on nothing else
+    try: c_=bpy.data.collections.new('ll'); [c_.objects.link(o) for o in objs]; lt.light_linking.receiver_collection=c_
+    except Exception as e_: print('NO LIGHT LINKING',e_,flush=True)
 def bright(m,k):       # a lit word is not there at all before its light comes on
     P_(m).inputs['Emission Strength'].default_value=max(0,k)
     for o in C.objects:
@@ -550,26 +553,26 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
             KK=np.array(KK); v=SV.copy(); v[:,2]=(v[:,2]+SZ/2)*KK[SI]; meshset(sl,v,np.arange(len(v)).reshape(-1,4),SC_); sle.inputs[1].default_value=7*ease((t-5.6)/1.4)
             E_=CUT+1.6; c=V((kf(t,(0,0),(2.2,0),(5.4,-30),(E_,40)),kf(t,(0,-23),(2.2,-70),(5.4,-190),(E_,820)),kf(t,(0,5.4),(2.2,46),(5.4,170),(E_,40)))); l=V((kf(t,(0,0),(5.4,0),(E_,40)),kf(t,(0,0),(2.2,90),(5.4,360),(E_,1700)),kf(t,(0,4.6),(2.2,0),(5.4,0),(E_,200)))); look(c+handshake(t,.3*ease(t/3),1.2),l,kf(t,(0,40),(2.2,26),(E_,22)),None)
         else:
-            moon.data.energy=0; mo2.data.energy=0
+            moon.data.energy=0; mo2.data.energy=0; rim.data.energy=2600
             for q,*_ in MO: q.hide_render=True
             if t<HIT: u=t-CUT; st.data.energy=0; c=V((-13.5+u*.75,-25+u*.35,6.6-u*.06)); l=V((0,0,4.6)); look(c+handshake(t,.05,1.2),l,44,(c-l).length,3.6)
-            else: v_=t-HIT; st.data.energy=5200*(v_<2.6); st.location.x=22-44*ease(v_/2.4); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler(); c=V((10.5-v_*.55,-18.5-v_*.3,3.4+v_*.07)); l=V((.6,0,4.8)); look(c+handshake(t,.04,1.2),l,50,(c-l).length,3.6)
+            else: v_=t-HIT; st.data.energy=5200*(v_<2.6); st.location.x=22-44*ease(v_/2.4); st.rotation_euler=(V(st.location)-V((st.location.x*.45,0,8))).to_track_quat('Z','Y').to_euler(); c=V((13-v_*.75,-27-v_*.3,4.4+v_*.06)); l=V((0,0,4.6)); look(c+handshake(t,.04,1.2),l,44,(c-l).length,3.6)
 if PART=='Y5':        # what this is not: three words in metal, and a red line through each as it is said
     tt=mat('tt',(.24,.25,.27),.24,1); T=tt.node_tree; nz=T.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3; nz.inputs['Detail'].default_value=8; mp_=T.nodes.new('ShaderNodeMapping'); mp_.inputs['Scale'].default_value=(.4,9,9); tc=T.nodes.new('ShaderNodeTexCoord'); T.links.new(tc.outputs['Object'],mp_.inputs[0]); T.links.new(mp_.outputs[0],nz.inputs[0]); mr=T.nodes.new('ShaderNodeMapRange'); mr.inputs[3].default_value=.16; mr.inputs[4].default_value=.38; T.links.new(nz.outputs[0],mr.inputs[0]); T.links.new(mr.outputs[0],P_(tt).inputs['Roughness'])
     WD=[]; rm=emi('strike',(1,.07,.03),0)
     for i,(w_,x) in enumerate((('RENDER',-58),('TRAILER',0),('CONCEPT',60))):
         o=text3(w_,9.4,2.6,tt,.14); o.data.space_character=1.08; o.location=(x,0,.05); bpy.context.view_layer.update(); wd=o.dimensions.x
-        bar=box('bar%d'%i,1,.5,.62,(0,0,0),rm,.1); bar.location=(x-wd/2-2.5,-2.0,3.55); kl=light('k%d'%i,'AREA',(.86,.92,1),0,7,(x-6,-30,24),(x,0,4),38); tl=light('tl%d'%i,'AREA',(.7,.8,1),0,5,(x,-5,30),(x,0,3),44); rl=light('r%d'%i,'AREA',(.3,.5,1),0,60,(x+10,34,24),(x,0,4),12); wl=light('w%d'%i,'AREA',(1,.7,.45),0,30,(x+34,16,10),(x,0,5),8); rd=light('rd%d'%i,'AREA',(1,.08,.03),0,3,(x,-9,3.6),(x,0,3.6),wd+6); WD.append((o,bar,wd,x,kl,tl,rl,wl,rd))
+        bar=box('bar%d'%i,1,.5,.62,(0,0,0),rm,.1); bar.location=(x-wd/2-2.5,-2.0,3.55); kl=light('k%d'%i,'AREA',(.86,.92,1),0,7,(x-6,-30,24),(x,0,4),38); tl=light('tl%d'%i,'AREA',(.7,.8,1),0,5,(x,-5,30),(x,0,3),44); rl=light('r%d'%i,'AREA',(.3,.5,1),0,60,(x+10,34,24),(x,0,4),12); wl=light('w%d'%i,'AREA',(1,.7,.45),0,30,(x+34,16,10),(x,0,5),8); rd=light('rd%d'%i,'AREA',(1,.08,.03),0,3,(x,-9,3.6),(x,0,3.6),wd+6); WD.append((o,bar,wd,x,kl,tl,rl,wl,rd)); [only(q_,[o]) for q_ in(kl,rl,wl)]
     TT=list(T5)+[D5]
     def step(f,t):
         cur=-1 if t<TT[0] else 0 if t<TT[1] else 1 if t<TT[2] else 2
         for i,(o,bar,wd,x,kl,tl,rl,wl,rd) in enumerate(WD):
             see=cur<0 or cur==i; o.hide_render=not see; u=t-TT[i]; s_=ease((u-.16)/.2) if cur==i else 0; bar.hide_render=not(see and s_>0); bar.scale=(max(.001,(wd+5)*s_),1,1); bar.location.x=x-wd/2-2.5+(wd+5)*s_/2
-            if cur<0: kl.data.energy=1500*ease((t-.3)/1.6); tl.data.energy=600*ease((t-.3)/1.6); rl.data.energy=52000*ease(t/.8); wl.data.energy=0; rd.data.energy=0
+            if cur<0: kl.data.energy=2600*ease((t-.3)/1.8); tl.data.energy=900*ease((t-.2)/1.4); rl.data.energy=70000*ease(t/.7); wl.data.energy=9000*ease((t-.4)/1.4); rd.data.energy=0
             elif cur==i: dm=1-.72*ease((u-.3)/.35); kl.data.energy=42000*dm; tl.data.energy=5000*dm; rl.data.energy=60000; wl.data.energy=16000*dm; rd.data.energy=2600*s_*(1+.2*math.sin(t*31))
             else: kl.data.energy=tl.data.energy=rl.data.energy=wl.data.energy=rd.data.energy=0
         P_(rm).inputs['Emission Strength'].default_value=30
-        if cur<0: c=V((kf(t,(0,-98),(TT[0],-88)),kf(t,(0,-74),(TT[0],-66)),kf(t,(0,7.5),(TT[0],6.2)))); l=V((-6,0,4.2)); look(c+handshake(t,.08,1.2),l,24,None)
+        if cur<0: c=V((-104+t*4.2,-40+t*1.4,3.8-t*.12)); l=V((-14,0,4.2)); look(c+handshake(t,.08,1.2),l,40,48,2.8)
         else:
             x=WD[cur][3]; u=t-TT[cur]; A_=((x-17,-43,2.0),(x+3,-50,6.4),(x+19,-41,1.8))[cur]; l=V((x,0,(3.9,3.5,3.9)[cur])); c=V(A_); c=c+(l-c)*(.05*u+.03*ease(u/.25)); look(c+handshake(t,.1,2.0),l,(30,36,29)[cur],(c-l).length,5.6)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
