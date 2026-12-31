@@ -1,0 +1,40 @@
+DONE Y6 66 59.0 s
+Time: 00:59.88 (Saving: 00:00.07)
+DONE Y6 67 59.9 s
+Time: 01:00.77 (Saving: 00:00.07)
+DONE Y6 68 60.8 s
+Time: 01:01.57 (Saving: 00:00.07)
+DONE Y6 69 61.6 s
+Time: 01:01.24 (Saving: 00:00.07)
+DONE Y6 70 61.2 s
+Time: 01:01.59 (Saving: 00:00.07)
+DONE Y6 71 61.6 s
+Time: 01:02.20 (Saving: 00:00.07)
+DONE Y6 72 62.2 s
+Time: 01:02.98 (Saving: 00:00.07)
+DONE Y6 73 63.0 s
+Time: 01:03.05 (Saving: 00:00.07)
+DONE Y6 74 63.1 s
+Time: 01:01.93 (Saving: 00:00.07)
+DONE Y6 75 61.9 s
+Time: 01:02.21 (Saving: 00:00.07)
+DONE Y6 76 62.2 s
+Time: 01:02.22 (Saving: 00:00.07)
+DONE Y6 77 62.2 s
+Time: 01:01.19 (Saving: 00:00.07)
+DONE Y6 78 61.2 s
+Time: 01:01.20 (Saving: 00:00.07)
+DONE Y6 79 61.2 s
+Time: 01:01.50 (Saving: 00:00.08)
+DONE Y6 80 61.5 s
+Time: 01:01.41 (Saving: 00:00.07)
+DONE Y6 81 61.4 s
+Time: 01:00.22 (Saving: 00:00.07)
+DONE Y6 82 60.2 s
+Time: 00:59.00 (Saving: 00:00.07)
+DONE Y6 83 59.0 s
+Time: 00:58.94 (Saving: 00:00.07)
+DONE Y6 84 58.9 s
+Time: 00:59.00 (Saving: 00:00.07)
+DONE Y6 85 59.0 s
+Blender quit
