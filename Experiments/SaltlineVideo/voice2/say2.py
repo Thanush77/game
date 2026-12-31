@@ -33,7 +33,7 @@ else:
     except Exception as e: dnsmos = None; print('no listening model:', e)
     for f in sorted(glob.glob(os.path.join(out, '*.flac'))):
         b = os.path.basename(f)[:-5]; line = b.rsplit('-', 1)[1]; x, sr = sf.read(f); r = dict(voice=b.rsplit('-', 1)[0], line=line, text=tx[line], file=b + '.flac', sec=round(len(x) / sr, 3))
-        r['heard'] = ' '.join(s.text.strip() for s in w.transcribe(f, beam_size=3)[0])
+        sg = list(w.transcribe(f, beam_size=3, word_timestamps=True)[0]); r['heard'] = ' '.join(s.text.strip() for s in sg); r['words'] = [[x.word.strip(), round(float(x.start), 3), round(float(x.end), 3)] for s in sg for x in (s.words or [])]          # when each word is said: the Shorts' captions follow the voice word by word
         if dnsmos:
             try:
                 y = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], capture_output=True).stdout, np.float32); y = y / max(1e-6, np.abs(y).max()) * .9
