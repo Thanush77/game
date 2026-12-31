@@ -1,9 +1,10 @@
 # The video's explaining pictures, path traced: blender -b --python explain.py -- SCREENS OUT PART first,count,step W H SPP ; parts: X1 (heat), X2 (the front gives up), X3 (a world comes together), X4 (storage), X5 (two phones, one road), X6 (along the twenty minutes), X7 (the name), X8 (the next game's name)
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
+T3=(8.07,10.9,12.35); D3=14.67; T4=(9.8,17.2); D4=24.6; T5=(2.51,3.22,4.01); D5=5.13          # cut 8: the moments inside the new scenes, from the voice and the music
 A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
-SC=sorted(glob.glob(A+'/*.jpg')); T3=(7.1,10.3,12.2); D3=14.4; T4=(11.8,19.2); D4=27.6; T5=(2.3,3.1,3.9); D5=5.3; BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
+SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
 def kf(t,*K):
     if t<=K[0][0]: return K[0][1]
@@ -490,15 +491,15 @@ if PART=='Y3':        # what it costs: big machines pour a game into the phone; 
         col=lerp3((.10,.42,1.0),(1,.24,.03),h); P_(hm).inputs['Emission Color'].default_value=(*col,1); P_(hm).inputs['Emission Strength'].default_value=3*dark*(1-h)+(10+22*w2)*h
         hl.data.color=col; hl.data.energy=800*dark*(1-h)+9000*w2; hb.data.energy=30000*w2; red.data.energy=26000*h*(1+.12*math.sin(t*17)); key.data.energy=7000*dark*(1-.75*h); rim.data.energy=12000*dark*(1-.6*h); bk.data.energy=90000*dark*(1-h)
         smoke(sm,t,-1,-.6,6.5,4.5,.22*h*ease((t-SL-.2)/.8),10,2.3,3.8)
-        lv=5*(1-ease((t-BA)/2.0))*.96+.04      # the battery's charge, in cells
+        lv=5*(1-ease((t-BA)/1.4))*.96+.04      # the battery's charge, in cells
         for i,(q,cm) in enumerate(CL):
             k=min(1,max(0,lv-i)); low=lv<1.3; cc=(1,.12,.05) if low else lerp3((1,.5,.08),(.2,1,.4),min(1,lv/4)); P_(cm).inputs['Emission Color'].default_value=(*cc,1); P_(cm).inputs['Emission Strength'].default_value=6*k*ease((t-BA+1.6)/.5)*((.55+.45*math.sin(t*22)) if low and i==0 else 1)
         bl.data.color=(1,.12,.05) if lv<1.3 else (.2,1,.4); bl.data.energy=5000*ease((t-BA+1.6)/.5)*min(1,lv/2+.3)
         pu=ease((t-PE+.3)/2.1); lc_.bevel_factor_end=max(.0001,pu); lc=lerp3((.6,.8,1),(1,.14,.05),ease((pu-.35)/.4)); P_(lnm).inputs['Emission Color'].default_value=(*lc,1); P_(gm).inputs['Emission Strength'].default_value=.8*ease((t-PE+1.0)/.6)
         i_=pu*(len(PL)-1); j=int(min(i_,len(PL)-2)); hp=V(PL[j]).lerp(V(PL[j+1]),i_-j); hd.location=hp+V((0,-2,.3)); hd.data.color=lc; hd.data.energy=4000 if 0<pu<1 else 1500*(pu>=1)
         a,b_,c2,d_,e_=SL-.3,SL+1.5,BA-.1,BA+1.0,PE+.1
-        c=V((kf(t,(0,-34),(a-3.2,-8),(a,1.5),(b_,5),(c2,13),(d_,27),(e_,36),(e_+1.1,60),(14.4,70)),kf(t,(0,-46),(a-3.2,-30),(a,-15),(b_,-29),(c2,-32),(d_,-30),(e_,-33),(e_+1.1,-40),(14.4,-42)),kf(t,(0,26),(a-3.2,8),(a,5.6),(b_,8),(c2,8.5),(d_,7),(e_,8),(e_+1.1,9),(14.4,9))))
-        l=V((kf(t,(0,-18),(a-3.2,0),(a,-1.2),(b_,1),(c2,11),(d_,26),(e_,40),(e_+1.1,64),(14.4,70)),kf(t,(0,40),(a-3.2,2),(a,0),(e_+1.1,3),(14.4,3)),kf(t,(0,12),(a-3.2,6),(a,5.0),(b_,5.2),(c2,5.6),(d_,6),(e_,6.5),(e_+1.1,7),(14.4,6.4))))
+        c=V((kf(t,(0,-34),(a-3.2,-8),(a,1.5),(b_,5),(c2,13),(d_,27),(e_,36),(e_+1.1,60),(D3,70)),kf(t,(0,-46),(a-3.2,-30),(a,-15),(b_,-29),(c2,-32),(d_,-30),(e_,-33),(e_+1.1,-40),(D3,-42)),kf(t,(0,26),(a-3.2,8),(a,5.6),(b_,8),(c2,8.5),(d_,7),(e_,8),(e_+1.1,9),(D3,9))))
+        l=V((kf(t,(0,-18),(a-3.2,0),(a,-1.2),(b_,1),(c2,11),(d_,26),(e_,40),(e_+1.1,64),(D3,70)),kf(t,(0,40),(a-3.2,2),(a,0),(e_+1.1,3),(D3,3)),kf(t,(0,12),(a-3.2,6),(a,5.0),(b_,5.2),(c2,5.6),(d_,6),(e_,6.5),(e_+1.1,7),(D3,6.4))))
         look(c+handshake(t,.05+.5*math.exp(-max(0,t-SL)*2.2)*(t>=SL),1.4 if t<SL else 6),l,34,(c-l).length,3.2)
 if PART=='Y4':        # something far greater: from the phone, streets of light run out to mountains; great machines stand up among them; then it all goes back into the phone
     e,m,t0=phone(); stand(e,(0,0,4.6),0,-3)
@@ -540,14 +541,14 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
     def step(f,t):
         setimg(t0,f+200); P_(m).inputs['Emission Strength'].default_value=1.35
         if t<CUT+1.0:
-            R=kf(t,(.5,0),(2.4,150),(6.0,1900)) if t<CUT else 330*(1-ease((t-CUT)/.85)); b=np.clip((R-d0)/60,0,1)*(1+3.0*np.exp(-((R-d0)/45)**2)); meshset(mp,VV,FF,np.concatenate([tint*b[:,None],np.ones((n_,1))],1))
+            R=kf(t,(.3,0),(1.8,150),(4.8,1900)) if t<CUT else 330*(1-ease((t-CUT)/.85)); b=np.clip((R-d0)/60,0,1)*(1+3.0*np.exp(-((R-d0)/45)**2)); meshset(mp,VV,FF,np.concatenate([tint*b[:,None],np.ones((n_,1))],1))
         elif len(mp.data.polygons)>1: meshset(mp,np.array([(0,0,-9),(1,0,-9),(1,1,-9),(0,1,-9.)]),np.arange(4).reshape(-1,4),np.zeros((1,4)))
         far=t<CUT; ter.hide_render=tw.hide_render=so.hide_render=sl.hide_render=not far
         if far:
-            k4=ease((t-4.2)/1.8); P_(wm).inputs['Emission Strength'].default_value=5*k4; sk.inputs[1].default_value=1.6*ease((t-3.4)/2.4); moon.data.energy=3.2e7*ease((t-3)/3); mo2.data.energy=1.6e7*ease((t-5)/3); KK=[]
-            for i,(q,sz,x,y,sx,sy) in enumerate(MO): k=ease((t-6.1-i*.2)/1.3); KK.append(k); q.scale=(1,1,max(.001,k)); q.location.z=sz*k/2; q.hide_render=k<=0
-            KK=np.array(KK); v=SV.copy(); v[:,2]=(v[:,2]+SZ/2)*KK[SI]; meshset(sl,v,np.arange(len(v)).reshape(-1,4),SC_); sle.inputs[1].default_value=7*ease((t-6.6)/1.6)
-            c=V((kf(t,(0,0),(3.0,0),(6.4,-30),(CUT,40)),kf(t,(0,-23),(3.0,-70),(6.4,-190),(CUT,560)),kf(t,(0,5.4),(3.0,46),(6.4,170),(CUT,44)))); l=V((kf(t,(0,0),(6.4,0),(CUT,40)),kf(t,(0,0),(3.0,90),(6.4,360),(CUT,1500)),kf(t,(0,4.6),(3.0,0),(6.4,0),(CUT,190)))); look(c+handshake(t,.3*ease(t/3),1.2),l,kf(t,(0,40),(3.0,26),(CUT,22)),None)
+            k4=ease((t-3.0)/1.6); P_(wm).inputs['Emission Strength'].default_value=5*k4; sk.inputs[1].default_value=1.6*ease((t-2.4)/2.0); moon.data.energy=3.2e7*ease((t-2.2)/2.5); mo2.data.energy=1.6e7*ease((t-4)/2.5); KK=[]
+            for i,(q,sz,x,y,sx,sy) in enumerate(MO): k=ease((t-5.0-i*.17)/1.2); KK.append(k); q.scale=(1,1,max(.001,k)); q.location.z=sz*k/2; q.hide_render=k<=0
+            KK=np.array(KK); v=SV.copy(); v[:,2]=(v[:,2]+SZ/2)*KK[SI]; meshset(sl,v,np.arange(len(v)).reshape(-1,4),SC_); sle.inputs[1].default_value=7*ease((t-5.6)/1.4)
+            E_=CUT+1.6; c=V((kf(t,(0,0),(2.2,0),(5.4,-30),(E_,40)),kf(t,(0,-23),(2.2,-70),(5.4,-190),(E_,820)),kf(t,(0,5.4),(2.2,46),(5.4,170),(E_,40)))); l=V((kf(t,(0,0),(5.4,0),(E_,40)),kf(t,(0,0),(2.2,90),(5.4,360),(E_,1700)),kf(t,(0,4.6),(2.2,0),(5.4,0),(E_,200)))); look(c+handshake(t,.3*ease(t/3),1.2),l,kf(t,(0,40),(2.2,26),(E_,22)),None)
         else:
             moon.data.energy=0; mo2.data.energy=0
             for q,*_ in MO: q.hide_render=True
