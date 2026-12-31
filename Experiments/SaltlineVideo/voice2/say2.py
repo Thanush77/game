@@ -3,9 +3,11 @@
 # say2.py ref OUT REF        (Kokoro's room)      -> OUT/ref.wav, and every line in Kokoro's own reading (kk-REF-line.flac)
 # say2.py clone OUT REF SEED (Chatterbox's room)  -> cb-REF-SEED-line.flac
 # (31 Dec: Andrew found the reading flat. Seeds 1, 2 speak with more life (.72), seeds 3, 4 with much more (.9).)
+# (31 Dec, later: the six Shorts. lines.json now holds their lines, tag vs1; the film's lines are in lines-film.json. Seeds 3, 4 at .82: .9 added stray words.)
 # say2.py hear OUT REF SEED                       -> takes.json: what Whisper heard, and how natural a listening model finds each take
 import sys, json, os, numpy as np, soundfile as sf
 mode, out, ref = sys.argv[1:4]; os.makedirs(out, exist_ok=True); L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines.json')))['lines']
+if os.environ.get('CHUNK'): ci, cn = (int(v) for v in os.environ['CHUNK'].split('/')); L = L[ci::cn]          # the Shorts have many lines: each job speaks every cn-th one
 V = {'mo': ('a', {'am_michael': .55, 'am_onyx': .45}, .90), 'ge': ('b', {'bm_george': 1.0}, .92), 'fe': ('a', {'am_fenrir': .6, 'am_onyx': .4}, .90)}
 REFTEXT = 'For years, better graphics meant bigger machines. So we asked a different question. What if the device already in your pocket, was enough? This is the story of how we found out.'
 def trim(x, sr):
@@ -21,7 +23,7 @@ if mode == 'ref':
 elif mode == 'clone':
     import torch; from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device='cpu'); s = int(sys.argv[4]); R = os.path.join(out, 'ref.wav')
-    for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb-{ref}-{s}', i, m.generate(t, audio_prompt_path=R, exaggeration=(.72 if s < 3 else .9), cfg_weight=(.3 if s < 3 else .25), temperature=.7).numpy(), m.sr)
+    for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb-{ref}-{s}', i, m.generate(t, audio_prompt_path=R, exaggeration=(.72 if s < 3 else .82), cfg_weight=(.3 if s < 3 else .28), temperature=.7).numpy(), m.sr)
 else:
     import glob, subprocess
     from faster_whisper import WhisperModel
