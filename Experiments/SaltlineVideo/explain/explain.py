@@ -30,7 +30,7 @@ def scrmesh(n,w,h,r,m,parent,z):       # the glass that shows a picture: UV over
 def screenmat(n):
     m=mat(n,(.002,.002,.003),.06,0,(1,1,1),0,coat=0); T=m.node_tree; t=T.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(SC[0]); T.links.new(t.outputs[0],P_(m).inputs['Emission Color']); return m,t
 def glowscreen(t,m,k=1.6):       # cut 9: after the film's start no screen shows the game; a screen is a soft light and nothing else
-    n=256; im=bpy.data.images.get('glow') or bpy.data.images.new('glow',n,n//2); yy,xx=np.mgrid[0:n//2,0:n]; r_=np.hypot((xx-n/2)/(n/2),(yy-n/4)/(n/4)*.85); c_=np.exp(-(r_*1.55)**2)[...,None]; a_=np.array([.02,.09,.42]); px=np.concatenate([a_+(np.array([.86,.95,1.0])-a_)*c_,np.ones((n//2,n,1))],2)
+    n=256; im=bpy.data.images.get('glow') or bpy.data.images.new('glow',n,n//2); yy,xx=np.mgrid[0:n//2,0:n]; r_=np.hypot((xx-n/2)/(n/2),(yy-n/4)/(n/4)*.85); c_=np.exp(-(r_*1.9)**2)[...,None]; a_=np.array([.004,.022,.13]); px=np.concatenate([a_+(np.array([.80,.92,1.0])-a_)*c_,np.ones((n//2,n,1))],2)
     im.pixels.foreach_set(px.astype(np.float32).ravel()); im.update(); t.image=im; P_(m).inputs['Emission Strength'].default_value=k
 def setimg(t,i):
     im=bpy.data.images.load(SC[int(i)%len(SC)],check_existing=True); old=t.image; t.image=im
@@ -413,7 +413,7 @@ if PART=='Y1':        # one travelling shot past three results: the frames, the 
     n3=emi('n3',(.72,.87,1),0); a_=text3('Cooled down',2.6,.3,n3,.02,al='LEFT',fn='InterDisplay-Bold.otf'); a_.location=(XC+10.6,-1,5.2); n3b=emi('n3b',(.75,.85,1),0); b_=text3('while it was running',1.12,.03,n3b,0,al='LEFT',fn='InterDisplay-SemiBold.otf'); b_.location=(XC+10.8,-1,3.5)
     LA,LB,LC=2.8,6.6,10.4         # the three moments (seconds)
     def step(f,t):
-        P_(m).inputs['Emission Strength'].default_value=1.5*ease(t/.4)
+        P_(m).inputs['Emission Strength'].default_value=1.1*ease(t/.4)
         u=ease((t-LA+.4)/2.7); cv.bevel_factor_end=max(.0001,u); i=u*(len(P)-1); j=int(min(i,len(P)-2)); h=V(P[j]).lerp(V(P[j+1]),i-j); on=(0<u<1); head.location=h+V((0,-1.8,.3)); head.data.energy=2600 if on else 0
         ag=(t*1.7+sl)%1; back=(ag*9)[:,None]*np.array([[-1,0,0]]); pp=np.array(h)[None]+back+so*(.3+ag[:,None]*1.8); pp[:,2]=np.maximum(pp[:,2],.1); quads(sparks,np.where(on and u>.03,pp,-90.),.05*(1-ag)+.012,np.tile([[.35,.72,1.1]],(NS,1)))
         bright(n1,1.15*ease((t-LA-1.0)/.35)*(1+.8*math.exp(-max(0,t-LA-1.0)*4))); bright(n1b,1.0*ease((t-LA-1.5)/.5))
