@@ -1,0 +1,40 @@
+DONE Y4 5 50.6 s
+Time: 00:49.71 (Saving: 00:00.07)
+DONE Y4 6 49.7 s
+Time: 00:50.82 (Saving: 00:00.08)
+DONE Y4 7 50.8 s
+Time: 00:50.41 (Saving: 00:00.07)
+DONE Y4 8 50.4 s
+Time: 00:50.63 (Saving: 00:00.07)
+DONE Y4 9 50.6 s
+Time: 00:52.25 (Saving: 00:00.07)
+DONE Y4 10 52.3 s
+Time: 00:51.94 (Saving: 00:00.07)
+DONE Y4 11 52.0 s
+Time: 00:52.05 (Saving: 00:00.07)
+DONE Y4 12 52.1 s
+Time: 00:51.88 (Saving: 00:00.07)
+DONE Y4 13 51.9 s
+Time: 00:55.21 (Saving: 00:00.06)
+DONE Y4 14 55.2 s
+Time: 00:53.15 (Saving: 00:00.07)
+DONE Y4 15 53.2 s
+Time: 00:53.71 (Saving: 00:00.07)
+DONE Y4 16 53.7 s
+Time: 00:54.71 (Saving: 00:00.07)
+DONE Y4 17 54.7 s
+Time: 00:54.76 (Saving: 00:00.07)
+DONE Y4 18 54.8 s
+Time: 00:55.02 (Saving: 00:00.07)
+DONE Y4 19 55.0 s
+Time: 00:56.32 (Saving: 00:00.07)
+DONE Y4 20 56.3 s
+Time: 00:55.37 (Saving: 00:00.07)
+DONE Y4 21 55.4 s
+Time: 00:56.44 (Saving: 00:00.07)
+DONE Y4 22 56.4 s
+Time: 00:57.22 (Saving: 00:00.07)
+DONE Y4 23 57.2 s
+Time: 00:58.39 (Saving: 00:00.06)
+DONE Y4 24 58.4 s
+Blender quit
