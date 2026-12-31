@@ -546,7 +546,7 @@ if PART=='Y4':        # something far greater: from the phone, streets of light 
                 SV+=P4; SC_.append((*cc,1)); SP.append((i,sz))
     SV=np.array(SV,float); SC_=np.array(SC_); SI=np.repeat(np.array([p_[0] for p_ in SP]),4); SZ=np.repeat(np.array([p_[1] for p_ in SP],float),4)
     CUT,HIT=T4; ROAD=SEG[:,4]>1.0       # only the phone is left; the last blow of the music; the one road that is lit first
-    sb=light('sb','AREA',(.82,.9,1),0,60,(-30,60,9),(0,0,4.8),26); only(sb,[o_ for o_ in C.objects if o_.parent==e]+[e])          # a wide soft light that only the phone's back mirrors
+    sb=light('sb','AREA',(.82,.9,1),0,60,(-30,60,9),(0,0,4.8),26); ph_=[o_ for o_ in C.objects if o_.parent==e]+[e]; only(sb,ph_); only(rim,ph_); only(rim2,ph_)          # a wide soft light that only the phone's back mirrors
     def step(f,t):
         pre=t<PRE; tt=max(0,t-PRE)
         if t<CUT+1.0:
