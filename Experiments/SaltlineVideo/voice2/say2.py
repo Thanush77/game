@@ -2,6 +2,7 @@
 # takes its sound from that text and speaks the film's lines with more life. No real person's voice is copied.
 # say2.py ref OUT REF        (Kokoro's room)      -> OUT/ref.wav, and every line in Kokoro's own reading (kk-REF-line.flac)
 # say2.py clone OUT REF SEED (Chatterbox's room)  -> cb-REF-SEED-line.flac
+# (31 Dec: Andrew found the reading flat. Seeds 1, 2 speak with more life (.72), seeds 3, 4 with much more (.9).)
 # say2.py hear OUT REF SEED                       -> takes.json: what Whisper heard, and how natural a listening model finds each take
 import sys, json, os, numpy as np, soundfile as sf
 mode, out, ref = sys.argv[1:4]; os.makedirs(out, exist_ok=True); L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines.json')))['lines']
@@ -20,7 +21,7 @@ if mode == 'ref':
 elif mode == 'clone':
     import torch; from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device='cpu'); s = int(sys.argv[4]); R = os.path.join(out, 'ref.wav')
-    for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb-{ref}-{s}', i, m.generate(t, audio_prompt_path=R, exaggeration=.5, cfg_weight=.3, temperature=.6).numpy(), m.sr)
+    for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb-{ref}-{s}', i, m.generate(t, audio_prompt_path=R, exaggeration=(.72 if s < 3 else .9), cfg_weight=(.3 if s < 3 else .25), temperature=.7).numpy(), m.sr)
 else:
     import glob, subprocess
     from faster_whisper import WhisperModel
