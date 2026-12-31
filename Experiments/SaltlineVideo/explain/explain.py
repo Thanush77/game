@@ -568,11 +568,11 @@ if PART=='Y5':        # what this is not: three words in metal, and a red line t
         cur=-1 if t<TT[0] else 0 if t<TT[1] else 1 if t<TT[2] else 2
         for i,(o,bar,wd,x,kl,tl,rl,wl,rd) in enumerate(WD):
             see=cur<0 or cur==i; o.hide_render=not see; u=t-TT[i]; s_=ease((u-.16)/.2) if cur==i else 0; bar.hide_render=not(see and s_>0); bar.scale=(max(.001,(wd+5)*s_),1,1); bar.location.x=x-wd/2-2.5+(wd+5)*s_/2
-            if cur<0: kl.data.energy=2600*ease((t-.3)/1.8); tl.data.energy=900*ease((t-.2)/1.4); rl.data.energy=70000*ease(t/.7); wl.data.energy=9000*ease((t-.4)/1.4); rd.data.energy=0
+            if cur<0: kl.data.energy=11000*ease((t-.15)/1.7); tl.data.energy=1500*ease((t-.2)/1.4); rl.data.energy=80000*ease(t/.6); wl.data.energy=12000*ease((t-.3)/1.4); rd.data.energy=0
             elif cur==i: dm=1-.72*ease((u-.3)/.35); kl.data.energy=42000*dm; tl.data.energy=5000*dm; rl.data.energy=60000; wl.data.energy=16000*dm; rd.data.energy=2600*s_*(1+.2*math.sin(t*31))
             else: kl.data.energy=tl.data.energy=rl.data.energy=wl.data.energy=rd.data.energy=0
         P_(rm).inputs['Emission Strength'].default_value=30
-        if cur<0: c=V((-104+t*4.2,-40+t*1.4,3.8-t*.12)); l=V((-14,0,4.2)); look(c+handshake(t,.08,1.2),l,40,48,2.8)
+        if cur<0: c=V((-114+t*4.6,-47+t*1.9,4.4-t*.2)); l=V((-40,0,4.2)); look(c+handshake(t,.08,1.2),l,32,78,4.0)
         else:
             x=WD[cur][3]; u=t-TT[cur]; A_=((x-17,-43,2.0),(x+3,-50,6.4),(x+19,-41,1.8))[cur]; l=V((x,0,(3.9,3.5,3.9)[cur])); c=V(A_); c=c+(l-c)*(.05*u+.03*ease(u/.25)); look(c+handshake(t,.1,2.0),l,(30,36,29)[cur],(c-l).length,5.6)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
