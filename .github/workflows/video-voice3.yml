@@ -7,10 +7,19 @@ on:
 permissions:
   contents: write
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineVideo/voice3 }
+      - id: p
+        run: python3 -c "import json;print('m='+json.dumps(open('Experiments/SaltlineVideo/voice3/JOBS').read().split()))" >> $GITHUB_OUTPUT
   say:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { job: [kokoro, cb1, cb2, cb3, orph] } }
+    strategy: { fail-fast: false, matrix: { job: '${{ fromJson(needs.plan.outputs.m) }}' } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: Experiments/SaltlineVideo }

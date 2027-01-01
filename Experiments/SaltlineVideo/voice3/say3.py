@@ -34,14 +34,15 @@ elif mode == 'orph':
             try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
             except Exception as e: print('orpheus failed', v, i, str(e)[:200])
 else:
-    import glob, torch
+    import glob, torch, torchaudio
     from faster_whisper import WhisperModel
     w = WhisperModel('small.en', device='cpu', compute_type='int8'); T = []; tx = dict(L)
     try: um = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True)
     except Exception as e: um = None; print('no UTMOS:', str(e)[:200])
     for f in sorted(glob.glob(os.path.join(out, '*.flac'))):
         b = os.path.basename(f)[:-5]; line = b.rsplit('-', 1)[1]; x, sr = sf.read(f, dtype='float32'); r = dict(voice=b.rsplit('-', 1)[0], line=line, text=tx[line], file=b + '.flac', sec=round(len(x) / sr, 3))
-        sg = list(w.transcribe(f, beam_size=3, word_timestamps=True)[0]); r['heard'] = ' '.join(s.text.strip() for s in sg); r['words'] = [[q.word.strip(), round(float(q.start), 3), round(float(q.end), 3)] for s in sg for q in (s.words or [])]
+        x = x.reshape(-1) if x.ndim == 1 else x.mean(1); y = torchaudio.functional.resample(torch.from_numpy(x), sr, 16000).numpy()          # read here, not by Whisper's own file reader (it failed beside Kokoro)
+        sg = list(w.transcribe(y, beam_size=3, word_timestamps=True)[0]); r['heard'] = ' '.join(s.text.strip() for s in sg); r['words'] = [[q.word.strip(), round(float(q.start), 3), round(float(q.end), 3)] for s in sg for q in (s.words or [])]
         if um is not None:
             try:
                 with torch.no_grad(): r['utmos'] = round(float(um(torch.from_numpy(x.reshape(-1)).unsqueeze(0), sr)), 3)
