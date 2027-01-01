@@ -1,0 +1,40 @@
+DONE K3 62 40.4 s
+Time: 00:39.13 (Saving: 00:00.05)
+DONE K3 63 39.1 s
+Time: 00:39.54 (Saving: 00:00.05)
+DONE K3 64 39.6 s
+Time: 00:38.84 (Saving: 00:00.06)
+DONE K3 65 38.9 s
+Time: 00:39.25 (Saving: 00:00.05)
+DONE K3 66 39.3 s
+Time: 00:38.32 (Saving: 00:00.05)
+DONE K3 67 38.3 s
+Time: 00:38.80 (Saving: 00:00.05)
+DONE K3 68 38.8 s
+Time: 00:39.07 (Saving: 00:00.05)
+DONE K3 69 39.1 s
+Time: 00:38.70 (Saving: 00:00.05)
+DONE K3 70 38.7 s
+Time: 00:37.63 (Saving: 00:00.05)
+DONE K3 71 37.6 s
+Time: 00:37.78 (Saving: 00:00.05)
+DONE K3 72 37.8 s
+Time: 00:36.37 (Saving: 00:00.06)
+DONE K3 73 36.4 s
+Time: 00:39.17 (Saving: 00:00.06)
+DONE K3 74 39.2 s
+Time: 00:38.19 (Saving: 00:00.05)
+DONE K3 75 38.2 s
+Time: 00:38.63 (Saving: 00:00.05)
+DONE K3 76 38.6 s
+Time: 00:38.85 (Saving: 00:00.06)
+DONE K3 77 38.9 s
+Time: 00:39.68 (Saving: 00:00.06)
+DONE K3 78 39.7 s
+Time: 00:40.11 (Saving: 00:00.05)
+DONE K3 79 40.1 s
+Time: 00:39.82 (Saving: 00:00.06)
+DONE K3 80 39.8 s
+Time: 00:39.81 (Saving: 00:00.06)
+DONE K3 81 39.8 s
+Blender quit

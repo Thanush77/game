@@ -1,0 +1,40 @@
+DONE K6 54 88.5 s
+Time: 01:28.85 (Saving: 00:00.09)
+DONE K6 55 88.9 s
+Time: 01:28.61 (Saving: 00:00.09)
+DONE K6 56 88.6 s
+Time: 01:28.72 (Saving: 00:00.09)
+DONE K6 57 88.7 s
+Time: 01:28.67 (Saving: 00:00.09)
+DONE K6 58 88.7 s
+Time: 01:28.74 (Saving: 00:00.09)
+DONE K6 59 88.7 s
+Time: 01:28.55 (Saving: 00:00.09)
+DONE K6 60 88.6 s
+Time: 01:28.64 (Saving: 00:00.09)
+DONE K6 61 88.6 s
+Time: 01:28.53 (Saving: 00:00.09)
+DONE K6 62 88.5 s
+Time: 01:28.55 (Saving: 00:00.09)
+DONE K6 63 88.6 s
+Time: 01:28.49 (Saving: 00:00.09)
+DONE K6 64 88.5 s
+Time: 01:28.37 (Saving: 00:00.09)
+DONE K6 65 88.4 s
+Time: 01:28.62 (Saving: 00:00.09)
+DONE K6 66 88.6 s
+Time: 01:28.61 (Saving: 00:00.10)
+DONE K6 67 88.6 s
+Time: 01:28.81 (Saving: 00:00.09)
+DONE K6 68 88.8 s
+Time: 01:28.41 (Saving: 00:00.09)
+DONE K6 69 88.4 s
+Time: 01:28.66 (Saving: 00:00.09)
+DONE K6 70 88.7 s
+Time: 01:28.59 (Saving: 00:00.09)
+DONE K6 71 88.6 s
+Time: 01:28.56 (Saving: 00:00.09)
+DONE K6 72 88.6 s
+Time: 01:27.94 (Saving: 00:00.09)
+DONE K6 73 87.9 s
+Blender quit

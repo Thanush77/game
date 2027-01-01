@@ -1,0 +1,40 @@
+DONE K5 94 54.5 s
+Time: 00:54.52 (Saving: 00:00.07)
+DONE K5 95 54.5 s
+Time: 00:53.97 (Saving: 00:00.07)
+DONE K5 96 54.0 s
+Time: 00:53.46 (Saving: 00:00.07)
+DONE K5 97 53.5 s
+Time: 00:53.32 (Saving: 00:00.07)
+DONE K5 98 53.3 s
+Time: 00:53.43 (Saving: 00:00.07)
+DONE K5 99 53.4 s
+Time: 00:52.38 (Saving: 00:00.07)
+DONE K5 100 52.4 s
+Time: 00:52.13 (Saving: 00:00.07)
+DONE K5 101 52.1 s
+Time: 00:52.02 (Saving: 00:00.07)
+DONE K5 102 52.0 s
+Time: 00:51.72 (Saving: 00:00.07)
+DONE K5 103 51.7 s
+Time: 00:51.22 (Saving: 00:00.07)
+DONE K5 104 51.2 s
+Time: 00:51.58 (Saving: 00:00.07)
+DONE K5 105 51.6 s
+Time: 00:51.61 (Saving: 00:00.07)
+DONE K5 106 51.6 s
+Time: 00:51.60 (Saving: 00:00.07)
+DONE K5 107 51.6 s
+Time: 00:51.03 (Saving: 00:00.07)
+DONE K5 108 51.0 s
+Time: 00:51.32 (Saving: 00:00.07)
+DONE K5 109 51.3 s
+Time: 00:50.18 (Saving: 00:00.07)
+DONE K5 110 50.2 s
+Time: 00:50.72 (Saving: 00:00.07)
+DONE K5 111 50.7 s
+Time: 00:50.70 (Saving: 00:00.07)
+DONE K5 112 50.7 s
+Time: 00:50.71 (Saving: 00:00.07)
+DONE K5 113 50.7 s
+Blender quit

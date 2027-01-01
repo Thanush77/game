@@ -1,0 +1,40 @@
+DONE K4 90 71.9 s
+Time: 01:16.50 (Saving: 00:00.07)
+DONE K4 91 76.5 s
+Time: 01:16.85 (Saving: 00:00.07)
+DONE K4 92 76.9 s
+Time: 01:16.71 (Saving: 00:00.07)
+DONE K4 93 76.7 s
+Time: 01:06.26 (Saving: 00:00.07)
+DONE K4 94 66.3 s
+Time: 01:06.17 (Saving: 00:00.07)
+DONE K4 95 66.2 s
+Time: 01:06.16 (Saving: 00:00.07)
+DONE K4 96 66.2 s
+Time: 01:06.18 (Saving: 00:00.07)
+DONE K4 97 66.2 s
+Time: 01:06.12 (Saving: 00:00.07)
+DONE K4 98 66.1 s
+Time: 01:06.13 (Saving: 00:00.07)
+DONE K4 99 66.1 s
+Time: 01:06.37 (Saving: 00:00.07)
+DONE K4 100 66.4 s
+Time: 01:06.29 (Saving: 00:00.07)
+DONE K4 101 66.3 s
+Time: 01:06.61 (Saving: 00:00.07)
+DONE K4 102 66.6 s
+Time: 01:06.78 (Saving: 00:00.07)
+DONE K4 103 66.8 s
+Time: 01:06.80 (Saving: 00:00.07)
+DONE K4 104 66.8 s
+Time: 01:07.44 (Saving: 00:00.07)
+DONE K4 105 67.5 s
+Time: 01:06.72 (Saving: 00:00.07)
+DONE K4 106 66.7 s
+Time: 01:06.93 (Saving: 00:00.07)
+DONE K4 107 66.9 s
+Time: 01:06.77 (Saving: 00:00.07)
+DONE K4 108 66.8 s
+Time: 01:06.88 (Saving: 00:00.07)
+DONE K4 109 66.9 s
+Blender quit

@@ -1,0 +1,40 @@
+DONE K2 68 50.9 s
+Time: 00:51.26 (Saving: 00:00.07)
+DONE K2 69 51.3 s
+Time: 00:51.77 (Saving: 00:00.07)
+DONE K2 70 51.8 s
+Time: 00:52.63 (Saving: 00:00.07)
+DONE K2 71 52.6 s
+Time: 00:53.15 (Saving: 00:00.07)
+DONE K2 72 53.2 s
+Time: 00:52.96 (Saving: 00:00.06)
+DONE K2 73 53.0 s
+Time: 00:53.56 (Saving: 00:00.07)
+DONE K2 74 53.6 s
+Time: 00:53.17 (Saving: 00:00.07)
+DONE K2 75 53.2 s
+Time: 00:53.16 (Saving: 00:00.07)
+DONE K2 76 53.2 s
+Time: 00:53.09 (Saving: 00:00.07)
+DONE K2 77 53.1 s
+Time: 00:52.81 (Saving: 00:00.07)
+DONE K2 78 52.8 s
+Time: 00:52.28 (Saving: 00:00.07)
+DONE K2 79 52.3 s
+Time: 00:52.46 (Saving: 00:00.07)
+DONE K2 80 52.5 s
+Time: 00:52.21 (Saving: 00:00.07)
+DONE K2 81 52.2 s
+Time: 00:52.34 (Saving: 00:00.07)
+DONE K2 82 52.3 s
+Time: 00:52.18 (Saving: 00:00.07)
+DONE K2 83 52.2 s
+Time: 00:52.38 (Saving: 00:00.07)
+DONE K2 84 52.4 s
+Time: 00:51.68 (Saving: 00:00.07)
+DONE K2 85 51.7 s
+Time: 00:51.62 (Saving: 00:00.07)
+DONE K2 86 51.6 s
+Time: 00:51.83 (Saving: 00:00.07)
+DONE K2 87 51.8 s
+Blender quit

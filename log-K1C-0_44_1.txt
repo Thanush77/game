@@ -1,0 +1,40 @@
+DONE K1C 24 83.1 s
+Time: 01:23.13 (Saving: 00:00.09)
+DONE K1C 25 83.1 s
+Time: 01:22.88 (Saving: 00:00.09)
+DONE K1C 26 82.9 s
+Time: 01:23.43 (Saving: 00:00.09)
+DONE K1C 27 83.4 s
+Time: 01:23.03 (Saving: 00:00.09)
+DONE K1C 28 83.0 s
+Time: 01:23.19 (Saving: 00:00.09)
+DONE K1C 29 83.2 s
+Time: 01:22.93 (Saving: 00:00.09)
+DONE K1C 30 82.9 s
+Time: 01:23.03 (Saving: 00:00.09)
+DONE K1C 31 83.0 s
+Time: 01:23.07 (Saving: 00:00.09)
+DONE K1C 32 83.1 s
+Time: 01:22.88 (Saving: 00:00.09)
+DONE K1C 33 82.9 s
+Time: 01:22.85 (Saving: 00:00.09)
+DONE K1C 34 82.9 s
+Time: 01:23.10 (Saving: 00:00.09)
+DONE K1C 35 83.1 s
+Time: 01:22.62 (Saving: 00:00.09)
+DONE K1C 36 82.6 s
+Time: 01:23.06 (Saving: 00:00.09)
+DONE K1C 37 83.1 s
+Time: 01:22.42 (Saving: 00:00.09)
+DONE K1C 38 82.4 s
+Time: 01:22.73 (Saving: 00:00.09)
+DONE K1C 39 82.7 s
+Time: 01:22.74 (Saving: 00:00.09)
+DONE K1C 40 82.7 s
+Time: 01:22.75 (Saving: 00:00.09)
+DONE K1C 41 82.8 s
+Time: 01:22.30 (Saving: 00:00.09)
+DONE K1C 42 82.3 s
+Time: 01:23.01 (Saving: 00:00.09)
+DONE K1C 43 83.0 s
+Blender quit
