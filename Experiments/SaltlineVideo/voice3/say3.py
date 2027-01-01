@@ -3,11 +3,13 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['h', "No console. No gaming PC. Just an iPhone!"], ['a', "And it ran this game at around a hundred and twenty frames a second!"],
-     ['c', "It barely broke a sweat! It used less than a quarter of its graphics power."],
-     ['d', "Twenty minutes later, the phone was cooler than when it started. Cooler!"], ['d2', "Twenty minutes later, the phone was cooler than when it started!"],
-     ['e', "And the game's files are designed to live in your own private cloud space. Not on your phone!"],
-     ['f', "So if you game on your phone, this one is for you!"], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 13:00: Andrew: more excitement in the voice and in the lines
+L = [['n1', "This is running on an iPhone."], ['n2', "But the picture isn't the interesting part. The interesting part is what you can't see."],
+     ['n3', "It ran at around a hundred and twenty frames a second, while using less than a quarter of the phone's graphics power."],
+     ['n4', "More than three quarters of it was never needed. It had room to spare."], ['n5', "And here's what I didn't expect."],
+     ['n6', "After twenty minutes of running, the phone was cooler than when it started."],
+     ['n7', "Even the game's files are designed to live in your own private cloud space, instead of filling up your phone."],
+     ['n8', "So this isn't really about one game."], ['n9', "It's about gaming on a phone without worrying about heat, performance or storage."],
+     ['n10', "If you game on your phone, this one is for you."], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 17:40: Andrew: about 60 seconds; the voice, the tone and the lines of the 28-second one were wrong. Calm and sure now, a person telling it, no shouting.
 if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
@@ -27,13 +29,13 @@ if mode == 'kokoro':
 elif mode == 'cb':
     import torch; from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device='cpu'); s = int(sys.argv[3])
-    for tag, ex, cfg in (('x', .8, .35), ('y', 1.0, .3)):          # more feeling in the reading than the usual .5
+    for tag, ex, cfg in (('n', .5, .5), ('m', .65, .45)):          # the usual calm reading, and one a little warmer (the excited ones were wrong)
         for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb_def{tag}{s}', i, m.generate(t, exaggeration=ex, cfg_weight=cfg, temperature=.7).numpy(), m.sr)
 elif mode == 'orph':
     from orpheus_cpp import OrpheusCpp
     o = OrpheusCpp(verbose=False, lang='en')
     for v in ([sys.argv[3]] if len(sys.argv) > 3 and sys.argv[3] != 'orph' else ['leo', 'dan', 'zac']):
-        for k in (1, 2, 3, 4, 5, 6):          # three readings of every line: this voice says a line differently each time, so the best one is picked after
+        for k in (1, 2):          # three readings of every line: this voice says a line differently each time, so the best one is picked after
             for i, t in L:
                 try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}{k}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
                 except Exception as e: print('orpheus failed', v, i, str(e)[:200])
