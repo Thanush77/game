@@ -2,7 +2,7 @@
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
 T3=(8.07,10.9,12.35); D3=14.67; PRE=68/30; T4=(362/30,584/30); D4=26.87; T5=(2.51,3.22,4.01); D5=5.13; D6=8.54          # cut 8: the moments inside the new scenes, from the voice and the music
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5,Y6=D6,TH=8.01/30,V1=4.8,V2=7.8,V3=4.8,V4=6.0,B1=3.6,B2=4.8,B3=5.8,B4=5.6,B5=6.4,B6=7.2,LA=1,LB=1,LC=1,K1A=1.3,K1B=1.3,K1C=2.4,K2=4.8,K3=5.8,K4=5.6,K5=6.4,K6=7.2)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5,Y6=D6,TH=8.01/30,V1=4.8,V2=7.8,V3=4.8,V4=6.0,B1=3.6,B2=4.8,B3=5.8,B4=5.6,B5=6.4,B6=7.2,LA=1,LB=1,LC=1,K1A=1.3,K1B=1.3,K1C=2.4,K2=4.8,K3=5.8,K4=5.6,K5=6.4,K6=7.2,K0=4.2,K7=4.5,K8=7.0,K9A=2.7,K9B=2.9)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -843,16 +843,17 @@ def cloudline(circles,base,o=(.3,.2),n=240):        # the outline of a cloud: th
         if dy<0: far=min(far,(base-o[1])/dy)
         out.append((o[0]+far*dx,o[1]+far*dy))
     return out
-if PART=='K1A':        # right up against the camera lenses on the phone's back; a strip of light goes across them
+TA_,TB_=(0,1.3) if PART in('K1A','K1B') else (-.6,NF/FPS+.6)          # the 60-second version holds these two close shots longer (K9A, K9B); there the movement is still going at both ends of the shot
+if PART in('K1A','K9A'):        # right up against the camera lenses on the phone's back; a strip of light goes across them
     e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); sw=light('sweep','AREA',(1,1,1),2400,12,(0,-14,16),(5.5,0,9),1.8)
     def step(f,t):
-        hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,180+kf(t,(0,-9),(1.3,5)),kf(t,(0,4),(1.3,-2)),0); sw.location=V((kf(t,(0,-5),(1.3,17)),-12,Pc.z+7)); sw.rotation_euler=(V(sw.location)-V((5.5,0,Pc.z))).to_track_quat('Z','Y').to_euler()
-        c=V((kf(t,(0,7.6),(1.3,5.2)),-kf(t,(0,17.5),(1.3,13.5)),Pc.z+kf(t,(0,1.8),(1.3,.3)))); look2(c,(5.7,0,Pc.z+.1),50,(c-V((5.7,-.6,Pc.z))).length,3.5)
-if PART=='K1B':        # along the titanium edge, close, the glass still dark; the warm light runs down it
+        hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,180+kf(t,(TA_,-9),(TB_,5)),kf(t,(TA_,4),(TB_,-2)),0); sw.location=V((kf(t,(TA_,-5),(TB_,17)),-12,Pc.z+7)); sw.rotation_euler=(V(sw.location)-V((5.5,0,Pc.z))).to_track_quat('Z','Y').to_euler()
+        c=V((kf(t,(TA_,7.6),(TB_,5.2)),-kf(t,(TA_,17.5),(TB_,13.5)),Pc.z+kf(t,(TA_,1.8),(TB_,.3)))); look2(c,(5.7,0,Pc.z+.1),50,(c-V((5.7,-.6,Pc.z))).length,3.5)
+if PART in('K1B','K9B'):        # along the titanium edge, close, the glass still dark; the warm light runs down it
     e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); R1.data.energy=30000; R1.data.size=44; light('soft','AREA',(1,1,1),1500,22,(-42,-13,7),(0,0,Pc.z+3),9)
     def step(f,t):
-        hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,kf(t,(0,-5),(1.3,3)),-8,0); R1.location=V((kf(t,(0,36),(1.3,-6)),30,26)); R1.rotation_euler=(V(R1.location)-V((0,0,Pc.z+3))).to_track_quat('Z','Y').to_euler()
-        c=V((kf(t,(0,13.8),(1.3,11.2)),-4.4,Pc.z+5.7)); look2(c,(kf(t,(0,1.8),(1.3,-.8)),-.3,Pc.z+3.9),50,(c-V((6.4,-.4,Pc.z+3.9))).length,2.8)
+        hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,kf(t,(TA_,-5),(TB_,3)),-8,0); R1.location=V((kf(t,(TA_,36),(TB_,-6)),30,26)); R1.rotation_euler=(V(R1.location)-V((0,0,Pc.z+3))).to_track_quat('Z','Y').to_euler()
+        c=V((kf(t,(TA_,13.8),(TB_,11.2)),-4.4,Pc.z+5.7)); look2(c,(kf(t,(TA_,1.8),(TB_,-.8)),-.3,Pc.z+3.9),50,(c-V((6.4,-.4,Pc.z+3.9))).length,2.8)
 if PART=='K1C':        # it turns to face us and its screen wakes with the game on it
     e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0))
     def step(f,t):
@@ -906,6 +907,34 @@ if PART=='K6':        # the phone comes toward you out of the dark, turning from
     def step(f,t):
         hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.25; up=ease((t-2.9)/.8); u=c01(t/1.5); k=1-(1-u)**3; P=V((5*(1-k),46*(1-k)+up*16,10.5+3*(1-k)+.35*math.sin(t*1.5)+up*6.4))
         stand(e,P,-8+188*(1-k)+kf(t,(1.5,0),(7.2,12)),3-10*(1-k),-6*(1-k)); K_.data.energy=9000*(1+.9*math.sin(math.pi*c01((t-TB)/.5))); d=kf(t,(0,46),(1.5,43),(7.2,41)); c=V((0,-d,12.0)); look2(c,(0,0,aim(10.5,d,PY)),50,(c-P).length,2.8)
+# the 60-second version (1 Jan, 19:55; Andrew: "I asked for a 60-second"): new scenes for the new lines, in the same black studio
+def glow2(t,m,k):        # the screen as plain light: white in the middle, falling away to the dark of the glass
+    n=256; im=bpy.data.images.get('glow2')
+    if im is None: im=bpy.data.images.new('glow2',n,n//2); yy,xx=np.mgrid[0:n//2,0:n]; r_=np.hypot((xx-n/2)/(n/2),(yy-n/4)/(n/4)*.85); c_=np.exp(-(r_*1.5)**2)[...,None]; a_=np.array([.05,.045,.04]); im.pixels.foreach_set(np.concatenate([a_+(np.array([1.0,.97,.92])-a_)*c_,np.ones((n//2,n,1))],2).astype(np.float32).ravel()); im.update()
+    t.image=im; P_(m).inputs['Emission Strength'].default_value=k
+if PART=='K0':        # the game, close along the screen; the camera comes back and round to the front, and it is a phone, alone in the dark
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.5))
+    def step(f,t):
+        hk(t0,'a',f,150); P_(m).inputs['Emission Strength'].default_value=1.25; stand(e,Pc+V((0,0,.25*math.sin(t*1.4))),kf(t,(0,4),(4.2,-6)),kf(t,(0,-2),(4.2,-5)),-2); K_.data.energy=9000*(1+.7*math.sin(math.pi*c01((t-2.6)/.7)))
+        a_=rad(kf(t,(-.5,-42),(1.2,-33),(3.0,5),(4.8,10))); d=kf(t,(-.5,23),(1.2,25),(3.0,45),(4.8,42)); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+kf(t,(0,2.6),(1.2,2.2),(3.0,2.6))))
+        look2(c,(kf(t,(0,1.2),(1.2,.8),(3.0,0)),0,aim(Pc.z,d,kf(t,(0,700),(3.0,740)))),50,(c-Pc).length,2.8)
+if PART=='K7':        # behind the phone, out of the dark, stand the machines such games are built for: three black towers, their lights coming on one after another
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.5)); tm=mat('twr',(.010,.011,.014),.20,0,coat=.6); TWR=[]; tl=light('twl','AREA',(.75,.85,1),0,60,(-70,20,70),(0,58,45),30)
+    for x,y,w_,dp,h_,t1,amb in ((-14,50,15,13,78,.9,0),(2,72,17,15,120,1.25,1),(15,44,13,12,58,1.6,0)):
+        box('tw',w_,dp,h_,(x,y,h_/2),tm,.35); sm_=emi('tws',lin(AMB) if amb else (1,1,1),0); s1=box('seam',.22,.1,h_-8,(x-w_/2+1.6,y-dp/2-.06,h_/2),sm_,0); box('seam2',w_-3.2,.1,.22,(x,y-dp/2-.06,7.0),sm_,0); TWR.append((sm_,s1,h_,t1))
+    def step(f,t):
+        hk(t0,'b',f,135); P_(m).inputs['Emission Strength'].default_value=1.25; stand(e,Pc+V((0,0,.25*math.sin(t*1.4))),kf(t,(-.5,7),(5.0,-6)),4,0); tl.data.energy=240000*ease((t-.7)/1.7)
+        for sm_,s1,h_,t1 in TWR: u=ease((t-t1)/.9); P_(sm_).inputs['Emission Strength'].default_value=7*min(1,u*4); s1.scale=(1,1,max(.0001,u)); s1.location.z=4+(h_-8)*u/2
+        d=kf(t,(-.5,48),(5.0,39)); c=V((kf(t,(-.5,-3),(5.0,3)),-d,kf(t,(-.5,7.8),(5.0,5.2)))); look2(c,(0,0,aim(Pc.z,d,860)),50,(c-Pc).length,4.0)
+if PART=='K8':        # the game leaves the screen and the screen is only light; then, far behind the phone, a line of warm light opens along the floor and a dawn comes up behind it
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,10.5)); TG=3.2; TH_=3.9; wall=[o_ for o_ in bpy.data.objects if o_.type=='MESH' and len(o_.data.materials) and o_.data.materials[0]==bg][0]; mp_=[n_ for n_ in bg.node_tree.nodes if n_.type=='VECT_MATH'][0]; bk_=[n_ for n_ in bg.node_tree.nodes if n_.type=='MATH' and n_.operation=='MULTIPLY'][0]
+    hz=box('hz',2,.9,.9,(0,262,.5),emi('hz',lin(AMB),16),0)
+    def step(f,t):
+        if t<TG: hk(t0,'a',f,150); P_(m).inputs['Emission Strength'].default_value=1.25*(1-ease((t-TG+.6)/.6))
+        else: glow2(t0,m,1.5*ease((t-TG)/.7))
+        stand(e,Pc+V((0,0,.3*math.sin(t*1.3))),kf(t,(-.5,-7),(7.5,6)),5,0); u=ease((t-TH_)/1.5); hz.scale=(max(.0001,150*u),1,1); g=ease((t-TH_-.2)/2.4)
+        wall.location=(0,300,26-24*g); mp_.inputs[1].default_value=(4000/(120+200*g),4000/(160-112*g),1); bk_.inputs[1].default_value=.30+.8*g; P_(bg).inputs['Emission Color'].default_value=(*lerp3((.55,.5,.48),(1,.52,.18),g),1); R1.data.energy=90000*(1+.8*g)
+        d=kf(t,(-.5,40),(7.5,64)); c=V((kf(t,(-.5,3),(7.5,-3)),-d,kf(t,(-.5,9),(7.5,5)))); look2(c,(0,0,aim(Pc.z,d,700)),50,(c-Pc).length,4.0)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 MB=PART[0] in 'BK'
