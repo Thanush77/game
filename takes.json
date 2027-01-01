@@ -1,0 +1,3460 @@
+[
+{
+"voice": "or_tara1",
+"line": "a",
+"text": "And it ran this game at around a hundred and twenty frames a second!",
+"file": "or_tara1-a.flac",
+"sec": 2.768,
+"heard": "and it ran this game at around 120 frames a second.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.24
+],
+[
+"ran",
+0.24,
+0.42
+],
+[
+"this",
+0.42,
+0.64
+],
+[
+"game",
+0.64,
+0.86
+],
+[
+"at",
+0.86,
+1.02
+],
+[
+"around",
+1.02,
+1.24
+],
+[
+"120",
+1.24,
+1.92
+],
+[
+"frames",
+1.92,
+2.2
+],
+[
+"a",
+2.2,
+2.42
+],
+[
+"second.",
+2.42,
+2.62
+]
+],
+"utmos": 3.845
+},
+{
+"voice": "or_tara1",
+"line": "c",
+"text": "It barely broke a sweat! It used less than a quarter of its graphics power.",
+"file": "or_tara1-c.flac",
+"sec": 5.516,
+"heard": "It barely broke a sweat. It used less than a quarter of its graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.2
+],
+[
+"barely",
+0.2,
+0.48
+],
+[
+"broke",
+0.48,
+0.8
+],
+[
+"a",
+0.8,
+0.96
+],
+[
+"sweat.",
+0.96,
+1.28
+],
+[
+"It",
+2.82,
+3.22
+],
+[
+"used",
+3.22,
+3.54
+],
+[
+"less",
+3.54,
+3.72
+],
+[
+"than",
+3.72,
+3.96
+],
+[
+"a",
+3.96,
+4.06
+],
+[
+"quarter",
+4.06,
+4.3
+],
+[
+"of",
+4.3,
+4.52
+],
+[
+"its",
+4.52,
+4.66
+],
+[
+"graphics",
+4.66,
+4.96
+],
+[
+"power.",
+4.96,
+5.3
+]
+],
+"utmos": 4.19
+},
+{
+"voice": "or_tara1",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started. Cooler!",
+"file": "or_tara1-d.flac",
+"sec": 5.234,
+"heard": "20 minutes later, the phone was cooler than when it started. Cooler.",
+"words": [
+[
+"20",
+0.0,
+0.28
+],
+[
+"minutes",
+0.28,
+0.5
+],
+[
+"later,",
+0.5,
+0.92
+],
+[
+"the",
+1.48,
+1.56
+],
+[
+"phone",
+1.56,
+1.84
+],
+[
+"was",
+1.84,
+2.12
+],
+[
+"cooler",
+2.12,
+2.44
+],
+[
+"than",
+2.44,
+2.72
+],
+[
+"when",
+2.72,
+2.86
+],
+[
+"it",
+2.86,
+2.98
+],
+[
+"started.",
+2.98,
+3.32
+],
+[
+"Cooler.",
+4.62,
+4.98
+]
+],
+"utmos": 4.219
+},
+{
+"voice": "or_tara1",
+"line": "d2",
+"text": "Twenty minutes later, the phone was cooler than when it started!",
+"file": "or_tara1-d2.flac",
+"sec": 3.122,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.5
+],
+[
+"later,",
+0.5,
+0.88
+],
+[
+"the",
+1.26,
+1.3
+],
+[
+"phone",
+1.3,
+1.52
+],
+[
+"was",
+1.52,
+1.72
+],
+[
+"cooler",
+1.72,
+2.04
+],
+[
+"than",
+2.04,
+2.32
+],
+[
+"when",
+2.32,
+2.44
+],
+[
+"it",
+2.44,
+2.56
+],
+[
+"started.",
+2.56,
+2.86
+]
+],
+"utmos": 4.18
+},
+{
+"voice": "or_tara1",
+"line": "e",
+"text": "And the game's files are designed to live in your own private cloud space. Not on your phone!",
+"file": "or_tara1-e.flac",
+"sec": 5.421,
+"heard": "And the game's files are designed to live in your own private cloud space. Not on your phone.",
+"words": [
+[
+"And",
+0.0,
+0.14
+],
+[
+"the",
+0.14,
+0.28
+],
+[
+"game's",
+0.28,
+0.64
+],
+[
+"files",
+0.64,
+0.92
+],
+[
+"are",
+0.92,
+1.16
+],
+[
+"designed",
+1.16,
+1.44
+],
+[
+"to",
+1.44,
+1.64
+],
+[
+"live",
+1.64,
+1.82
+],
+[
+"in",
+1.82,
+1.94
+],
+[
+"your",
+1.94,
+2.06
+],
+[
+"own",
+2.06,
+2.3
+],
+[
+"private",
+2.3,
+2.68
+],
+[
+"cloud",
+2.68,
+2.9
+],
+[
+"space.",
+2.9,
+3.36
+],
+[
+"Not",
+4.38,
+4.6
+],
+[
+"on",
+4.6,
+4.78
+],
+[
+"your",
+4.78,
+4.92
+],
+[
+"phone.",
+4.92,
+5.16
+]
+],
+"utmos": 3.519
+},
+{
+"voice": "or_tara1",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "or_tara1-end.flac",
+"sec": 3.359,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.36
+],
+[
+"video",
+0.36,
+0.82
+],
+[
+"and",
+0.82,
+1.3
+],
+[
+"the",
+1.3,
+1.44
+],
+[
+"hand",
+1.44,
+1.66
+],
+[
+"cam",
+1.66,
+1.98
+],
+[
+"are",
+1.98,
+2.2
+],
+[
+"both",
+2.2,
+2.4
+],
+[
+"on",
+2.4,
+2.6
+],
+[
+"my",
+2.6,
+2.78
+],
+[
+"channel.",
+2.78,
+3.04
+]
+],
+"utmos": 3.775
+},
+{
+"voice": "or_tara1",
+"line": "f",
+"text": "So if you game on your phone, this one is for you!",
+"file": "or_tara1-f.flac",
+"sec": 4.954,
+"heard": "Some of you game on your phone, this one is for you.",
+"words": [
+[
+"Some",
+0.0,
+0.2
+],
+[
+"of",
+0.2,
+0.34
+],
+[
+"you",
+0.34,
+0.48
+],
+[
+"game",
+0.48,
+0.78
+],
+[
+"on",
+0.78,
+1.0
+],
+[
+"your",
+1.0,
+1.14
+],
+[
+"phone,",
+1.14,
+1.46
+],
+[
+"this",
+2.54,
+3.9
+],
+[
+"one",
+3.9,
+4.12
+],
+[
+"is",
+4.12,
+4.24
+],
+[
+"for",
+4.24,
+4.42
+],
+[
+"you.",
+4.42,
+4.72
+]
+],
+"utmos": 3.35
+},
+{
+"voice": "or_tara1",
+"line": "h",
+"text": "No console. No gaming PC. Just an iPhone!",
+"file": "or_tara1-h.flac",
+"sec": 5.365,
+"heard": "No console, no gaming PC, just an iPhone.",
+"words": [
+[
+"No",
+0.0,
+0.2
+],
+[
+"console,",
+0.2,
+0.78
+],
+[
+"no",
+1.56,
+1.7
+],
+[
+"gaming",
+1.7,
+2.18
+],
+[
+"PC,",
+2.18,
+2.72
+],
+[
+"just",
+4.0,
+4.24
+],
+[
+"an",
+4.24,
+4.56
+],
+[
+"iPhone.",
+4.56,
+4.96
+]
+],
+"utmos": 4.089
+},
+{
+"voice": "or_tara2",
+"line": "a",
+"text": "And it ran this game at around a hundred and twenty frames a second!",
+"file": "or_tara2-a.flac",
+"sec": 3.436,
+"heard": "and it ran this game at around 120 frames a second.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.24
+],
+[
+"ran",
+0.24,
+0.46
+],
+[
+"this",
+0.46,
+0.74
+],
+[
+"game",
+0.74,
+0.94
+],
+[
+"at",
+0.94,
+1.14
+],
+[
+"around",
+1.14,
+1.36
+],
+[
+"120",
+1.36,
+2.3
+],
+[
+"frames",
+2.3,
+2.76
+],
+[
+"a",
+2.76,
+3.02
+],
+[
+"second.",
+3.02,
+3.26
+]
+],
+"utmos": 4.373
+},
+{
+"voice": "or_tara2",
+"line": "c",
+"text": "It barely broke a sweat! It used less than a quarter of its graphics power.",
+"file": "or_tara2-c.flac",
+"sec": 4.944,
+"heard": "It barely broke a sweat. It used less than a quarter of its graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.2
+],
+[
+"barely",
+0.2,
+0.6
+],
+[
+"broke",
+0.6,
+0.92
+],
+[
+"a",
+0.92,
+1.1
+],
+[
+"sweat.",
+1.1,
+1.46
+],
+[
+"It",
+2.48,
+2.6
+],
+[
+"used",
+2.6,
+2.92
+],
+[
+"less",
+2.92,
+3.16
+],
+[
+"than",
+3.16,
+3.42
+],
+[
+"a",
+3.42,
+3.48
+],
+[
+"quarter",
+3.48,
+3.66
+],
+[
+"of",
+3.66,
+3.86
+],
+[
+"its",
+3.86,
+4.0
+],
+[
+"graphics",
+4.0,
+4.32
+],
+[
+"power.",
+4.32,
+4.68
+]
+],
+"utmos": 3.989
+},
+{
+"voice": "or_tara2",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started. Cooler!",
+"file": "or_tara2-d.flac",
+"sec": 4.384,
+"heard": "Twenty minutes later, the foam was cooler than when it started. Cooler!",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.48
+],
+[
+"later,",
+0.48,
+0.8
+],
+[
+"the",
+1.0,
+1.02
+],
+[
+"foam",
+1.02,
+1.2
+],
+[
+"was",
+1.2,
+1.38
+],
+[
+"cooler",
+1.38,
+1.7
+],
+[
+"than",
+1.7,
+1.9
+],
+[
+"when",
+1.9,
+2.02
+],
+[
+"it",
+2.02,
+2.14
+],
+[
+"started.",
+2.14,
+2.46
+],
+[
+"Cooler!",
+3.68,
+4.12
+]
+],
+"utmos": 4.163
+},
+{
+"voice": "or_tara2",
+"line": "d2",
+"text": "Twenty minutes later, the phone was cooler than when it started!",
+"file": "or_tara2-d2.flac",
+"sec": 3.281,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.5
+],
+[
+"later,",
+0.5,
+0.88
+],
+[
+"the",
+1.3,
+1.34
+],
+[
+"phone",
+1.34,
+1.56
+],
+[
+"was",
+1.56,
+1.78
+],
+[
+"cooler",
+1.78,
+2.16
+],
+[
+"than",
+2.16,
+2.5
+],
+[
+"when",
+2.5,
+2.64
+],
+[
+"it",
+2.64,
+2.76
+],
+[
+"started.",
+2.76,
+3.08
+]
+],
+"utmos": 3.608
+},
+{
+"voice": "or_tara2",
+"line": "e",
+"text": "And the game's files are designed to live in your own private cloud space. Not on your phone!",
+"file": "or_tara2-e.flac",
+"sec": 5.571,
+"heard": "And the game's files are designed to live in your own private cloud space. Not on your phone.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"the",
+0.12,
+0.2
+],
+[
+"game's",
+0.2,
+0.48
+],
+[
+"files",
+0.48,
+0.76
+],
+[
+"are",
+0.76,
+1.04
+],
+[
+"designed",
+1.04,
+1.32
+],
+[
+"to",
+1.32,
+1.54
+],
+[
+"live",
+1.54,
+1.74
+],
+[
+"in",
+1.74,
+1.94
+],
+[
+"your",
+1.94,
+2.1
+],
+[
+"own",
+2.1,
+2.32
+],
+[
+"private",
+2.32,
+2.84
+],
+[
+"cloud",
+2.84,
+3.12
+],
+[
+"space.",
+3.12,
+3.56
+],
+[
+"Not",
+4.44,
+4.7
+],
+[
+"on",
+4.7,
+4.86
+],
+[
+"your",
+4.86,
+5.02
+],
+[
+"phone.",
+5.02,
+5.26
+]
+],
+"utmos": 4.198
+},
+{
+"voice": "or_tara2",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "or_tara2-end.flac",
+"sec": 3.133,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.34
+],
+[
+"video",
+0.34,
+0.72
+],
+[
+"and",
+0.72,
+1.18
+],
+[
+"the",
+1.18,
+1.3
+],
+[
+"hand",
+1.3,
+1.54
+],
+[
+"cam",
+1.54,
+1.88
+],
+[
+"are",
+1.88,
+2.2
+],
+[
+"both",
+2.2,
+2.36
+],
+[
+"on",
+2.36,
+2.5
+],
+[
+"my",
+2.5,
+2.64
+],
+[
+"channel.",
+2.64,
+2.88
+]
+],
+"utmos": 3.757
+},
+{
+"voice": "or_tara2",
+"line": "f",
+"text": "So if you game on your phone, this one is for you!",
+"file": "or_tara2-f.flac",
+"sec": 3.476,
+"heard": "So if you game on your phone, this one is for you.",
+"words": [
+[
+"So",
+0.0,
+0.2
+],
+[
+"if",
+0.2,
+0.34
+],
+[
+"you",
+0.34,
+0.52
+],
+[
+"game",
+0.52,
+0.72
+],
+[
+"on",
+0.72,
+0.94
+],
+[
+"your",
+0.94,
+1.12
+],
+[
+"phone,",
+1.12,
+1.44
+],
+[
+"this",
+2.06,
+2.32
+],
+[
+"one",
+2.32,
+2.52
+],
+[
+"is",
+2.52,
+2.74
+],
+[
+"for",
+2.74,
+2.92
+],
+[
+"you.",
+2.92,
+3.24
+]
+],
+"utmos": 4.146
+},
+{
+"voice": "or_tara2",
+"line": "h",
+"text": "No console. No gaming PC. Just an iPhone!",
+"file": "or_tara2-h.flac",
+"sec": 4.077,
+"heard": "No console, no gaming PC, just an iPhone.",
+"words": [
+[
+"No",
+0.0,
+0.32
+],
+[
+"console,",
+0.32,
+0.82
+],
+[
+"no",
+1.4,
+1.58
+],
+[
+"gaming",
+1.58,
+1.88
+],
+[
+"PC,",
+1.88,
+2.24
+],
+[
+"just",
+3.12,
+3.28
+],
+[
+"an",
+3.28,
+3.48
+],
+[
+"iPhone.",
+3.48,
+3.78
+]
+],
+"utmos": 4.386
+},
+{
+"voice": "or_tara3",
+"line": "a",
+"text": "And it ran this game at around a hundred and twenty frames a second!",
+"file": "or_tara3-a.flac",
+"sec": 3.364,
+"heard": "and it ran this game at around 120 frames a second.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.24
+],
+[
+"ran",
+0.24,
+0.42
+],
+[
+"this",
+0.42,
+0.66
+],
+[
+"game",
+0.66,
+0.88
+],
+[
+"at",
+0.88,
+1.04
+],
+[
+"around",
+1.04,
+1.3
+],
+[
+"120",
+1.3,
+2.18
+],
+[
+"frames",
+2.18,
+2.52
+],
+[
+"a",
+2.52,
+2.8
+],
+[
+"second.",
+2.8,
+3.1
+]
+],
+"utmos": 4.367
+},
+{
+"voice": "or_tara3",
+"line": "c",
+"text": "It barely broke a sweat! It used less than a quarter of its graphics power.",
+"file": "or_tara3-c.flac",
+"sec": 4.848,
+"heard": "It barely broke a sweat. It used less than a quarter of its graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.18
+],
+[
+"barely",
+0.18,
+0.58
+],
+[
+"broke",
+0.58,
+0.86
+],
+[
+"a",
+0.86,
+1.02
+],
+[
+"sweat.",
+1.02,
+1.38
+],
+[
+"It",
+2.22,
+2.42
+],
+[
+"used",
+2.42,
+2.74
+],
+[
+"less",
+2.74,
+2.98
+],
+[
+"than",
+2.98,
+3.24
+],
+[
+"a",
+3.24,
+3.34
+],
+[
+"quarter",
+3.34,
+3.58
+],
+[
+"of",
+3.58,
+3.8
+],
+[
+"its",
+3.8,
+3.92
+],
+[
+"graphics",
+3.92,
+4.26
+],
+[
+"power.",
+4.26,
+4.62
+]
+],
+"utmos": 3.931
+},
+{
+"voice": "or_tara3",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started. Cooler!",
+"file": "or_tara3-d.flac",
+"sec": 5.185,
+"heard": "Twenty minutes later, the phone was cooler than when it started. Cooler.",
+"words": [
+[
+"Twenty",
+0.0,
+0.3
+],
+[
+"minutes",
+0.3,
+0.56
+],
+[
+"later,",
+0.56,
+0.94
+],
+[
+"the",
+1.74,
+1.82
+],
+[
+"phone",
+1.82,
+2.14
+],
+[
+"was",
+2.14,
+2.42
+],
+[
+"cooler",
+2.42,
+2.72
+],
+[
+"than",
+2.72,
+2.96
+],
+[
+"when",
+2.96,
+3.1
+],
+[
+"it",
+3.1,
+3.22
+],
+[
+"started.",
+3.22,
+3.56
+],
+[
+"Cooler.",
+4.68,
+5.02
+]
+],
+"utmos": 4.333
+},
+{
+"voice": "or_tara3",
+"line": "d2",
+"text": "Twenty minutes later, the phone was cooler than when it started!",
+"file": "or_tara3-d2.flac",
+"sec": 3.164,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.28
+],
+[
+"minutes",
+0.28,
+0.62
+],
+[
+"later,",
+0.62,
+1.02
+],
+[
+"the",
+1.28,
+1.32
+],
+[
+"phone",
+1.32,
+1.58
+],
+[
+"was",
+1.58,
+1.84
+],
+[
+"cooler",
+1.84,
+2.14
+],
+[
+"than",
+2.14,
+2.4
+],
+[
+"when",
+2.4,
+2.56
+],
+[
+"it",
+2.56,
+2.68
+],
+[
+"started.",
+2.68,
+2.98
+]
+],
+"utmos": 4.203
+},
+{
+"voice": "or_tara3",
+"line": "e",
+"text": "And the game's files are designed to live in your own private cloud space. Not on your phone!",
+"file": "or_tara3-e.flac",
+"sec": 4.833,
+"heard": "And the game's files are designed to live in your own private cloud space, not on your phone.",
+"words": [
+[
+"And",
+0.0,
+0.14
+],
+[
+"the",
+0.14,
+0.22
+],
+[
+"game's",
+0.22,
+0.5
+],
+[
+"files",
+0.5,
+0.72
+],
+[
+"are",
+0.72,
+0.94
+],
+[
+"designed",
+0.94,
+1.26
+],
+[
+"to",
+1.26,
+1.44
+],
+[
+"live",
+1.44,
+1.6
+],
+[
+"in",
+1.6,
+1.72
+],
+[
+"your",
+1.72,
+1.84
+],
+[
+"own",
+1.84,
+2.06
+],
+[
+"private",
+2.06,
+2.46
+],
+[
+"cloud",
+2.46,
+2.7
+],
+[
+"space,",
+2.7,
+3.14
+],
+[
+"not",
+3.7,
+4.02
+],
+[
+"on",
+4.02,
+4.22
+],
+[
+"your",
+4.22,
+4.38
+],
+[
+"phone.",
+4.38,
+4.62
+]
+],
+"utmos": 3.915
+},
+{
+"voice": "or_tara3",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "or_tara3-end.flac",
+"sec": 2.859,
+"heard": "The full video and the handcam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.3
+],
+[
+"video",
+0.3,
+0.66
+],
+[
+"and",
+0.66,
+0.96
+],
+[
+"the",
+0.96,
+1.08
+],
+[
+"handcam",
+1.08,
+1.6
+],
+[
+"are",
+1.6,
+1.86
+],
+[
+"both",
+1.86,
+2.04
+],
+[
+"on",
+2.04,
+2.22
+],
+[
+"my",
+2.22,
+2.38
+],
+[
+"channel.",
+2.38,
+2.64
+]
+],
+"utmos": 3.863
+},
+{
+"voice": "or_tara3",
+"line": "f",
+"text": "So if you game on your phone, this one is for you!",
+"file": "or_tara3-f.flac",
+"sec": 2.975,
+"heard": "You game on your phone, this one is for you.",
+"words": [
+[
+"You",
+0.0,
+0.12
+],
+[
+"game",
+0.12,
+0.36
+],
+[
+"on",
+0.36,
+0.56
+],
+[
+"your",
+0.56,
+0.7
+],
+[
+"phone,",
+0.7,
+1.12
+],
+[
+"this",
+1.84,
+2.02
+],
+[
+"one",
+2.02,
+2.22
+],
+[
+"is",
+2.22,
+2.38
+],
+[
+"for",
+2.38,
+2.56
+],
+[
+"you.",
+2.56,
+2.78
+]
+],
+"utmos": 4.196
+},
+{
+"voice": "or_tara3",
+"line": "h",
+"text": "No console. No gaming PC. Just an iPhone!",
+"file": "or_tara3-h.flac",
+"sec": 4.584,
+"heard": "No console, no gaming PC, just an iPhone.",
+"words": [
+[
+"No",
+0.0,
+0.2
+],
+[
+"console,",
+0.2,
+0.66
+],
+[
+"no",
+1.38,
+1.52
+],
+[
+"gaming",
+1.52,
+1.84
+],
+[
+"PC,",
+1.84,
+2.3
+],
+[
+"just",
+3.52,
+3.66
+],
+[
+"an",
+3.66,
+3.82
+],
+[
+"iPhone.",
+3.82,
+4.24
+]
+],
+"utmos": 4.099
+},
+{
+"voice": "or_tara4",
+"line": "a",
+"text": "And it ran this game at around a hundred and twenty frames a second!",
+"file": "or_tara4-a.flac",
+"sec": 3.326,
+"heard": "And it ran this game at around 120 frames a second.",
+"words": [
+[
+"And",
+0.0,
+0.2
+],
+[
+"it",
+0.2,
+0.34
+],
+[
+"ran",
+0.34,
+0.58
+],
+[
+"this",
+0.58,
+0.82
+],
+[
+"game",
+0.82,
+1.04
+],
+[
+"at",
+1.04,
+1.26
+],
+[
+"around",
+1.26,
+1.5
+],
+[
+"120",
+1.5,
+2.2
+],
+[
+"frames",
+2.2,
+2.52
+],
+[
+"a",
+2.52,
+2.8
+],
+[
+"second.",
+2.8,
+3.06
+]
+],
+"utmos": 4.049
+},
+{
+"voice": "or_tara4",
+"line": "c",
+"text": "It barely broke a sweat! It used less than a quarter of its graphics power.",
+"file": "or_tara4-c.flac",
+"sec": 4.58,
+"heard": "It barely broke a sweat. It used less than a quarter of its graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.18
+],
+[
+"barely",
+0.18,
+0.58
+],
+[
+"broke",
+0.58,
+0.84
+],
+[
+"a",
+0.84,
+1.02
+],
+[
+"sweat.",
+1.02,
+1.34
+],
+[
+"It",
+2.1,
+2.24
+],
+[
+"used",
+2.24,
+2.44
+],
+[
+"less",
+2.44,
+2.62
+],
+[
+"than",
+2.62,
+2.82
+],
+[
+"a",
+2.82,
+2.92
+],
+[
+"quarter",
+2.92,
+3.16
+],
+[
+"of",
+3.16,
+3.4
+],
+[
+"its",
+3.4,
+3.56
+],
+[
+"graphics",
+3.56,
+3.9
+],
+[
+"power.",
+3.9,
+4.34
+]
+],
+"utmos": 4.003
+},
+{
+"voice": "or_tara4",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started. Cooler!",
+"file": "or_tara4-d.flac",
+"sec": 4.187,
+"heard": "20 minutes later, the phone was cooler than when it started. Cooler.",
+"words": [
+[
+"20",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.44
+],
+[
+"later,",
+0.44,
+0.82
+],
+[
+"the",
+1.02,
+1.12
+],
+[
+"phone",
+1.12,
+1.3
+],
+[
+"was",
+1.3,
+1.52
+],
+[
+"cooler",
+1.52,
+1.72
+],
+[
+"than",
+1.72,
+1.96
+],
+[
+"when",
+1.96,
+2.1
+],
+[
+"it",
+2.1,
+2.22
+],
+[
+"started.",
+2.22,
+2.52
+],
+[
+"Cooler.",
+3.68,
+3.96
+]
+],
+"utmos": 4.28
+},
+{
+"voice": "or_tara4",
+"line": "d2",
+"text": "Twenty minutes later, the phone was cooler than when it started!",
+"file": "or_tara4-d2.flac",
+"sec": 3.001,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.42
+],
+[
+"later,",
+0.42,
+0.78
+],
+[
+"the",
+1.1,
+1.16
+],
+[
+"phone",
+1.16,
+1.34
+],
+[
+"was",
+1.34,
+1.54
+],
+[
+"cooler",
+1.54,
+1.82
+],
+[
+"than",
+1.82,
+2.1
+],
+[
+"when",
+2.1,
+2.24
+],
+[
+"it",
+2.24,
+2.36
+],
+[
+"started.",
+2.36,
+2.72
+]
+],
+"utmos": 4.352
+},
+{
+"voice": "or_tara4",
+"line": "e",
+"text": "And the game's files are designed to live in your own private cloud space. Not on your phone!",
+"file": "or_tara4-e.flac",
+"sec": 5.122,
+"heard": "And the game's files are designed to live in your own private cloud space, not on your phone!",
+"words": [
+[
+"And",
+0.0,
+0.18
+],
+[
+"the",
+0.18,
+0.34
+],
+[
+"game's",
+0.34,
+0.68
+],
+[
+"files",
+0.68,
+0.98
+],
+[
+"are",
+0.98,
+1.22
+],
+[
+"designed",
+1.22,
+1.54
+],
+[
+"to",
+1.54,
+1.74
+],
+[
+"live",
+1.74,
+1.9
+],
+[
+"in",
+1.9,
+2.06
+],
+[
+"your",
+2.06,
+2.2
+],
+[
+"own",
+2.2,
+2.36
+],
+[
+"private",
+2.36,
+2.76
+],
+[
+"cloud",
+2.76,
+2.98
+],
+[
+"space,",
+2.98,
+3.42
+],
+[
+"not",
+3.82,
+4.06
+],
+[
+"on",
+4.06,
+4.22
+],
+[
+"your",
+4.22,
+4.38
+],
+[
+"phone!",
+4.38,
+4.7
+]
+],
+"utmos": 3.083
+},
+{
+"voice": "or_tara4",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "or_tara4-end.flac",
+"sec": 3.577,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.32
+],
+[
+"video",
+0.32,
+0.7
+],
+[
+"and",
+0.7,
+1.02
+],
+[
+"the",
+1.02,
+1.12
+],
+[
+"hand",
+1.12,
+1.4
+],
+[
+"cam",
+1.4,
+1.72
+],
+[
+"are",
+1.72,
+2.46
+],
+[
+"both",
+2.46,
+2.66
+],
+[
+"on",
+2.66,
+2.86
+],
+[
+"my",
+2.86,
+3.04
+],
+[
+"channel.",
+3.04,
+3.32
+]
+],
+"utmos": 4.127
+},
+{
+"voice": "or_tara4",
+"line": "f",
+"text": "So if you game on your phone, this one is for you!",
+"file": "or_tara4-f.flac",
+"sec": 3.739,
+"heard": "So if you game on your phone, this one is for you.",
+"words": [
+[
+"So",
+0.0,
+0.2
+],
+[
+"if",
+0.2,
+0.34
+],
+[
+"you",
+0.34,
+0.48
+],
+[
+"game",
+0.48,
+0.68
+],
+[
+"on",
+0.68,
+0.84
+],
+[
+"your",
+0.84,
+0.98
+],
+[
+"phone,",
+0.98,
+1.3
+],
+[
+"this",
+2.06,
+2.38
+],
+[
+"one",
+2.38,
+2.62
+],
+[
+"is",
+2.62,
+2.94
+],
+[
+"for",
+2.94,
+3.16
+],
+[
+"you.",
+3.16,
+3.48
+]
+],
+"utmos": 4.293
+},
+{
+"voice": "or_tara4",
+"line": "h",
+"text": "No console. No gaming PC. Just an iPhone!",
+"file": "or_tara4-h.flac",
+"sec": 5.23,
+"heard": "No console, no gaming PC, just an iPhone.",
+"words": [
+[
+"No",
+0.0,
+0.4
+],
+[
+"console,",
+0.4,
+1.0
+],
+[
+"no",
+2.08,
+2.22
+],
+[
+"gaming",
+2.22,
+2.6
+],
+[
+"PC,",
+2.6,
+3.06
+],
+[
+"just",
+3.98,
+4.26
+],
+[
+"an",
+4.26,
+4.56
+],
+[
+"iPhone.",
+4.56,
+4.92
+]
+],
+"utmos": 4.384
+},
+{
+"voice": "or_tara5",
+"line": "a",
+"text": "And it ran this game at around a hundred and twenty frames a second!",
+"file": "or_tara5-a.flac",
+"sec": 3.149,
+"heard": "and it ran this game at around 120 frames a second.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.2
+],
+[
+"ran",
+0.2,
+0.48
+],
+[
+"this",
+0.48,
+0.76
+],
+[
+"game",
+0.76,
+1.0
+],
+[
+"at",
+1.0,
+1.22
+],
+[
+"around",
+1.22,
+1.4
+],
+[
+"120",
+1.4,
+2.12
+],
+[
+"frames",
+2.12,
+2.42
+],
+[
+"a",
+2.42,
+2.68
+],
+[
+"second.",
+2.68,
+2.92
+]
+],
+"utmos": 4.307
+},
+{
+"voice": "or_tara5",
+"line": "c",
+"text": "It barely broke a sweat! It used less than a quarter of its graphics power.",
+"file": "or_tara5-c.flac",
+"sec": 5.637,
+"heard": "It barely broke a sweat. It used less than a quarter of its graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.2
+],
+[
+"barely",
+0.2,
+0.58
+],
+[
+"broke",
+0.58,
+0.88
+],
+[
+"a",
+0.88,
+1.04
+],
+[
+"sweat.",
+1.04,
+1.36
+],
+[
+"It",
+2.94,
+3.24
+],
+[
+"used",
+3.24,
+3.54
+],
+[
+"less",
+3.54,
+3.8
+],
+[
+"than",
+3.8,
+4.04
+],
+[
+"a",
+4.04,
+4.14
+],
+[
+"quarter",
+4.14,
+4.36
+],
+[
+"of",
+4.36,
+4.58
+],
+[
+"its",
+4.58,
+4.72
+],
+[
+"graphics",
+4.72,
+5.0
+],
+[
+"power.",
+5.0,
+5.38
+]
+],
+"utmos": 3.96
+},
+{
+"voice": "or_tara5",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started. Cooler!",
+"file": "or_tara5-d.flac",
+"sec": 4.448,
+"heard": "Twenty minutes later, the phone was cooler than when it started. Cooler.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.5
+],
+[
+"later,",
+0.5,
+0.84
+],
+[
+"the",
+1.14,
+1.18
+],
+[
+"phone",
+1.18,
+1.34
+],
+[
+"was",
+1.34,
+1.54
+],
+[
+"cooler",
+1.54,
+1.76
+],
+[
+"than",
+1.76,
+1.98
+],
+[
+"when",
+1.98,
+2.1
+],
+[
+"it",
+2.1,
+2.2
+],
+[
+"started.",
+2.2,
+2.5
+],
+[
+"Cooler.",
+3.56,
+4.0
+]
+],
+"utmos": 3.819
+},
+{
+"voice": "or_tara5",
+"line": "d2",
+"text": "Twenty minutes later, the phone was cooler than when it started!",
+"file": "or_tara5-d2.flac",
+"sec": 3.522,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.58
+],
+[
+"minutes",
+0.58,
+0.92
+],
+[
+"later,",
+0.92,
+1.32
+],
+[
+"the",
+1.66,
+1.72
+],
+[
+"phone",
+1.72,
+1.92
+],
+[
+"was",
+1.92,
+2.14
+],
+[
+"cooler",
+2.14,
+2.46
+],
+[
+"than",
+2.46,
+2.72
+],
+[
+"when",
+2.72,
+2.84
+],
+[
+"it",
+2.84,
+2.96
+],
+[
+"started.",
+2.96,
+3.26
+]
+],
+"utmos": 4.334
+},
+{
+"voice": "or_tara5",
+"line": "e",
+"text": "And the game's files are designed to live in your own private cloud space. Not on your phone!",
+"file": "or_tara5-e.flac",
+"sec": 4.842,
+"heard": "And the game's files are designed to loan private cloud space. Not on your phone!",
+"words": [
+[
+"And",
+0.0,
+0.18
+],
+[
+"the",
+0.18,
+0.3
+],
+[
+"game's",
+0.3,
+0.7
+],
+[
+"files",
+0.7,
+0.94
+],
+[
+"are",
+0.94,
+1.16
+],
+[
+"designed",
+1.16,
+1.42
+],
+[
+"to",
+1.42,
+1.62
+],
+[
+"loan",
+1.62,
+1.82
+],
+[
+"private",
+1.82,
+2.28
+],
+[
+"cloud",
+2.28,
+2.54
+],
+[
+"space.",
+2.54,
+3.0
+],
+[
+"Not",
+3.6,
+3.82
+],
+[
+"on",
+3.82,
+4.02
+],
+[
+"your",
+4.02,
+4.2
+],
+[
+"phone!",
+4.2,
+4.48
+]
+],
+"utmos": 3.114
+},
+{
+"voice": "or_tara5",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "or_tara5-end.flac",
+"sec": 2.803,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.34
+],
+[
+"video",
+0.34,
+0.74
+],
+[
+"and",
+0.74,
+1.08
+],
+[
+"the",
+1.08,
+1.18
+],
+[
+"hand",
+1.18,
+1.4
+],
+[
+"cam",
+1.4,
+1.66
+],
+[
+"are",
+1.66,
+1.84
+],
+[
+"both",
+1.84,
+1.96
+],
+[
+"on",
+1.96,
+2.12
+],
+[
+"my",
+2.12,
+2.28
+],
+[
+"channel.",
+2.28,
+2.54
+]
+],
+"utmos": 3.905
+},
+{
+"voice": "or_tara5",
+"line": "f",
+"text": "So if you game on your phone, this one is for you!",
+"file": "or_tara5-f.flac",
+"sec": 2.746,
+"heard": "So if you game on your phone, this one is for you.",
+"words": [
+[
+"So",
+0.0,
+0.18
+],
+[
+"if",
+0.18,
+0.34
+],
+[
+"you",
+0.34,
+0.48
+],
+[
+"game",
+0.48,
+0.66
+],
+[
+"on",
+0.66,
+0.82
+],
+[
+"your",
+0.82,
+0.94
+],
+[
+"phone,",
+0.94,
+1.26
+],
+[
+"this",
+1.66,
+1.86
+],
+[
+"one",
+1.86,
+2.02
+],
+[
+"is",
+2.02,
+2.16
+],
+[
+"for",
+2.16,
+2.34
+],
+[
+"you.",
+2.34,
+2.56
+]
+],
+"utmos": 4.385
+},
+{
+"voice": "or_tara5",
+"line": "h",
+"text": "No console. No gaming PC. Just an iPhone!",
+"file": "or_tara5-h.flac",
+"sec": 4.205,
+"heard": "No console, no gaming PC, just an iPhone.",
+"words": [
+[
+"No",
+0.0,
+0.24
+],
+[
+"console,",
+0.24,
+0.68
+],
+[
+"no",
+1.58,
+1.78
+],
+[
+"gaming",
+1.78,
+2.02
+],
+[
+"PC,",
+2.02,
+2.34
+],
+[
+"just",
+3.24,
+3.4
+],
+[
+"an",
+3.4,
+3.6
+],
+[
+"iPhone.",
+3.6,
+3.92
+]
+],
+"utmos": 4.152
+},
+{
+"voice": "or_tara6",
+"line": "a",
+"text": "And it ran this game at around a hundred and twenty frames a second!",
+"file": "or_tara6-a.flac",
+"sec": 3.121,
+"heard": "And it ran this game at around 120 frames a second.",
+"words": [
+[
+"And",
+0.0,
+0.16
+],
+[
+"it",
+0.16,
+0.26
+],
+[
+"ran",
+0.26,
+0.46
+],
+[
+"this",
+0.46,
+0.7
+],
+[
+"game",
+0.7,
+0.9
+],
+[
+"at",
+0.9,
+1.1
+],
+[
+"around",
+1.1,
+1.36
+],
+[
+"120",
+1.36,
+2.28
+],
+[
+"frames",
+2.28,
+2.56
+],
+[
+"a",
+2.56,
+2.8
+],
+[
+"second.",
+2.8,
+3.02
+]
+],
+"utmos": 4.127
+},
+{
+"voice": "or_tara6",
+"line": "c",
+"text": "It barely broke a sweat! It used less than a quarter of its graphics power.",
+"file": "or_tara6-c.flac",
+"sec": 4.585,
+"heard": "It barely broke a sweat. It used less than a quarter of its graphics power.",
+"words": [
+[
+"It",
+0.0,
+0.16
+],
+[
+"barely",
+0.16,
+0.42
+],
+[
+"broke",
+0.42,
+0.7
+],
+[
+"a",
+0.7,
+0.86
+],
+[
+"sweat.",
+0.86,
+1.18
+],
+[
+"It",
+1.84,
+1.94
+],
+[
+"used",
+1.94,
+2.28
+],
+[
+"less",
+2.28,
+2.54
+],
+[
+"than",
+2.54,
+2.86
+],
+[
+"a",
+2.86,
+3.0
+],
+[
+"quarter",
+3.0,
+3.26
+],
+[
+"of",
+3.26,
+3.5
+],
+[
+"its",
+3.5,
+3.66
+],
+[
+"graphics",
+3.66,
+3.96
+],
+[
+"power.",
+3.96,
+4.34
+]
+],
+"utmos": 4.368
+},
+{
+"voice": "or_tara6",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started. Cooler!",
+"file": "or_tara6-d.flac",
+"sec": 4.221,
+"heard": "20 minutes later, the phone was cooler than when it started. Cooler?",
+"words": [
+[
+"20",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.46
+],
+[
+"later,",
+0.46,
+0.82
+],
+[
+"the",
+0.98,
+1.06
+],
+[
+"phone",
+1.06,
+1.26
+],
+[
+"was",
+1.26,
+1.5
+],
+[
+"cooler",
+1.5,
+1.82
+],
+[
+"than",
+1.82,
+2.08
+],
+[
+"when",
+2.08,
+2.2
+],
+[
+"it",
+2.2,
+2.32
+],
+[
+"started.",
+2.32,
+2.66
+],
+[
+"Cooler?",
+3.68,
+4.02
+]
+],
+"utmos": 4.246
+},
+{
+"voice": "or_tara6",
+"line": "d2",
+"text": "Twenty minutes later, the phone was cooler than when it started!",
+"file": "or_tara6-d2.flac",
+"sec": 3.544,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.5
+],
+[
+"later,",
+0.5,
+0.94
+],
+[
+"the",
+1.5,
+1.56
+],
+[
+"phone",
+1.56,
+1.82
+],
+[
+"was",
+1.82,
+2.14
+],
+[
+"cooler",
+2.14,
+2.46
+],
+[
+"than",
+2.46,
+2.82
+],
+[
+"when",
+2.82,
+2.94
+],
+[
+"it",
+2.94,
+3.06
+],
+[
+"started.",
+3.06,
+3.34
+]
+],
+"utmos": 4.318
+},
+{
+"voice": "or_tara6",
+"line": "e",
+"text": "And the game's files are designed to live in your own private cloud space. Not on your phone!",
+"file": "or_tara6-e.flac",
+"sec": 5.003,
+"heard": "And Nadine's files are designed to live in your own private cloud space, not on your phone.",
+"words": [
+[
+"And",
+0.0,
+0.16
+],
+[
+"Nadine's",
+0.16,
+0.68
+],
+[
+"files",
+0.68,
+0.94
+],
+[
+"are",
+0.94,
+1.14
+],
+[
+"designed",
+1.14,
+1.44
+],
+[
+"to",
+1.44,
+1.62
+],
+[
+"live",
+1.62,
+1.78
+],
+[
+"in",
+1.78,
+1.92
+],
+[
+"your",
+1.92,
+2.04
+],
+[
+"own",
+2.04,
+2.28
+],
+[
+"private",
+2.28,
+2.72
+],
+[
+"cloud",
+2.72,
+3.02
+],
+[
+"space,",
+3.02,
+3.5
+],
+[
+"not",
+3.88,
+4.16
+],
+[
+"on",
+4.16,
+4.3
+],
+[
+"your",
+4.3,
+4.44
+],
+[
+"phone.",
+4.44,
+4.7
+]
+],
+"utmos": 4.051
+},
+{
+"voice": "or_tara6",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "or_tara6-end.flac",
+"sec": 3.408,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.34
+],
+[
+"video",
+0.34,
+0.7
+],
+[
+"and",
+0.7,
+1.02
+],
+[
+"the",
+1.02,
+1.14
+],
+[
+"hand",
+1.14,
+1.38
+],
+[
+"cam",
+1.38,
+1.7
+],
+[
+"are",
+1.7,
+1.98
+],
+[
+"both",
+1.98,
+2.28
+],
+[
+"on",
+2.28,
+2.74
+],
+[
+"my",
+2.74,
+2.9
+],
+[
+"channel.",
+2.9,
+3.14
+]
+],
+"utmos": 3.753
+},
+{
+"voice": "or_tara6",
+"line": "f",
+"text": "So if you game on your phone, this one is for you!",
+"file": "or_tara6-f.flac",
+"sec": 3.069,
+"heard": "So if you game on your phone, this one is for you.",
+"words": [
+[
+"So",
+0.0,
+0.16
+],
+[
+"if",
+0.16,
+0.32
+],
+[
+"you",
+0.32,
+0.5
+],
+[
+"game",
+0.5,
+0.68
+],
+[
+"on",
+0.68,
+0.88
+],
+[
+"your",
+0.88,
+1.0
+],
+[
+"phone,",
+1.0,
+1.3
+],
+[
+"this",
+1.9,
+2.06
+],
+[
+"one",
+2.06,
+2.24
+],
+[
+"is",
+2.24,
+2.38
+],
+[
+"for",
+2.38,
+2.56
+],
+[
+"you.",
+2.56,
+2.84
+]
+],
+"utmos": 4.102
+},
+{
+"voice": "or_tara6",
+"line": "h",
+"text": "No console. No gaming PC. Just an iPhone!",
+"file": "or_tara6-h.flac",
+"sec": 4.858,
+"heard": "No console, gaining PC, just an iPhone.",
+"words": [
+[
+"No",
+0.0,
+0.26
+],
+[
+"console,",
+0.26,
+0.74
+],
+[
+"gaining",
+1.42,
+1.72
+],
+[
+"PC,",
+1.72,
+2.28
+],
+[
+"just",
+3.6,
+3.78
+],
+[
+"an",
+3.78,
+4.02
+],
+[
+"iPhone.",
+4.02,
+4.48
+]
+],
+"utmos": 4.209
+}
+]

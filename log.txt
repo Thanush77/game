@@ -1,0 +1,113 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+[0;93m2027-01-01 07:28:27.933417803 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not mat
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:197: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+Running model without GPU Acceleration. Please set n_gpu_layers parameters to control the number of layers to offload to GPU.
+said or_tara1 h 5.36
+said or_tara1 a 2.77
+said or_tara1 c 5.52
+said or_tara1 d 5.23
+said or_tara1 d2 3.12
+said or_tara1 e 5.42
+said or_tara1 f 4.95
+said or_tara1 end 3.36
+said or_tara2 h 4.08
+said or_tara2 a 3.44
+said or_tara2 c 4.94
+said or_tara2 d 4.38
+said or_tara2 d2 3.28
+said or_tara2 e 5.57
+said or_tara2 f 3.48
+said or_tara2 end 3.13
+said or_tara3 h 4.58
+said or_tara3 a 3.36
+said or_tara3 c 4.85
+said or_tara3 d 5.18
+said or_tara3 d2 3.16
+said or_tara3 e 4.83
+said or_tara3 f 2.98
+said or_tara3 end 2.86
+said or_tara4 h 5.23
+said or_tara4 a 3.33
+said or_tara4 c 4.58
+said or_tara4 d 4.19
+said or_tara4 d2 3.0
+said or_tara4 e 5.12
+said or_tara4 f 3.74
+said or_tara4 end 3.58
+said or_tara5 h 4.21
+said or_tara5 a 3.15
+said or_tara5 c 5.64
+said or_tara5 d 4.45
+said or_tara5 d2 3.52
+said or_tara5 e 4.84
+said or_tara5 f 2.75
+said or_tara5 end 2.8
+said or_tara6 h 4.86
+said or_tara6 a 3.12
+said or_tara6 c 4.59
+said or_tara6 d 4.22
+said or_tara6 d2 3.54
+said or_tara6 e 5.0
+said or_tara6 f 3.07
+said or_tara6 end 3.41
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  8%|▊         | 30.1M/392M [00:00<00:01, 291MB/s] 16%|█▌        | 61.5M/392M [00:00<00:01, 312MB/s] 24%|██▍       | 94.0M/392M [00:00<00:00, 325MB/s] 33%|███▎      | 130M/392M [00:00<00:00, 338MB/s]  43%|████▎     | 170M/392M [00:00<00:00, 366MB/s] 5
+or_tara1-a.flac 2.768 3.845 | and it ran this game at around 120 frames a second.
+or_tara1-c.flac 5.516 4.19 | It barely broke a sweat. It used less than a quarter of its graphics power.
+or_tara1-d.flac 5.234 4.219 | 20 minutes later, the phone was cooler than when it started. Cooler.
+or_tara1-d2.flac 3.122 4.18 | Twenty minutes later, the phone was cooler than when it started.
+or_tara1-e.flac 5.421 3.519 | And the game's files are designed to live in your own private cloud space. Not on your phone.
+or_tara1-end.flac 3.359 3.775 | The full video and the hand cam are both on my channel.
+or_tara1-f.flac 4.954 3.35 | Some of you game on your phone, this one is for you.
+or_tara1-h.flac 5.365 4.089 | No console, no gaming PC, just an iPhone.
+or_tara2-a.flac 3.436 4.373 | and it ran this game at around 120 frames a second.
+or_tara2-c.flac 4.944 3.989 | It barely broke a sweat. It used less than a quarter of its graphics power.
+or_tara2-d.flac 4.384 4.163 | Twenty minutes later, the foam was cooler than when it started. Cooler!
+or_tara2-d2.flac 3.281 3.608 | Twenty minutes later, the phone was cooler than when it started.
+or_tara2-e.flac 5.571 4.198 | And the game's files are designed to live in your own private cloud space. Not on your phone.
+or_tara2-end.flac 3.133 3.757 | The full video and the hand cam are both on my channel.
+or_tara2-f.flac 3.476 4.146 | So if you game on your phone, this one is for you.
+or_tara2-h.flac 4.077 4.386 | No console, no gaming PC, just an iPhone.
+or_tara3-a.flac 3.364 4.367 | and it ran this game at around 120 frames a second.
+or_tara3-c.flac 4.848 3.931 | It barely broke a sweat. It used less than a quarter of its graphics power.
+or_tara3-d.flac 5.185 4.333 | Twenty minutes later, the phone was cooler than when it started. Cooler.
+or_tara3-d2.flac 3.164 4.203 | Twenty minutes later, the phone was cooler than when it started.
+or_tara3-e.flac 4.833 3.915 | And the game's files are designed to live in your own private cloud space, not on your phone.
+or_tara3-end.flac 2.859 3.863 | The full video and the handcam are both on my channel.
+or_tara3-f.flac 2.975 4.196 | You game on your phone, this one is for you.
+or_tara3-h.flac 4.584 4.099 | No console, no gaming PC, just an iPhone.
+or_tara4-a.flac 3.326 4.049 | And it ran this game at around 120 frames a second.
+or_tara4-c.flac 4.58 4.003 | It barely broke a sweat. It used less than a quarter of its graphics power.
+or_tara4-d.flac 4.187 4.28 | 20 minutes later, the phone was cooler than when it started. Cooler.
+or_tara4-d2.flac 3.001 4.352 | Twenty minutes later, the phone was cooler than when it started.
+or_tara4-e.flac 5.122 3.083 | And the game's files are designed to live in your own private cloud space, not on your phone!
+or_tara4-end.flac 3.577 4.127 | The full video and the hand cam are both on my channel.
+or_tara4-f.flac 3.739 4.293 | So if you game on your phone, this one is for you.
+or_tara4-h.flac 5.23 4.384 | No console, no gaming PC, just an iPhone.
+or_tara5-a.flac 3.149 4.307 | and it ran this game at around 120 frames a second.
+or_tara5-c.flac 5.637 3.96 | It barely broke a sweat. It used less than a quarter of its graphics power.
+or_tara5-d.flac 4.448 3.819 | Twenty minutes later, the phone was cooler than when it started. Cooler.
+or_tara5-d2.flac 3.522 4.334 | Twenty minutes later, the phone was cooler than when it started.
+or_tara5-e.flac 4.842 3.114 | And the game's files are designed to loan private cloud space. Not on your phone!
+or_tara5-end.flac 2.803 3.905 | The full video and the hand cam are both on my channel.
+or_tara5-f.flac 2.746 4.385 | So if you game on your phone, this one is for you.
+or_tara5-h.flac 4.205 4.152 | No console, no gaming PC, just an iPhone.
+or_tara6-a.flac 3.121 4.127 | And it ran this game at around 120 frames a second.
+or_tara6-c.flac 4.585 4.368 | It barely broke a sweat. It used less than a quarter of its graphics power.
+or_tara6-d.flac 4.221 4.246 | 20 minutes later, the phone was cooler than when it started. Cooler?
+or_tara6-d2.flac 3.544 4.318 | Twenty minutes later, the phone was cooler than when it started.
+or_tara6-e.flac 5.003 4.051 | And Nadine's files are designed to live in your own private cloud space, not on your phone.
+or_tara6-end.flac 3.408 3.753 | The full video and the hand cam are both on my channel.
+or_tara6-f.flac 3.069 4.102 | So if you game on your phone, this one is for you.
+or_tara6-h.flac 4.858 4.209 | No console, gaining PC, just an iPhone.
