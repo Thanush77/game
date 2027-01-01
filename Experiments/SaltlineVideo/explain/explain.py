@@ -705,23 +705,25 @@ if PART=='B1':        # the phone tumbles in and stops, the game already on it
     def step(f,t):
         hk(t0,'c',f,270); P_(m).inputs['Emission Strength'].default_value=1.1; u=back(t/.85); mv(t); P=Pc+V(((1-u)*5,(1-u)*16,(1-u)*6+.3*math.sin(t*1.4)))
         stand(e,P,70+(-84)*u+kf(t,(.85,0),(2.8,8)),-30+36*u+kf(t,(.85,0),(2.8,-4)),150-156*u+kf(t,(.85,0),(2.8,3))); d=kf(t,(0,50),(2.8,43)); c=V((0,-d,11.5)); look(c,(0,0,aim(Pc.z,d,PY)),50,(c-P).length,2.8)
-if PART=='B2':        # the game big on the phone; then its frames fly up round it, a hundred and twenty a second
-    e,m,t0=phone(); candy(*BLU); Pc=V((0,0,9.5)); cm,ct=screenmat('card'); P_(cm).inputs['Emission Strength'].default_value=1.1; wb=mat('cardw',(1,1,1),.5,0,(1,1,1),.9); cards=[]; NC=26
-    for i in range(NC):
-        bpy.ops.mesh.primitive_plane_add(size=1); q=bpy.context.object; q.data.materials.append(cm); q.scale=(5.2,2.34,1); bpy.ops.mesh.primitive_plane_add(size=1); w_=bpy.context.object; w_.data.materials.append(wb); w_.scale=(1.075,1.17,1); w_.location=(0,0,-.03); w_.parent=q; cards.append(q)
+if PART=='B2':        # the game big on the phone; then its frames race round it in two rings, a hundred and twenty a second
+    e,m,t0=phone(); candy(*BLU); Pc=V((0,0,9.5)); cm,ct=screenmat('card'); P_(cm).inputs['Emission Strength'].default_value=1.1; wb=mat('cardw',(1,1,1),.5,0,(1,1,1),.9); cards=[]; NC=12; RR=10.5; TA=rad(24)
+    for r_ in (0,1):
+        for i in range(NC):
+            q=obj('cd%d_%d'%(r_,i),None); cards.append((q,r_,i))
+            for z_,mm,sx,sy in ((.035,cm,1,1),(-.035,cm,1,1),(0,wb,1.07,1.16)): bpy.ops.mesh.primitive_plane_add(size=1); w_=bpy.context.object; w_.data.materials.append(mm); w_.scale=(sx,sy,1); w_.location=(0,0,z_); w_.parent=q
     mv=toys((('s',150,210,96,3.0,PINK),('t',960,1500,40,1.9,YEL),('s',90,1480,64,2.6,YEL)),V((0,-47,11)),(0,0,aim(Pc.z,47,PY)))
     def step(f,t):
         hk(t0,'c',f+30,270); hk(ct,'c',f+30,270); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); d=kf(t,(0,27),(2.0,46),(5.6,50)); a_=rad(kf(t,(0,12),(2.2,-3),(5.6,-8))); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+1.5)); look(c,(0,0,aim(Pc.z,d,PY)),50,(c-Pc).length,2.8)
-        stand(e,Pc+V((0,0,.25*math.sin(t*1.5))),kf(t,(0,8),(5.6,-6)),kf(t,(0,4),(5.6,-3))); g=back((t-2.0)/.5)
-        for i,q in enumerate(cards):
-            s_=((t-2.0)*.30+i/NC)%1; th=6.283*s_/.49; sc=max(.001,g*min(1,s_*12)*min(1,(1-s_)*8)); q.location=V((12.5*math.sin(th),-12.5*math.cos(th),1.5+28.5*s_)); q.scale=(5.2*sc,2.34*sc,1); q.rotation_euler=(rad(90),0,th)
+        stand(e,Pc+V((0,0,.25*math.sin(t*1.5))),kf(t,(0,8),(5.6,-6)),kf(t,(0,4),(5.6,-3)))
+        for q,r_,i in cards:
+            sg=1-2*r_; g=back((t-2.0-.25*r_)/.5) if t>2.0+.25*r_ else 0; th=sg*6.283*.26*(t-2.0)+6.283*(i+.5*r_)/NC; R_=RR*(.55+.45*g); q.location=Pc+V((R_*math.sin(th),-R_*math.cos(th)*math.cos(TA),-sg*R_*math.cos(th)*math.sin(TA))); sc=max(.001,g); q.scale=(4.6*sc,2.07*sc,1); q.rotation_euler=(rad(90),0,th)
 if PART=='B3':        # the phone turns its back and lifts away; its chip comes out big, and 23 of its 100 cells light
-    e,m,t0=phone(True); candy(*VIO); Pc=V((0,0,9.5)); CX=1.2; ins=insides(e,CX); c=V((0,-47,10.5)); at=(0,0,aim(Pc.z,47,PY)); Pup=atpx(c,at,540,405,59.5); Hc=atpx(c,at,540,890,41); ch=obj('chip',None)
+    e,m,t0=phone(True); candy(*VIO); Pc=V((0,0,9.5)); CX=1.2; ins=insides(e,CX); c=V((0,-47,10.5)); at=(0,0,aim(Pc.z,47,PY)); mv=toys((('s',110,250,92,2.6,PINK),('t',985,1500,46,1.9,YEL),('s',70,1520,60,2.2,GRN)),c,at); Pup=atpx(c,at,540,405,59.5); Hc=atpx(c,at,540,890,41); ch=obj('chip',None)
     slab('chb',10,10,.6,.9,mat('chb',(.015,.016,.022),.3,0,coat=.6),.12,ch,0); slab('chr',10,10,.26,.9,mat('chr',lin((255,190,60)),.3,.7,coat=.5),.06,ch,.36,((9.1,9.1,.55),)); dk=mat('celld',(.05,.05,.07),.35,.3); lt=mat('celll',(.02,.03,.02),.3,0,lin((70,255,90)),9); cells=[]
     for j in range(10):
         for i in range(10): bpy.ops.mesh.primitive_cube_add(size=1,location=((i-4.5)*.88,(j-4.5)*.88,.40)); q=bpy.context.object; q.scale=(.74,.74,.16); b=q.modifiers.new('b','BEVEL'); b.width=.05; b.segments=2; q.data.materials.append(dk); q.parent=ch; cells.append(q)
     def step(f,t):
-        hk(t0,'c',f+60,270); P_(m).inputs['Emission Strength'].default_value=1.1; u0=ease(t/.8); P=Pc.lerp(Pup,ease((t-.15)/1.0)); stand(e,P,180*u0,-6*u0); u=ease((t-.75)/1.05); st=P+V((-CX,-.7,0)); w2=math.sin(math.pi*u)
+        hk(t0,'c',f+60,270); P_(m).inputs['Emission Strength'].default_value=1.1; u0=ease(t/.8); mv(t); P=Pc.lerp(Pup,ease((t-.15)/1.0)); stand(e,P,180*u0,-6*u0); u=ease((t-.75)/1.05); st=P+V((-CX,-.7,0)); w2=math.sin(math.pi*u)
         ch.location=st.lerp(Hc,u)+V((3.5*w2,-5*w2,0)); sc=(.31+.54*u)*min(1,max(.001,(t-.7)/.12)); ch.scale=(sc,)*3; ch.rotation_euler=(rad(90-10*u),0,rad(360*(1-u)**2+kf(t,(1.8,-14),(5.4,10)))); k=int(round(23*min(1,max(0,(t-2.1)/1.6))))
         for i_,q in enumerate(cells): q.material_slots[0].material=lt if i_<k else dk
         look(c+V((kf(t,(0,1.5),(5.4,-1.5)),kf(t,(0,0),(5.4,2)),0)),at,50,41 if t>1.2 else 47,3.2)
@@ -734,7 +736,7 @@ if PART=='B4':        # twenty minutes go round the phone as a ring of marks; a 
         for i,q in enumerate(ticks): q.material_slots[0].material=wm if i<k*NT else dm
         stand(e,Pc,kf(t,(0,-7),(4.8,7)),0); d=kf(t,(0,60),(4.8,56)); c=V((0,-d,Pc.z+1)); look(c,(0,0,aim(Pc.z,d,700)),50,(c-Pc).length,5.6)
 if PART=='B5':        # the game's files leave the phone and go up into a white cloud with a gold lock on it
-    e,m,t0=phone(); candy(*SKY); c0=V((0,-50,9.0)); at0=(0,0,aim(8.0,50,880)); Pc=V((0,0,8.0)); CP=atpx(c0,at0,540,430,52); K=.78; wh=mat('cloud',(1,1,1),.95,0,(1,1,1),.35)
+    e,m,t0=phone(); candy(*SKY); c0=V((0,-50,9.0)); at0=(0,0,aim(8.0,50,900)); Pc=V((0,0,8.0)); CP=atpx(c0,at0,540,405,52); K=.78; wh=mat('cloud',(1,1,1),.95,0,(1,1,1),.35)
     for x,z,r in((-5.2,-.6,3.6),(-1.8,1.4,4.6),(2.6,.9,4.2),(6.0,-.8,3.2),(.4,-1.6,4.4),(-3.4,-1.9,3.3),(3.6,-1.9,3.4)):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=32,radius=r*K,location=CP+V((x*K,rnd.uniform(-.4,.4),z*K))); q=bpy.context.object; [setattr(pl,'use_smooth',True) for pl in q.data.polygons]; q.data.materials.append(wh)
     gd=mat('gold',lin((255,190,40)),.25,0,lin((255,170,20)),.35,coat=.8); lb=slab('lockb',3.0,2.4,.9,.45,gd,.1); lb.rotation_euler=(rad(90),0,0); lb.location=CP+V((0,-4.3,-1.0)); bpy.ops.mesh.primitive_torus_add(major_radius=.9,minor_radius=.23,major_segments=48,minor_segments=16,location=CP+V((0,-4.3,.4))); sh_=bpy.context.object; sh_.rotation_euler=(rad(90),0,0); [setattr(pl,'use_smooth',True) for pl in sh_.data.polygons]; sh_.data.materials.append(gd)
@@ -746,11 +748,11 @@ if PART=='B5':        # the game's files leave the phone and go up into a white 
         hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.1; stand(e,Pc+V((0,0,.4*math.sin(t*1.6))),kf(t,(0,8),(6.4,-8)),6)
         for q,st,en,s0,sz_,sp_,sd in cu:
             u=ease((t-s0)/1.7); w2=math.sin(math.pi*u); q.location=st.lerp(en,u)+V((sd*w2,-3*w2,0)); q.scale=(max(.001,sz_*min(1,u*7)*(1-u**5)),)*3; q.rotation_euler=tuple(sp_*(t*.8+1))
-        d=kf(t,(0,52),(6.4,49)); c=V((kf(t,(0,-3),(6.4,3)),-d,9.0)); look(c,(0,0,aim(Pc.z,d,880)),50,(c-Pc).length,5.6)
+        d=kf(t,(0,52),(6.4,49)); c=V((kf(t,(0,-3),(6.4,3)),-d,9.0)); look(c,(0,0,aim(Pc.z,d,900)),50,(c-Pc).length,5.6)
 if PART=='B6':        # the phone comes toward you; then it lifts away to the top and leaves room for the two videos
-    e,m,t0=phone(); candy(*SUN); mv=toys((('s',120,250,90,3.0,(255,70,50)),('t',960,1500,44,2.0,(44,104,255)),('c',110,1500,66,2.8,(44,104,255)),('s',960,200,96,2.4,WHT)),V((0,-46,11.5)),(0,0,aim(10.5,46,PY)))
+    e,m,t0=phone(); candy(*SUN); mv=toys((('s',120,250,90,3.0,(255,70,50)),('t',960,1500,44,2.0,(44,104,255)),('c',70,1500,66,2.8,(44,104,255)),('s',960,200,96,2.4,WHT)),V((0,-46,11.5)),(0,0,aim(10.5,46,PY)))
     def step(f,t):
-        hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); up=ease((t-3.6)/.9); u=back(t/2.0); P=V((5*(1-u),14*(1-u)+up*16,10.5+.35*math.sin(t*1.5)+up*8.6))
+        hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); up=ease((t-3.6)/.9); u=back(t/2.0); P=V((5*(1-u),14*(1-u)+up*16,10.5+.35*math.sin(t*1.5)+up*6.4))
         stand(e,P,-44+36*u+kf(t,(2.0,0),(7.2,14)),-14+17*u,-14+14*u); d=kf(t,(0,58),(2.0,44),(7.2,42)); c=V((0,-d,11.5)); look(c,(0,0,aim(10.5,d,PY)),50,(c-P).length,2.8)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
