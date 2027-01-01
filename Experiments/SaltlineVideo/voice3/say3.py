@@ -3,10 +3,11 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['h', "A phone isn't supposed to do this."], ['a', "This game is running on an iPhone."], ['b', "At around a hundred and twenty frames a second."],
-     ['c', "And it wasn't even trying hard. It used less than a quarter of its graphics power."],
-     ['d', "Twenty minutes later, the phone was cooler than when it started."], ['e', "The game's files are designed to live in your own private cloud space, not fill up your phone."],
-     ['f', "If you game on your phone, this one's for you."], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 11:10: the storage line without a question in it; "both" so that "cam are" cannot be heard as "camera"
+L = [['h', "No console. No gaming PC. Just an iPhone!"], ['a', "And it ran this game at around a hundred and twenty frames a second!"],
+     ['c', "It barely broke a sweat! It used less than a quarter of its graphics power."],
+     ['d', "Twenty minutes later, the phone was cooler than when it started. Cooler!"], ['d2', "Twenty minutes later, the phone was cooler than when it started!"],
+     ['e', "And the game's files are designed to live in your own private cloud space. Not on your phone!"],
+     ['f', "So if you game on your phone, this one is for you!"], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 13:00: Andrew: more excitement in the voice and in the lines
 if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
@@ -26,7 +27,7 @@ if mode == 'kokoro':
 elif mode == 'cb':
     import torch; from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device='cpu'); s = int(sys.argv[3])
-    for tag, ex, cfg in (('a', .5, .5), ('b', .65, .4)):
+    for tag, ex, cfg in (('x', .8, .35), ('y', 1.0, .3)):          # more feeling in the reading than the usual .5
         for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb_def{tag}{s}', i, m.generate(t, exaggeration=ex, cfg_weight=cfg, temperature=.7).numpy(), m.sr)
 elif mode == 'orph':
     from orpheus_cpp import OrpheusCpp
