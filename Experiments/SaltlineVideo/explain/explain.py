@@ -706,7 +706,7 @@ if PART=='B1':        # the phone tumbles in and stops, the game already on it
         hk(t0,'c',f,270); P_(m).inputs['Emission Strength'].default_value=1.1; u=back(t/.85); mv(t); P=Pc+V(((1-u)*5,(1-u)*16,(1-u)*6+.3*math.sin(t*1.4)))
         stand(e,P,70+(-84)*u+kf(t,(.85,0),(2.8,8)),-30+36*u+kf(t,(.85,0),(2.8,-4)),150-156*u+kf(t,(.85,0),(2.8,3))); d=kf(t,(0,50),(2.8,43)); c=V((0,-d,11.5)); look(c,(0,0,aim(Pc.z,d,PY)),50,(c-P).length,2.8)
 if PART=='B2':        # the game big on the phone; then its frames race round it in two rings, a hundred and twenty a second
-    e,m,t0=phone(); candy(*BLU); Pc=V((0,0,9.5)); cm,ct=screenmat('card'); P_(cm).inputs['Emission Strength'].default_value=1.1; wb=mat('cardw',(1,1,1),.5,0,(1,1,1),.9); cards=[]; NC=12; RR=10.5; TA=rad(24)
+    e,m,t0=phone(); candy(*BLU); Pc=V((0,0,9.5)); cm,ct=screenmat('card'); P_(cm).inputs['Emission Strength'].default_value=1.1; wb=mat('cardw',(1,1,1),.5,0,(1,1,1),.9); cards=[]; NC=12; RR=13.5; TA=rad(20)
     for r_ in (0,1):
         for i in range(NC):
             q=obj('cd%d_%d'%(r_,i),None); cards.append((q,r_,i))
@@ -716,7 +716,7 @@ if PART=='B2':        # the game big on the phone; then its frames race round it
         hk(t0,'c',f+30,270); hk(ct,'c',f+30,270); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); d=kf(t,(0,27),(2.0,46),(5.6,50)); a_=rad(kf(t,(0,12),(2.2,-3),(5.6,-8))); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+1.5)); look(c,(0,0,aim(Pc.z,d,PY)),50,(c-Pc).length,2.8)
         stand(e,Pc+V((0,0,.25*math.sin(t*1.5))),kf(t,(0,8),(5.6,-6)),kf(t,(0,4),(5.6,-3)))
         for q,r_,i in cards:
-            sg=1-2*r_; g=back((t-2.0-.25*r_)/.5) if t>2.0+.25*r_ else 0; th=sg*6.283*.26*(t-2.0)+6.283*(i+.5*r_)/NC; R_=RR*(.55+.45*g); q.location=Pc+V((R_*math.sin(th),-R_*math.cos(th)*math.cos(TA),-sg*R_*math.cos(th)*math.sin(TA))); sc=max(.001,g); q.scale=(4.6*sc,2.07*sc,1); q.rotation_euler=(rad(90),0,th)
+            sg=1-2*r_; g=back((t-2.0-.25*r_)/.5) if t>2.0+.25*r_ else 0; th=sg*6.283*.2*(t-2.0)+6.283*(i+.5*r_)/NC; R_=RR*(.55+.45*g); q.location=Pc+V((R_*math.sin(th),-R_*math.cos(th)*math.cos(TA),-sg*R_*math.cos(th)*math.sin(TA))); sc=max(.001,g); q.scale=(5.0*sc,2.25*sc,1); q.rotation_euler=(rad(90),0,th)
 if PART=='B3':        # the phone turns its back and lifts away; its chip comes out big, and 23 of its 100 cells light
     e,m,t0=phone(True); candy(*VIO); Pc=V((0,0,9.5)); CX=1.2; ins=insides(e,CX); c=V((0,-47,10.5)); at=(0,0,aim(Pc.z,47,PY)); mv=toys((('s',110,250,92,2.6,PINK),('t',985,1500,46,1.9,YEL),('s',70,1520,60,2.2,GRN)),c,at); Pup=atpx(c,at,540,405,59.5); Hc=atpx(c,at,540,890,41); ch=obj('chip',None)
     slab('chb',10,10,.6,.9,mat('chb',(.015,.016,.022),.3,0,coat=.6),.12,ch,0); slab('chr',10,10,.26,.9,mat('chr',lin((255,190,60)),.3,.7,coat=.5),.06,ch,.36,((9.1,9.1,.55),)); dk=mat('celld',(.05,.05,.07),.35,.3); lt=mat('celll',(.02,.03,.02),.3,0,lin((70,255,90)),9); cells=[]
