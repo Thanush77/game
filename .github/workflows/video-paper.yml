@@ -1,0 +1,22 @@
+# The paper-look Short: open-licence photos from Wikimedia Commons, cut out by a model (paper/fetch.py, list in paper/WANT.json). Answer: branch paper-assets
+name: VIDEO paper assets
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineVideo/paper/WANT.json']
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineVideo/paper }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          pip install -q "rembg[cpu]" pillow 2>&1 | tail -2
+          python Experiments/SaltlineVideo/paper/fetch.py Experiments/SaltlineVideo/paper/WANT.json ~/out 2>&1 | tail -80 | cut -c1-240 | tee ~/log.txt; cp ~/log.txt ~/out/ || true
+      - if: always()
+        run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-paper -c user.email=paper@users.noreply.github.com commit -qm "paper assets" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/paper-assets
