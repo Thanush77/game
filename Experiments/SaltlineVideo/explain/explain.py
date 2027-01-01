@@ -826,13 +826,13 @@ if PART in ('LA','LB','LC'):        # 1 Jan, 14:20: "not cartoon, professional":
 AMB=(255,176,80)
 def black():
     B=S.world.node_tree.nodes['Background']; B.inputs[0].default_value=(.02,.02,.025,1); B.inputs[1].default_value=.03; mrf=[n_ for n_ in fl.node_tree.nodes if n_.type=='MAP_RANGE'][0]; mrf.inputs[3].default_value=.06; mrf.inputs[4].default_value=.20
-    K_=light('key','AREA',(1,1,1),9000,36,(-30,-34,40),(0,0,7),12); R1=light('rim','AREA',(1,.60,.30),30000,44,(30,34,30),(0,0,7),10); R2=light('rim2','AREA',(.8,.88,1),16000,30,(-34,30,30),(0,0,7),6); bg,bk=backdrop((.55,.5,.48),.30,120,160); return K_,R1,R2,bg
+    K_=light('key','AREA',(1,1,1),9000,36,(-30,-34,40),(0,0,7),12); R1=light('rim','AREA',(1,.60,.30),90000,70,(62,60,28),(0,0,7),16); R2=light('rim2','AREA',(.8,.88,1),48000,50,(-62,60,28),(0,0,7),10); bg,bk=backdrop((.55,.5,.48),.30,120,160); return K_,R1,R2,bg          # the two edge lights stand far out to the sides, so their mirror images in the floor fall outside the picture
 def phone2(clear=False):        # the phone with its side buttons, which the close shots see
     e,m,t0=phone(clear); tb=mat('tib',(.32,.31,.30),.34,1)
     for x,y,w_ in ((2.6,3.92,1.9),(3.3,-3.92,1.15),(1.75,-3.92,1.15),(5.1,-3.92,.62)): q=slab('btn',w_,.36,.12,.14,tb,.03,e,0); q.rotation_euler=(rad(90),0,0); q.location=(x,y,0)
     return e,m,t0
 def tube(n,pts,m,bev=.12,cyclic=True,parent=None):        # a line of light: a thin pipe through these points (in XY)
-    cu=bpy.data.curves.new(n,'CURVE'); cu.dimensions='3D'; sp=cu.splines.new('POLY'); sp.points.add(len(pts)-1); sp.use_cyclic_u=cyclic; [setattr(q,'co',(p_[0],p_[1],0,1)) for q,p_ in zip(sp.points,pts)]; cu.bevel_depth=bev; cu.bevel_resolution=4; cu.use_fill_caps=True; o=obj(n,cu,parent); cu.materials.append(m); return o
+    cu=bpy.data.curves.new(n,'CURVE'); cu.dimensions='3D'; sp=cu.splines.new('POLY'); sp.points.add(len(pts)-1); sp.use_cyclic_u=cyclic; [setattr(q,'co',(p_[0],p_[1],0,1)) for q,p_ in zip(sp.points,pts)]; cu.bevel_depth=bev; cu.bevel_resolution=4; cu.use_fill_caps=True; cu.twist_mode='Z_UP'; o=obj(n,cu,parent); cu.materials.append(m); return o
 def cloudline(circles,base,o=(.3,.2),n=240):        # the outline of a cloud: the outer edge of these circles, cut flat underneath
     out=[]
     for i in range(n):
@@ -849,7 +849,7 @@ if PART=='K1A':        # right up against the camera lenses on the phone's back;
         hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,180+kf(t,(0,-9),(1.3,5)),kf(t,(0,4),(1.3,-2)),0); sw.location=V((kf(t,(0,-5),(1.3,17)),-12,Pc.z+7)); sw.rotation_euler=(V(sw.location)-V((5.5,0,Pc.z))).to_track_quat('Z','Y').to_euler()
         c=V((kf(t,(0,7.6),(1.3,5.2)),-kf(t,(0,17.5),(1.3,13.5)),Pc.z+kf(t,(0,1.8),(1.3,.3)))); look2(c,(5.7,0,Pc.z+.1),50,(c-V((5.7,-.6,Pc.z))).length,3.5)
 if PART=='K1B':        # along the titanium edge, close, the glass still dark; the warm light runs down it
-    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0))
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); R1.data.energy=30000; R1.data.size=44; light('soft','AREA',(1,1,1),7000,36,(-42,-13,7),(0,0,Pc.z+3),18)
     def step(f,t):
         hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,kf(t,(0,-5),(1.3,3)),-8,0); R1.location=V((kf(t,(0,36),(1.3,-6)),30,26)); R1.rotation_euler=(V(R1.location)-V((0,0,Pc.z+3))).to_track_quat('Z','Y').to_euler()
         c=V((kf(t,(0,13.8),(1.3,11.2)),-4.4,Pc.z+5.7)); look2(c,(kf(t,(0,1.8),(1.3,-.8)),-.3,Pc.z+3.9),50,(c-V((6.4,-.4,Pc.z+3.9))).length,2.8)
@@ -866,7 +866,7 @@ if PART=='K2':        # close along the screen from the side; then back, and str
         look2(c,(0,0,aim(Pc.z,d,kf(t,(0,770),(1.8,765),(2.45,760)))),50,(c-Pc).length,2.8); stand(e,Pc+V((0,0,.25*math.sin(t*1.5))),kf(t,(0,-6),(4.8,-10)),kf(t,(0,3),(4.8,-4)),-4); g=ease((t-2.1)/.4)
         for q,x0,y,z,v,ln_ in st: q.location=(((x0-v*(t-2.1)+70)%140)-70,y,z); q.scale=(ln_,.05*g+.0001,.05*g+.0001)
 if PART=='K3':        # the phone turns its back and lifts away; its chip comes out; the camera goes right in while 23 of its 100 cells light, then back out
-    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.5)); c0=V((0,-47,10.5)); at0=V((0,0,aim(Pc.z,47,PY))); Pup=atpx(c0,at0,540,395,60); Hc=atpx(c0,at0,540,835,41); SC=.80; ch=obj('chip',None)
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.5)); c0=V((0,-47,10.5)); at0=V((0,0,aim(Pc.z,47,PY))); Pup=atpx(c0,at0,540,395,60); Hc=atpx(c0,at0,540,850,41); SC=.90; ch=obj('chip',None)
     slab('chb',10,10,.6,.9,mat('chb',(.012,.013,.016),.28,0,coat=.7),.12,ch,0); slab('chr',10,10,.26,.9,mat('chr',(.83,.62,.32),.28,1),.06,ch,.36,((9.3,9.3,.6),)); dk=mat('celld',(.035,.036,.042),.3,.5); lt=mat('celll',(.02,.02,.02),.3,0,lin((255,160,50)),9); cells=[]
     for j in range(10):
         for i in range(10): bpy.ops.mesh.primitive_cube_add(size=1,location=((i-4.5)*.88,(j-4.5)*.88,.40)); q=bpy.context.object; q.scale=(.76,.76,.16); b=q.modifiers.new('b','BEVEL'); b.width=.04; b.segments=2; q.data.materials.append(dk); q.parent=ch; cells.append(q)
@@ -874,7 +874,7 @@ if PART=='K3':        # the phone turns its back and lifts away; its chip comes 
         hk(t0,'c',f+60,270); P_(m).inputs['Emission Strength'].default_value=1.25; u0=ease((t-.55)/.65); P=Pc.lerp(Pup,ease((t-.8)/.9)); stand(e,P,180*u0,-6*u0); u=ease((t-1.15)/.85); st=P+V((0,-.7,0)); w2=math.sin(math.pi*u)
         ch.location=st.lerp(Hc,u)+V((2.0*w2,-5*w2,0)); sc=(.25+(SC-.25)*u)*c01((t-1.1)/.12); ch.scale=(max(.0001,sc),)*3; ch.rotation_euler=(rad(90-10*u),0,rad(180*(1-u)**2+kf(t,(4.4,0),(5.8,9)))); k=int(round(23*c01((t-2.45)/1.2)))
         for i_,q in enumerate(cells): lit=i_<k; q.material_slots[0].material=lt if lit else dk; q.scale=(.76,.76,.16*(1+1.2*math.exp(-max(0,t-2.45-1.2*i_/23)*9)) if lit else .16)
-        g=ease((t-2.0)/.45)-ease((t-3.75)/.45); la=V((Hc.x+kf(t,(2.3,-2.5),(3.7,1.7)),Hc.y,Hc.z-2.85)); cm_=la+V((-.6,-9.5,-1.3)); c=c0.lerp(cm_,g)+V((kf(t,(0,1.2),(5.8,-1.2))*(1-g),0,0)); look2(c,at0.lerp(la,g),50,(cm_-la).length if g>.5 else ((c-Hc).length if t>1.7 else (c-P).length),2.2 if g>.5 else 2.8)
+        g=ease((t-2.0)/.45)-ease((t-3.75)/.45); la=V((Hc.x+kf(t,(2.3,-2.8),(3.7,1.9)),Hc.y,Hc.z-3.15)); cm_=la+V((-.6,-10.5,-1.4)); c=c0.lerp(cm_,g)+V((kf(t,(0,1.2),(5.8,-1.2))*(1-g),0,0)); look2(c,at0.lerp(la,g),50,(cm_-la).length if g>.5 else ((c-Hc).length if t>1.7 else (c-P).length),2.2 if g>.5 else 2.8)
 if PART=='K4':        # a ring of marks runs round the phone: twenty minutes; then the warm light turns cool and a ring of cold light runs out over the floor; once more on the echo
     e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,11.0)); wm=emi('tick',(1,1,1),3.0); dm=mat('tickd',(.09,.09,.10),.5); ticks=[]; NT=60; RR=9.9; TW=2.2; TE=4.3; ice=emi('rip',(.45,.72,1),3.0)
     for i in range(NT):
@@ -883,7 +883,7 @@ if PART=='K4':        # a ring of marks runs round the phone: twenty minutes; th
     for i in range(2): bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.014,major_segments=200,minor_segments=8); q=sm(bpy.context.object); q.data.materials.append(ice); rip.append(q)
     def step(f,t):
         hk(t0,'d',f,144); P_(m).inputs['Emission Strength'].default_value=1.25; k=c01((t-.35)/1.35); u=ease((t-TW)/.7); R1.data.color=lerp3((1,.60,.30),(.30,.62,1),u); R2.data.color=lerp3((.8,.88,1),(.45,.75,1),u); P_(bg).inputs['Emission Color'].default_value=(*lerp3((.55,.5,.48),(.28,.44,.78),u),1)
-        R1.data.energy=30000*(1+.7*math.sin(math.pi*c01((t-TW)/.5))+.6*math.sin(math.pi*c01((t-TE)/.5)))
+        R1.data.energy=90000*(1+.7*math.sin(math.pi*c01((t-TW)/.5))+.6*math.sin(math.pi*c01((t-TE)/.5)))
         for i,q in enumerate(ticks): q.material_slots[0].material=wm if i<k*NT else dm
         for q,T0 in zip(rip,(TW,TE)): v=c01((t-T0)/.9); r_=6+64*v; q.location=(0,0,.09); q.scale=(r_,r_,1) if 0<v<1 else (.0001,)*3
         b_=1+.05*math.sin(math.pi*c01((t-TW)/.3))+.05*math.sin(math.pi*c01((t-TE)/.3)); e.scale=(b_,)*3; stand(e,Pc,kf(t,(0,-7),(5.6,7)),0); d=kf(t,(0,31),(.35,31),(1.05,58),(5.6,55)); c=V((0,-d,Pc.z+2)); look2(c,(0,0,aim(Pc.z,d,700)),50,(c-Pc).length,4.0)
