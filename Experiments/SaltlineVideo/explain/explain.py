@@ -2,7 +2,7 @@
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
 T3=(8.07,10.9,12.35); D3=14.67; PRE=68/30; T4=(362/30,584/30); D4=26.87; T5=(2.51,3.22,4.01); D5=5.13; D6=8.54          # cut 8: the moments inside the new scenes, from the voice and the music
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5,Y6=D6,TH=8.01/30,V1=4.8,V2=7.8,V3=4.8,V4=6.0,B1=3.6,B2=4.8,B3=5.8,B4=5.6,B5=6.4,B6=7.2,LA=1,LB=1,LC=1)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5,Y6=D6,TH=8.01/30,V1=4.8,V2=7.8,V3=4.8,V4=6.0,B1=3.6,B2=4.8,B3=5.8,B4=5.6,B5=6.4,B6=7.2,LA=1,LB=1,LC=1,K1A=1.3,K1B=1.3,K1C=2.4,K2=4.8,K3=5.8,K4=5.6,K5=6.4,K6=7.2)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -822,9 +822,93 @@ if PART in ('LA','LB','LC'):        # 1 Jan, 14:20: "not cartoon, professional":
     if PART=='LC':        # black, with two coloured edges, the way gaming gear is shown
         B.inputs[0].default_value=(.02,.015,.03,1); B.inputs[1].default_value=.03; light('key','AREA',(1,1,1),5000,36,(-10,-40,36),(0,0,7),12); light('rim','AREA',(1,.08,.55),42000,44,(-34,30,20),(0,0,7),10); light('rim2','AREA',(.05,.75,1),42000,44,(34,30,20),(0,0,7),10); backdrop((.35,.12,.6),.35,120,160)
     def step(f,t): hk(t0,'c',40,270); P_(m).inputs['Emission Strength'].default_value=1.0 if PART=='LB' else 1.3; stand(e,Pc,-24,-6,-5); c=V((7,-40,12.5)); look(c,(0,0,aim(Pc.z,40,760)),50,(c-Pc).length,2.8)
+# third version (1 Jan, 15:16: Andrew chose look A, the black studio): nothing toy-like; a dark glass floor, clean white light, one warm edge, amber as the one colour
+AMB=(255,176,80)
+def black():
+    B=S.world.node_tree.nodes['Background']; B.inputs[0].default_value=(.02,.02,.025,1); B.inputs[1].default_value=.03; mrf=[n_ for n_ in fl.node_tree.nodes if n_.type=='MAP_RANGE'][0]; mrf.inputs[3].default_value=.06; mrf.inputs[4].default_value=.20
+    K_=light('key','AREA',(1,1,1),9000,36,(-30,-34,40),(0,0,7),12); R1=light('rim','AREA',(1,.60,.30),30000,44,(30,34,30),(0,0,7),10); R2=light('rim2','AREA',(.8,.88,1),16000,30,(-34,30,30),(0,0,7),6); bg,bk=backdrop((.55,.5,.48),.30,120,160); return K_,R1,R2,bg
+def phone2(clear=False):        # the phone with its side buttons, which the close shots see
+    e,m,t0=phone(clear); tb=mat('tib',(.32,.31,.30),.34,1)
+    for x,y,w_ in ((2.6,3.92,1.9),(3.3,-3.92,1.15),(1.75,-3.92,1.15),(5.1,-3.92,.62)): q=slab('btn',w_,.36,.12,.14,tb,.03,e,0); q.rotation_euler=(rad(90),0,0); q.location=(x,y,0)
+    return e,m,t0
+def tube(n,pts,m,bev=.12,cyclic=True,parent=None):        # a line of light: a thin pipe through these points (in XY)
+    cu=bpy.data.curves.new(n,'CURVE'); cu.dimensions='3D'; sp=cu.splines.new('POLY'); sp.points.add(len(pts)-1); sp.use_cyclic_u=cyclic; [setattr(q,'co',(p_[0],p_[1],0,1)) for q,p_ in zip(sp.points,pts)]; cu.bevel_depth=bev; cu.bevel_resolution=4; cu.use_fill_caps=True; o=obj(n,cu,parent); cu.materials.append(m); return o
+def cloudline(circles,base,o=(.3,.2),n=240):        # the outline of a cloud: the outer edge of these circles, cut flat underneath
+    out=[]
+    for i in range(n):
+        a_=2*math.pi*i/n; dx,dy=math.cos(a_),math.sin(a_); far=0
+        for cx,cy,r in circles:
+            b_=(cx-o[0])*dx+(cy-o[1])*dy; dc=b_*b_-((cx-o[0])**2+(cy-o[1])**2-r*r)
+            if dc>=0: far=max(far,b_+math.sqrt(dc))
+        if dy<0: far=min(far,(base-o[1])/dy)
+        out.append((o[0]+far*dx,o[1]+far*dy))
+    return out
+if PART=='K1A':        # right up against the camera lenses on the phone's back; a strip of light goes across them
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); sw=light('sweep','AREA',(1,1,1),2400,12,(0,-14,16),(5.5,0,9),1.8)
+    def step(f,t):
+        hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,180+kf(t,(0,-9),(1.3,5)),kf(t,(0,4),(1.3,-2)),0); sw.location=V((kf(t,(0,-5),(1.3,17)),-12,Pc.z+7)); sw.rotation_euler=(V(sw.location)-V((5.5,0,Pc.z))).to_track_quat('Z','Y').to_euler()
+        c=V((kf(t,(0,7.6),(1.3,5.2)),-kf(t,(0,17.5),(1.3,13.5)),Pc.z+kf(t,(0,1.8),(1.3,.3)))); look2(c,(5.7,0,Pc.z+.1),50,(c-V((5.7,-.6,Pc.z))).length,3.5)
+if PART=='K1B':        # along the titanium edge, close, the glass still dark; the warm light runs down it
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0))
+    def step(f,t):
+        hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,kf(t,(0,-5),(1.3,3)),-8,0); R1.location=V((kf(t,(0,36),(1.3,-6)),30,26)); R1.rotation_euler=(V(R1.location)-V((0,0,Pc.z+3))).to_track_quat('Z','Y').to_euler()
+        c=V((kf(t,(0,13.8),(1.3,11.2)),-4.4,Pc.z+5.7)); look2(c,(kf(t,(0,1.8),(1.3,-.8)),-.3,Pc.z+3.9),50,(c-V((6.4,-.4,Pc.z+3.9))).length,2.8)
+if PART=='K1C':        # it turns to face us and its screen wakes with the game on it
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0))
+    def step(f,t):
+        hk(t0,'c',f,270); u=1-(1-c01(t/.6))**3; P_(m).inputs['Emission Strength'].default_value=1.25*ease((t-.12)/.35); stand(e,Pc+V((0,0,.25*math.sin(t*1.4))),80*(1-u)-8*u+kf(t,(.6,0),(2.4,6)),-6*u,-14*(1-u)-3*u); K_.data.energy=9000*(1+.8*math.sin(math.pi*c01((t-.12)/.4)))
+        d=kf(t,(0,27),(.6,41),(2.4,38)); c=V((kf(t,(0,8),(.6,5),(2.4,2)),-d,12.0)); look2(c,(0,0,aim(Pc.z,d,760)),50,(c-Pc).length,2.8)
+if PART=='K2':        # close along the screen from the side; then back, and streaks of light race past behind the phone
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); rr=np.random.default_rng(3); ws=emi('stw',(1,1,1),9); am=emi('sta',lin(AMB),9); st=[]
+    for i in range(46): bpy.ops.mesh.primitive_cube_add(size=1); q=bpy.context.object; q.data.materials.append(am if i%4==0 else ws); st.append((q,float(rr.uniform(-70,70)),float(rr.uniform(10,46)),float(rr.uniform(1.2,24)),float(rr.uniform(70,150)),float(rr.uniform(5,16))))
+    def step(f,t):
+        hk(t0,'c',f+30,270); P_(m).inputs['Emission Strength'].default_value=1.25; a_=rad(kf(t,(0,36),(1.8,22),(2.45,4),(4.8,-4))); d=kf(t,(0,28),(1.8,31),(2.45,44),(4.8,41)); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+kf(t,(0,-3.5),(1.8,-2.5),(2.45,3.0))))
+        look2(c,(0,0,aim(Pc.z,d,kf(t,(0,770),(1.8,765),(2.45,760)))),50,(c-Pc).length,2.8); stand(e,Pc+V((0,0,.25*math.sin(t*1.5))),kf(t,(0,-6),(4.8,-10)),kf(t,(0,3),(4.8,-4)),-4); g=ease((t-2.1)/.4)
+        for q,x0,y,z,v,ln_ in st: q.location=(((x0-v*(t-2.1)+70)%140)-70,y,z); q.scale=(ln_,.05*g+.0001,.05*g+.0001)
+if PART=='K3':        # the phone turns its back and lifts away; its chip comes out; the camera goes right in while 23 of its 100 cells light, then back out
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.5)); c0=V((0,-47,10.5)); at0=V((0,0,aim(Pc.z,47,PY))); Pup=atpx(c0,at0,540,395,60); Hc=atpx(c0,at0,540,835,41); SC=.80; ch=obj('chip',None)
+    slab('chb',10,10,.6,.9,mat('chb',(.012,.013,.016),.28,0,coat=.7),.12,ch,0); slab('chr',10,10,.26,.9,mat('chr',(.83,.62,.32),.28,1),.06,ch,.36,((9.3,9.3,.6),)); dk=mat('celld',(.035,.036,.042),.3,.5); lt=mat('celll',(.02,.02,.02),.3,0,lin((255,160,50)),9); cells=[]
+    for j in range(10):
+        for i in range(10): bpy.ops.mesh.primitive_cube_add(size=1,location=((i-4.5)*.88,(j-4.5)*.88,.40)); q=bpy.context.object; q.scale=(.76,.76,.16); b=q.modifiers.new('b','BEVEL'); b.width=.04; b.segments=2; q.data.materials.append(dk); q.parent=ch; cells.append(q)
+    def step(f,t):
+        hk(t0,'c',f+60,270); P_(m).inputs['Emission Strength'].default_value=1.25; u0=ease((t-.55)/.65); P=Pc.lerp(Pup,ease((t-.8)/.9)); stand(e,P,180*u0,-6*u0); u=ease((t-1.15)/.85); st=P+V((0,-.7,0)); w2=math.sin(math.pi*u)
+        ch.location=st.lerp(Hc,u)+V((2.0*w2,-5*w2,0)); sc=(.25+(SC-.25)*u)*c01((t-1.1)/.12); ch.scale=(max(.0001,sc),)*3; ch.rotation_euler=(rad(90-10*u),0,rad(180*(1-u)**2+kf(t,(4.4,0),(5.8,9)))); k=int(round(23*c01((t-2.45)/1.2)))
+        for i_,q in enumerate(cells): lit=i_<k; q.material_slots[0].material=lt if lit else dk; q.scale=(.76,.76,.16*(1+1.2*math.exp(-max(0,t-2.45-1.2*i_/23)*9)) if lit else .16)
+        g=ease((t-2.0)/.45)-ease((t-3.75)/.45); la=V((Hc.x+kf(t,(2.3,-2.5),(3.7,1.7)),Hc.y,Hc.z-2.85)); cm_=la+V((-.6,-9.5,-1.3)); c=c0.lerp(cm_,g)+V((kf(t,(0,1.2),(5.8,-1.2))*(1-g),0,0)); look2(c,at0.lerp(la,g),50,(cm_-la).length if g>.5 else ((c-Hc).length if t>1.7 else (c-P).length),2.2 if g>.5 else 2.8)
+if PART=='K4':        # a ring of marks runs round the phone: twenty minutes; then the warm light turns cool and a ring of cold light runs out over the floor; once more on the echo
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,11.0)); wm=emi('tick',(1,1,1),3.0); dm=mat('tickd',(.09,.09,.10),.5); ticks=[]; NT=60; RR=9.9; TW=2.2; TE=4.3; ice=emi('rip',(.45,.72,1),3.0)
+    for i in range(NT):
+        a_=rad(90-360*i/NT); bpy.ops.mesh.primitive_cube_add(size=1,location=(RR*math.cos(a_),0,Pc.z+RR*math.sin(a_))); q=bpy.context.object; q.scale=(.22,.16,.9 if i%5 else 1.5); q.rotation_euler=(0,rad(90)-a_,0); q.data.materials.append(dm); ticks.append(q)
+    rip=[]
+    for i in range(2): bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.014,major_segments=200,minor_segments=8); q=sm(bpy.context.object); q.data.materials.append(ice); rip.append(q)
+    def step(f,t):
+        hk(t0,'d',f,144); P_(m).inputs['Emission Strength'].default_value=1.25; k=c01((t-.35)/1.35); u=ease((t-TW)/.7); R1.data.color=lerp3((1,.60,.30),(.30,.62,1),u); R2.data.color=lerp3((.8,.88,1),(.45,.75,1),u); P_(bg).inputs['Emission Color'].default_value=(*lerp3((.55,.5,.48),(.28,.44,.78),u),1)
+        R1.data.energy=30000*(1+.7*math.sin(math.pi*c01((t-TW)/.5))+.6*math.sin(math.pi*c01((t-TE)/.5)))
+        for i,q in enumerate(ticks): q.material_slots[0].material=wm if i<k*NT else dm
+        for q,T0 in zip(rip,(TW,TE)): v=c01((t-T0)/.9); r_=6+64*v; q.location=(0,0,.09); q.scale=(r_,r_,1) if 0<v<1 else (.0001,)*3
+        b_=1+.05*math.sin(math.pi*c01((t-TW)/.3))+.05*math.sin(math.pi*c01((t-TE)/.3)); e.scale=(b_,)*3; stand(e,Pc,kf(t,(0,-7),(5.6,7)),0); d=kf(t,(0,31),(.35,31),(1.05,58),(5.6,55)); c=V((0,-d,Pc.z+2)); look2(c,(0,0,aim(Pc.z,d,700)),50,(c-Pc).length,4.0)
+if PART=='K5':        # close on the phone as the game's files lift out of it; up to a cloud drawn in light that takes them in; its lock closes and turns amber; back down to the phone
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); c0=V((0,-50,10.0)); at0=V((0,0,aim(8.5,50,880))); Pc=V((0,0,8.5)); CP=atpx(c0,at0,540,400,52); K=.8; TL=4.3; TN=4.95; wl=emi('cl',(1,1,1),4.0); lkm=emi('lk',(1,1,1),2.5)
+    cl=tube('cloud',cloudline(((-5.2,-.6,3.6),(-1.8,1.4,4.6),(2.6,.9,4.2),(6.0,-.8,3.2)),-2.9),wl,.13); cl.rotation_euler=(rad(90),0,0); cl.location=CP; cl.scale=(K,)*3
+    lk=obj('lock',None); lk.location=CP+V((.25*K,0,-.75*K)); lk.rotation_euler=(rad(90),0,0); lk.scale=(K*.95,)*3; tube('lkb',rrect(2.6,2.1,.45),lkm,.12,True,lk); sh_=tube('lks',[(-.8,1.05),(-.8,1.6)]+[(.8*math.cos(rad(180-a_)),1.6+.8*math.sin(rad(180-a_))) for a_ in range(0,181,10)]+[(.8,1.6),(.8,1.05)],lkm,.12,False,lk)
+    N=36; tw=emi('tlw',(1,1,1),1.6); ta=emi('tla',lin(AMB),2.2); cu=[]; rr=np.random.default_rng(9)
+    for i in range(N):
+        q=slab('tile',1.9,1.3,.08,.28,ta if i%4==0 else tw,.02)
+        cu.append((q,Pc+V((float(rr.uniform(-5.5,5.5)),-1.0,float(rr.uniform(-2.2,2.2)))),CP+V((float(rr.uniform(-2.5,2.5)),-.4,float(rr.uniform(-1.4,1.0)))),.12+2.6*i/N,float(rr.uniform(.8,1.25)),V(rr.uniform(-1.6,1.6,3).tolist()),float(rr.choice([-1,1])*rr.uniform(3,7))))
+    def step(f,t):
+        hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.25; b_=1+.05*math.sin(math.pi*c01((t-TN-.45)/.3)); e.scale=(b_,)*3; stand(e,Pc+V((0,0,.4*math.sin(t*1.6))),kf(t,(0,10),(6.4,-8)),6)
+        for q,st,en,s0,sz_,sp_,sd in cu:
+            u=ease((t-s0)/1.55); w2=math.sin(math.pi*u); q.location=st.lerp(en,u)+V((sd*w2,-3*w2,0)); q.scale=(max(.0001,sz_*min(1,u*7)*(1-u**5)),)*3; q.rotation_euler=tuple(V((rad(90),0,0))+sp_*(1-u)*w2)
+        v=c01((t-TL)/.24); sh_.location=(0,.8*(1-back(v)),0); pz=math.sin(math.pi*c01((t-TL)/.45)); P_(wl).inputs['Emission Strength'].default_value=4.0*(1+.9*pz); P_(lkm).inputs['Emission Color'].default_value=(*lerp3((1,1,1),lin(AMB),c01((t-TL)/.2)),1); P_(lkm).inputs['Emission Strength'].default_value=2.5+5*c01((t-TL)/.2)
+        g1=ease((t-.8)/1.3); g3=ease((t-TN)/.7); cc=V((-5,-27,Pc.z-2)); ce=V((3,-33,Pc.z+1)); c=cc.lerp(c0,g1).lerp(ce,g3); at=V((0,0,aim(Pc.z,27,770))).lerp(at0,g1).lerp(V((0,0,aim(Pc.z,33,760))),g3); look2(c,at,50,(c-Pc).length,4.0)
+if PART=='K6':        # the phone comes toward you out of the dark, turning from its back to its screen; a breath of light; then it lifts away to the top for the two videos
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); TB=2.3
+    def step(f,t):
+        hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.25; up=ease((t-2.9)/.8); u=c01(t/1.5); k=1-(1-u)**3; P=V((5*(1-k),46*(1-k)+up*16,10.5+3*(1-k)+.35*math.sin(t*1.5)+up*6.4))
+        stand(e,P,-8+188*(1-k)+kf(t,(1.5,0),(7.2,12)),3-10*(1-k),-6*(1-k)); K_.data.energy=9000*(1+.9*math.sin(math.pi*c01((t-TB)/.5))); d=kf(t,(0,46),(1.5,43),(7.2,41)); c=V((0,-d,12.0)); look2(c,(0,0,aim(10.5,d,PY)),50,(c-P).length,2.8)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
-MB=PART[0]=='B'
+MB=PART[0] in 'BK'
 if MB:          # fast things blur: every moving thing's place is written down for each frame and its neighbours, so the renderer knows how it was moving
     R.use_motion_blur=True; R.motion_blur_shutter=.5
     for g_ in sorted(set(x for f in FRAMES for x in (f-1,f,f+1))):
