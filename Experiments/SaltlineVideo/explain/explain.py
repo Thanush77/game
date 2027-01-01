@@ -2,7 +2,7 @@
 import bpy,sys,os,math,glob,random,time,numpy as np
 from mathutils import Vector as V,Quaternion as Q,noise as NZ
 T3=(8.07,10.9,12.35); D3=14.67; PRE=68/30; T4=(362/30,584/30); D4=26.87; T5=(2.51,3.22,4.01); D5=5.13; D6=8.54          # cut 8: the moments inside the new scenes, from the voice and the music
-A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5,Y6=D6,TH=8.01/30,V1=4.8,V2=7.8,V3=4.8,V4=6.0,B1=3.6,B2=4.8,B3=5.8,B4=5.6,B5=6.4,B6=7.2)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
+A,O,PART,FR,W,H,SPP=sys.argv[sys.argv.index('--')+1:]; W,H,SPP=int(W),int(H),int(SPP); FPS=30; NF=int(dict(X1=3.7,X2=4.4,X3=8.2,X4=9.0,X5=7.2,X6=6.4,X7=4.0,X8=7.4,X9=4.6,X10=6.0,X13=4.6,X12=8.2,X14=7.5,Y0=5.2,Y1=14.0,Y2=19.2,Y3=D3,Y4=D4,Y5=D5,Y6=D6,TH=8.01/30,V1=4.8,V2=7.8,V3=4.8,V4=6.0,B1=3.6,B2=4.8,B3=5.8,B4=5.6,B5=6.4,B6=7.2,LA=1,LB=1,LC=1)[PART]*FPS); a,c,s=map(int,FR.split(',')); FRAMES=[f for f in range(a,NF,s)][:c]
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; C=S.collection; rad=math.radians; rnd=random.Random(4); rg=np.random.default_rng(4)
 SC=sorted(glob.glob(A+'/*.jpg')); BLUE=(.10,.42,1.0); HOT=(1,.16,.03)
 def ease(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -810,6 +810,18 @@ if PART=='B6':        # the phone flies toward you, turning once, and lands; pap
         hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); up=ease((t-2.9)/.8); u=c01(t/1.5); k=1-(1-u)**3; P=V((6*(1-k),60*(1-k)+up*16,10.5+10*(1-k)+.35*math.sin(t*1.5)+up*6.4))
         stand(e,P,-8+360*(1-k)+kf(t,(1.5,0),(7.2,14)),3-20*(1-k),-10*(1-k)); s_=1+.08*math.sin(math.pi*c01((t-1.5)/.25))+.06*math.sin(math.pi*c01((t-TB)/.25)); e.scale=(s_,)*3; cf(t,TB,V((0,4,10.5)))
         d=kf(t,(0,46),(1.5,44),(7.2,42)); c=V((0,-d,11.5)); look2(c,(0,0,aim(10.5,d,PY)),50,(c-P).length,2.8)
+if PART in ('LA','LB','LC'):        # 1 Jan, 14:20: "not cartoon, professional": three grown-up looks of one shot, for Andrew to choose from by eye
+    e,m,t0=phone(); Pc=V((0,0,9.0)); B=S.world.node_tree.nodes['Background']; FL=[o_ for o_ in C.objects if o_.type=='MESH' and len(o_.data.materials) and o_.data.materials[0]==fl][0]
+    if PART=='LA':        # a black studio: dark glass floor, clean white light, one warm edge
+        B.inputs[0].default_value=(.02,.02,.025,1); B.inputs[1].default_value=.03; light('key','AREA',(1,1,1),9000,36,(-30,-34,40),(0,0,7),12); light('rim','AREA',(1,.60,.30),30000,44,(30,34,22),(0,0,7),10); light('rim2','AREA',(.8,.88,1),16000,30,(-34,30,14),(0,0,7),6); backdrop((.55,.5,.48),.30,120,160)
+    if PART=='LB':        # a white studio: no horizon, a soft shadow under the phone, the phone in its own colours
+        FL.is_shadow_catcher=True; T=S.world.node_tree; N_=T.nodes.new; L_=T.links.new; A_,E_=N_('ShaderNodeBackground'),N_('ShaderNodeBackground'); A_.inputs[0].default_value=(.92,.93,.95,1); E_.inputs[0].default_value=(.62,.64,.68,1); tc=N_('ShaderNodeTexCoord'); sb=N_('ShaderNodeVectorMath'); sb.operation='SUBTRACT'; sb.inputs[1].default_value=(.5,.62,0); ml=N_('ShaderNodeVectorMath'); ml.operation='MULTIPLY'; ml.inputs[1].default_value=(1,H/W,0)
+        ln=N_('ShaderNodeVectorMath'); ln.operation='LENGTH'; mr=N_('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; mr.inputs[1].default_value=.15; mr.inputs[2].default_value=1.25; m1,m2=N_('ShaderNodeMixShader'),N_('ShaderNodeMixShader'); lp=N_('ShaderNodeLightPath'); L_(tc.outputs['Window'],sb.inputs[0]); L_(sb.outputs['Vector'],ml.inputs[0]); L_(ml.outputs['Vector'],ln.inputs[0]); L_(ln.outputs['Value'],mr.inputs[0])
+        L_(mr.outputs[0],m1.inputs[0]); L_(A_.outputs[0],m1.inputs[1]); L_(E_.outputs[0],m1.inputs[2]); L_(lp.outputs['Is Camera Ray'],m2.inputs[0]); L_(B.outputs[0],m2.inputs[1]); L_(m1.outputs[0],m2.inputs[2]); L_(m2.outputs[0],T.nodes['World Output'].inputs[0]); B.inputs[0].default_value=(1,1,1,1); B.inputs[1].default_value=.55
+        light('key','AREA',(1,1,1),16000,60,(-24,-30,52),(0,0,6),40); light('fill','AREA',(1,1,1),5000,50,(40,-30,14),(0,0,8),14); light('rim','AREA',(1,1,1),12000,40,(30,40,36),(0,0,8),10)
+    if PART=='LC':        # black, with two coloured edges, the way gaming gear is shown
+        B.inputs[0].default_value=(.02,.015,.03,1); B.inputs[1].default_value=.03; light('key','AREA',(1,1,1),5000,36,(-10,-40,36),(0,0,7),12); light('rim','AREA',(1,.08,.55),42000,44,(-34,30,20),(0,0,7),10); light('rim2','AREA',(.05,.75,1),42000,44,(34,30,20),(0,0,7),10); backdrop((.35,.12,.6),.35,120,160)
+    def step(f,t): hk(t0,'c',40,270); P_(m).inputs['Emission Strength'].default_value=1.0 if PART=='LB' else 1.3; stand(e,Pc,-24,-6,-5); c=V((7,-40,12.5)); look(c,(0,0,aim(Pc.z,40,760)),50,(c-Pc).length,2.8)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
 R.resolution_x=W; R.resolution_y=H; R.image_settings.file_format='OPEN_EXR'; R.image_settings.color_mode='RGB'; S.view_settings.view_transform='Standard'; os.makedirs(O,exist_ok=True)
 MB=PART[0]=='B'
