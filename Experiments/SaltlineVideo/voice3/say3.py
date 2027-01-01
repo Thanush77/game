@@ -3,13 +3,13 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['n1', "This is running on an iPhone."], ['n2', "But the picture isn't the interesting part. The interesting part is what you can't see."],
-     ['n3', "It ran at around a hundred and twenty frames a second, while using less than a quarter of the phone's graphics power."],
-     ['n4', "More than three quarters of it was never needed. It had room to spare."], ['n5', "And here's what I didn't expect."],
-     ['n6', "After twenty minutes of running, the phone was cooler than when it started."],
-     ['n7', "Even the game's files are designed to live in your own private cloud space, instead of filling up your phone."],
-     ['n8', "So this isn't really about one game."], ['n9', "It's about gaming on a phone without worrying about heat, performance or storage."],
-     ['n10', "If you game on your phone, this one is for you."], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 17:40: Andrew: about 60 seconds; the voice, the tone and the lines of the 28-second one were wrong. Calm and sure now, a person telling it, no shouting.
+L = [['p1', "The game on this screen is running on an iPhone."], ['p2', "Games that look like this are normally built for far more powerful machines."],
+     ['p3', "But the picture is not the story. The story is how little the phone needed to draw it."],
+     ['p4', "Around one hundred and twenty frames per second."], ['p5', "Less than a quarter of its graphics power."],
+     ['p6', "And after twenty minutes, a phone cooler than when it started."],
+     ['p7', "The game's files are designed to live in your own private cloud space, rather than fill your phone."],
+     ['p8', "This was never about a single game."], ['p9', "It is about what gaming on a phone can become."],
+     ['p10', "To everyone who plays on their phone: this one is yours."], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 17:45: Andrew: the chatty lines were "not professional". These are in the register of the film's narration, which he approved: formal, calm, short.
 if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
