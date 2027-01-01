@@ -32,6 +32,7 @@ jobs:
           { case $J in
               kokoro) ~/v/bin/pip install -q kokoro && ~/v/bin/python $S kokoro ~/out ;;
               cb*) ~/v/bin/pip install -q chatterbox-tts 'setuptools<80' && ~/v/bin/python $S cb ~/out ${J#cb} ;;
+              re_*) git clone -q --depth 1 -b vs3-${J#re_} https://github.com/${{ github.repository }} ~/o0 && cp ~/o0/*.flac ~/out/ && ls ~/out | wc -l ;;
               orph) ~/v/bin/pip install -q llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu && ~/v/bin/pip install -q orpheus-cpp && ~/v/bin/python $S orph ~/out ;;
             esac; } 2>&1 | tail -80 | cut -c1-300 | tee ~/out/log.txt || true
           ~/v/bin/python $S hear ~/out 2>&1 | tail -200 | cut -c1-300 | tee -a ~/out/log.txt || true

@@ -3,10 +3,11 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['a', "Can you believe what you're looking at right now is running on an iPhone?"], ['b', "And honestly, the graphics aren't even the most interesting part."],
-     ['c', "This ran at around one hundred and twenty FPS, without using even a quarter of the phone's graphics power."], ['cx', "This ran at around one hundred and twenty frames per second, without using even a quarter of the phone's graphics power."],
-     ['d', "And here's something I didn't expect."], ['e', "After twenty minutes of running, the phone was actually cooler than at the start."],
-     ['f', "Even the game files are designed to live in your own private cloud space, instead of filling up your phone."], ['g', "Now imagine what this could mean for mobile gaming."], ['end', "The full video and the hand cam are on my channel."]]
+L = [['h', "A phone isn't supposed to do this."], ['a', "This game is running on an iPhone."], ['b', "At around a hundred and twenty frames a second."],
+     ['c', "And it wasn't even trying hard. It used less than a quarter of its graphics power."], ['c2', "And it used less than a quarter of the phone's graphics power."],
+     ['d', "Twenty minutes later, the phone was cooler than when it started."], ['e', "And the game's files? They're designed to live in your own private cloud space, not fill up your phone."],
+     ['f', "If you game on your phone, this one's for you."], ['end', "The full video and the hand cam are on my channel."]]          # 1 Jan, 10:30: new lines (Andrew: the dialogues were not good)
+if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
     return x[max(0, k[0] - int(.03 * sr)):k[-1] + int(.10 * sr)] if len(k) else x
@@ -19,7 +20,8 @@ if mode == 'kokoro':
     for name, (c, w) in VO.items():
         try:
             p = P.get(c) or P.setdefault(c, KPipeline(lang_code=c)); v = sum(p.load_voice(n) * k for n, k in w.items())
-            for i, t in L: keep(f'kk_{name}', i, np.concatenate([np.asarray(r.audio) for r in p(t, voice=v, speed=1.0)]), 24000)
+            for tag, sp in (('', 1.0), ('s', .92)):
+                for i, t in L: keep(f'kk_{name}{tag}', i, np.concatenate([np.asarray(r.audio) for r in p(t, voice=v, speed=sp)]), 24000)
         except Exception as e: print('voice failed', name, str(e)[:200])
 elif mode == 'cb':
     import torch; from chatterbox.tts import ChatterboxTTS
@@ -40,7 +42,7 @@ else:
     try: um = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True)
     except Exception as e: um = None; print('no UTMOS:', str(e)[:200])
     for f in sorted(glob.glob(os.path.join(out, '*.flac'))):
-        b = os.path.basename(f)[:-5]; line = b.rsplit('-', 1)[1]; x, sr = sf.read(f, dtype='float32'); r = dict(voice=b.rsplit('-', 1)[0], line=line, text=tx[line], file=b + '.flac', sec=round(len(x) / sr, 3))
+        b = os.path.basename(f)[:-5]; line = b.rsplit('-', 1)[1]; x, sr = sf.read(f, dtype='float32'); r = dict(voice=b.rsplit('-', 1)[0], line=line, text=tx.get(line, ''), file=b + '.flac', sec=round(len(x) / sr, 3))
         x = x.reshape(-1) if x.ndim == 1 else x.mean(1); y = torchaudio.functional.resample(torch.from_numpy(x), sr, 16000).numpy()          # read here, not by Whisper's own file reader (it failed beside Kokoro)
         sg = list(w.transcribe(y, beam_size=3, word_timestamps=True)[0]); r['heard'] = ' '.join(s.text.strip() for s in sg); r['words'] = [[q.word.strip(), round(float(q.start), 3), round(float(q.end), 3)] for s in sg for q in (s.words or [])]
         if um is not None:
