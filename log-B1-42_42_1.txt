@@ -1,0 +1,40 @@
+DONE B1 64 38.0 s
+Time: 00:37.99 (Saving: 00:00.10)
+DONE B1 65 38.0 s
+Time: 00:38.00 (Saving: 00:00.10)
+DONE B1 66 38.0 s
+Time: 00:37.87 (Saving: 00:00.10)
+DONE B1 67 37.9 s
+Time: 00:37.90 (Saving: 00:00.11)
+DONE B1 68 37.9 s
+Time: 00:37.91 (Saving: 00:00.10)
+DONE B1 69 37.9 s
+Time: 00:37.73 (Saving: 00:00.10)
+DONE B1 70 37.7 s
+Time: 00:37.85 (Saving: 00:00.10)
+DONE B1 71 37.9 s
+Time: 00:37.59 (Saving: 00:00.10)
+DONE B1 72 37.6 s
+Time: 00:37.63 (Saving: 00:00.10)
+DONE B1 73 37.6 s
+Time: 00:37.59 (Saving: 00:00.10)
+DONE B1 74 37.6 s
+Time: 00:37.52 (Saving: 00:00.10)
+DONE B1 75 37.5 s
+Time: 00:37.49 (Saving: 00:00.10)
+DONE B1 76 37.5 s
+Time: 00:37.46 (Saving: 00:00.10)
+DONE B1 77 37.5 s
+Time: 00:37.40 (Saving: 00:00.10)
+DONE B1 78 37.4 s
+Time: 00:37.39 (Saving: 00:00.10)
+DONE B1 79 37.4 s
+Time: 00:37.30 (Saving: 00:00.10)
+DONE B1 80 37.3 s
+Time: 00:37.24 (Saving: 00:00.10)
+DONE B1 81 37.2 s
+Time: 00:37.29 (Saving: 00:00.10)
+DONE B1 82 37.3 s
+Time: 00:37.26 (Saving: 00:00.10)
+DONE B1 83 37.3 s
+Blender quit
