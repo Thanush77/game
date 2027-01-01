@@ -31,10 +31,11 @@ elif mode == 'cb':
 elif mode == 'orph':
     from orpheus_cpp import OrpheusCpp
     o = OrpheusCpp(verbose=False, lang='en')
-    for v in ('leo', 'dan', 'zac'):
-        for i, t in L:
-            try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
-            except Exception as e: print('orpheus failed', v, i, str(e)[:200])
+    for v in ([sys.argv[3]] if len(sys.argv) > 3 and sys.argv[3] != 'orph' else ['leo', 'dan', 'zac']):
+        for k in (1, 2, 3):          # three readings of every line: this voice says a line differently each time, so the best one is picked after
+            for i, t in L:
+                try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}{k}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
+                except Exception as e: print('orpheus failed', v, i, str(e)[:200])
 else:
     import glob, torch, torchaudio
     from faster_whisper import WhisperModel
