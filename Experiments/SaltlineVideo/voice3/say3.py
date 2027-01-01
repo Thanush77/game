@@ -1,0 +1,50 @@
+# The Short's voice, third try (1 Jan): several open voices read the lines, a listening model scores every reading, and the scores choose.
+# Nobody's voice is copied: Kokoro's own made voices (Apache 2.0), Chatterbox's own built-in voice (MIT), Orpheus's own named voices (Apache 2.0).
+# say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
+import sys, json, os, numpy as np, soundfile as sf
+mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
+L = [['a', "Can you believe what you're looking at right now is running on an iPhone?"], ['b', "And honestly, the graphics aren't even the most interesting part."],
+     ['c', "This ran at around one hundred and twenty FPS, without using even a quarter of the phone's graphics power."], ['cx', "This ran at around one hundred and twenty frames per second, without using even a quarter of the phone's graphics power."],
+     ['d', "And here's something I didn't expect."], ['e', "After twenty minutes of running, the phone was actually cooler than at the start."],
+     ['f', "Even the game files are designed to live in your own private cloud space, instead of filling up your phone."], ['g', "Now imagine what this could mean for mobile gaming."], ['end', "The full video and the hand cam are on my channel."]]
+def trim(x, sr):
+    e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
+    return x[max(0, k[0] - int(.03 * sr)):k[-1] + int(.10 * sr)] if len(k) else x
+def keep(name, i, x, sr): x = trim(np.asarray(x, np.float32).reshape(-1), sr); sf.write(os.path.join(out, f'{name}-{i}.flac'), x, sr); print('said', name, i, round(len(x) / sr, 2), flush=True)
+if mode == 'kokoro':
+    from kokoro import KPipeline
+    VO = dict(michael=('a', {'am_michael': 1}), fenrir=('a', {'am_fenrir': 1}), puck=('a', {'am_puck': 1}), echo=('a', {'am_echo': 1}), eric=('a', {'am_eric': 1}), liam=('a', {'am_liam': 1}), onyx=('a', {'am_onyx': 1}), adam=('a', {'am_adam': 1}),
+              george=('b', {'bm_george': 1}), fable=('b', {'bm_fable': 1}), daniel=('b', {'bm_daniel': 1}), lewis=('b', {'bm_lewis': 1}), mifen=('a', {'am_michael': .5, 'am_fenrir': .5}), mipuck=('a', {'am_michael': .5, 'am_puck': .5}), feonyx=('a', {'am_fenrir': .6, 'am_onyx': .4}), heart=('a', {'af_heart': 1}))
+    P = {}
+    for name, (c, w) in VO.items():
+        try:
+            p = P.get(c) or P.setdefault(c, KPipeline(lang_code=c)); v = sum(p.load_voice(n) * k for n, k in w.items())
+            for i, t in L: keep(f'kk_{name}', i, np.concatenate([np.asarray(r.audio) for r in p(t, voice=v, speed=1.0)]), 24000)
+        except Exception as e: print('voice failed', name, str(e)[:200])
+elif mode == 'cb':
+    import torch; from chatterbox.tts import ChatterboxTTS
+    m = ChatterboxTTS.from_pretrained(device='cpu'); s = int(sys.argv[3])
+    for tag, ex, cfg in (('a', .5, .5), ('b', .65, .4)):
+        for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb_def{tag}{s}', i, m.generate(t, exaggeration=ex, cfg_weight=cfg, temperature=.7).numpy(), m.sr)
+elif mode == 'orph':
+    from orpheus_cpp import OrpheusCpp
+    o = OrpheusCpp(verbose=False, lang='en')
+    for v in ('leo', 'dan', 'zac'):
+        for i, t in L:
+            try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
+            except Exception as e: print('orpheus failed', v, i, str(e)[:200])
+else:
+    import glob, torch
+    from faster_whisper import WhisperModel
+    w = WhisperModel('small.en', device='cpu', compute_type='int8'); T = []; tx = dict(L)
+    try: um = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True)
+    except Exception as e: um = None; print('no UTMOS:', str(e)[:200])
+    for f in sorted(glob.glob(os.path.join(out, '*.flac'))):
+        b = os.path.basename(f)[:-5]; line = b.rsplit('-', 1)[1]; x, sr = sf.read(f, dtype='float32'); r = dict(voice=b.rsplit('-', 1)[0], line=line, text=tx[line], file=b + '.flac', sec=round(len(x) / sr, 3))
+        sg = list(w.transcribe(f, beam_size=3, word_timestamps=True)[0]); r['heard'] = ' '.join(s.text.strip() for s in sg); r['words'] = [[q.word.strip(), round(float(q.start), 3), round(float(q.end), 3)] for s in sg for q in (s.words or [])]
+        if um is not None:
+            try:
+                with torch.no_grad(): r['utmos'] = round(float(um(torch.from_numpy(x.reshape(-1)).unsqueeze(0), sr)), 3)
+            except Exception as e: r['utmos'] = str(e)[:80]
+        T.append(r); print(r['file'], r['sec'], r.get('utmos'), '|', r['heard'], flush=True)
+    json.dump(T, open(os.path.join(out, 'takes.json'), 'w'), indent=0)
