@@ -717,7 +717,7 @@ def confetti(n,seed,cols):        # paper bits thrown up and toward the camera f
         u=t-t0
         for q,v,sp_,sz in L_:
             if u<=0: q.scale=(.0001,)*3; q.location=org; continue
-            k=(1-math.exp(-1.7*u))/1.7; q.location=org+v*k+V((0,0,-10*u*u)); q.scale=(sz,sz*.5,.03); q.rotation_euler=tuple(sp_*u)
+            k=(1-math.exp(-1.7*u))/1.7; q.location=org+v*k+V((0,0,-7*u*u)); q.scale=(sz*1.15,sz*.6,.03); q.rotation_euler=tuple(sp_*u)
     return go
 def gamepad():        # a plain game controller, nobody's make: body, two grips, a cross, four buttons, two sticks
     g=obj('pad',None); wh=mat('padw',lin((246,246,250)),.3,0,coat=.5); dk=mat('padd',(.02,.02,.025),.35,coat=.3); slab('padb',8.6,4.6,1.5,2.0,wh,.25,g,0)
@@ -737,20 +737,20 @@ def tower():        # a plain gaming PC seen from its glass side: three lit fans
         bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.32,depth=.12,location=(x,-1.95,z)); q=bpy.context.object; q.rotation_euler=(rad(90),0,0); q.data.materials.append(dk); q.parent=g
     q=slab('pcbar',4.9,.42,.1,.2,emi('bar',lin((255,255,255)),6),.02,g,0); q.rotation_euler=(rad(90),0,0); q.location=(0,-1.95,-2.75); return g
 if PART=='B1':        # a game controller, then a gaming PC, each knocked out of the picture; then the phone lands with the game on it, and paper flies
-    e,m,t0=phone(); candy(*CORAL); Pc=V((0,0,10.5)); pad=gamepad(); pc=tower(); cf=confetti(130,3,(YEL,WHT,(60,200,255),GRN,PINK)); mv=toys((('t',150,270,84,3.2,YEL),('s',965,1500,70,2.8,WHT),('s',905,190,98,2.2,YEL),('c',80,1490,60,2.6,YEL)),V((0,-47,11.5)),(0,0,aim(Pc.z,47,PY)))
+    e,m,t0=phone(); candy(*CORAL); Pc=V((0,0,10.5)); pad=gamepad(); pc=tower(); cf=confetti(170,3,(YEL,WHT,(60,200,255),GRN,PINK)); mv=toys((('t',150,270,84,3.2,YEL),('s',965,1500,70,2.8,WHT),('s',905,190,98,2.2,YEL),('c',80,1490,60,2.6,YEL)),V((0,-47,11.5)),(0,0,aim(Pc.z,47,PY)))
     def step(f,t):
         hk(t0,'c',f,270); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t)
-        a_=pop(t,.02); u=max(0,t-.85); pad.location=Pc+V((-52*u,10*u,14*u-26*u*u+.4*math.sin(t*3))); pad.scale=(max(.0001,1.12*a_*max(0,1-1.5*u)),)*3; pad.rotation_euler=(rad(80)+6*u,7*u,rad(-7)+10*u)
-        a_=pop(t,1.0); u=max(0,t-1.9); pc.location=Pc+V((52*u,12*u,12*u-26*u*u+.4*math.sin(t*3+1))); pc.scale=(max(.0001,a_*max(0,1-1.5*u)),)*3; pc.rotation_euler=(5*u,6*u,rad(-26)-9*u)
+        a_=pop(t,-.2); u=max(0,t-.85); pad.location=Pc+V((-52*u,10*u,14*u-26*u*u+.4*math.sin(t*3))); pad.scale=(max(.0001,1.5*a_*max(0,1-1.5*u)),)*3; pad.rotation_euler=(rad(80)+6*u,7*u,rad(-7)+10*u)
+        a_=pop(t,1.0); u=max(0,t-1.9); pc.location=Pc+V((52*u,12*u,12*u-26*u*u+.4*math.sin(t*3+1))); pc.scale=(max(.0001,1.38*a_*max(0,1-1.5*u)),)*3; pc.rotation_euler=(5*u,6*u,rad(-26)-9*u)
         u=c01((t-1.95)/.55); k=1-(1-u)**3; w_=(1-u)**2; s_=(1+.10*math.sin(math.pi*c01((t-2.5)/.25))) if t>1.95 else .0001; e.scale=(s_,)*3
         stand(e,(Pc+V((9,70,24))).lerp(Pc,k)+V((0,0,.3*math.sin(t*1.4))),-8+540*w_+kf(t,(2.5,0),(3.6,5)),2-40*w_,-3+200*w_); cf(t,2.5,Pc+V((0,3,0)))
         d=kf(t,(0,47),(2.42,47),(2.6,44.5),(3.6,43.5)); c=V((0,-d,11.5))+(handshake(t,.55*math.exp(-(t-2.5)*6),8) if t>=2.5 else V((0,0,0))); look2(c,(0,0,aim(Pc.z,d,PY)),50,d,2.8)
 if PART=='B2':        # close on the game from the side; then back: a giant 120 drops in over the phone and the game's frames race round it
-    e,m,t0=phone(); candy(*BLU); Pc=V((0,0,9.5)); cm,ct=screenmat('card'); P_(cm).inputs['Emission Strength'].default_value=1.1; wb=mat('cardw',(1,1,1),.5,0,(1,1,1),.9); cards=[]; NC=12; RR=13.5; TA=rad(20)
+    e,m,t0=phone(); candy(*BLU); Pc=V((0,0,9.5)); cm,ct=screenmat('card'); P_(cm).inputs['Emission Strength'].default_value=1.1; wb=mat('cardw',(1,1,1),.5,0,(1,1,1),.9); cards=[]; NC=12; RR=13.5; TA=rad(19)
     for i in range(NC):
         q=obj('cd%d'%i,None); cards.append((q,i))
         for z_,mm,sx,sy in ((.035,cm,1,1),(-.035,cm,1,1),(0,wb,1.07,1.16)): bpy.ops.mesh.primitive_plane_add(size=1); w_=bpy.context.object; w_.data.materials.append(mm); w_.scale=(sx,sy,1); w_.location=(0,0,z_); w_.parent=q
-    num=text3('0',7.6,1.7,mat('num',lin(YEL),.22,0,lin(YEL),.3,coat=.6),.14); NB=V((0,6,13.9)); mv=toys((('t',965,1500,40,1.9,YEL),('s',85,1480,64,2.6,PINK),('s',975,150,98,1.8,PINK)),V((0,-52,11)),(0,0,aim(Pc.z,52,PY)))
+    num=text3('0',9.6,2.0,mat('num',lin(YEL),.22,0,lin(YEL),.3,coat=.6),.16); NB=V((0,6,14.6)); mv=toys((('t',965,1500,40,1.9,YEL),('s',85,1480,64,2.6,PINK),('s',975,150,98,1.8,PINK)),V((0,-52,11)),(0,0,aim(Pc.z,52,PY)))
     def step(f,t):
         hk(t0,'c',f+30,270); hk(ct,'c',f+30,270); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); a_=rad(kf(t,(0,36),(1.8,22),(2.45,0),(4.8,-6))); d=kf(t,(0,28),(1.8,31),(2.45,52),(4.8,54)); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+kf(t,(0,-4.0),(1.8,-3.0),(2.45,1.5))))
         look2(c,(0,0,aim(Pc.z,d,kf(t,(0,770),(1.8,765),(2.45,PY)))),50,(c-Pc).length,2.8); stand(e,Pc+V((0,0,.25*math.sin(t*1.5))),kf(t,(0,-6),(4.8,-4)),kf(t,(0,3),(4.8,-3)))
@@ -777,7 +777,7 @@ if PART=='B4':        # the clock's marks race round: twenty minutes gone; then 
     while len(sp)<44:
         x,z=float(rr.uniform(-10.5,10.5)),float(rr.uniform(-15,15))
         if abs(x)<9 and abs(z)<4.8: continue
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1); q=bpy.context.object; q.data.materials.append(wg); sp.append((q,Pc+V((x,float(rr.uniform(-5,7)),z)),float(rr.uniform(0,.45)),float(rr.uniform(.22,.55))))
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=1); q=bpy.context.object; q.data.materials.append(wg); sp.append((q,Pc+V((x,float(rr.uniform(-5,7)),z)),float(rr.uniform(0,.45)),float(rr.uniform(.3,.75))))
     def step(f,t):
         hk(t0,'d',f,144); P_(m).inputs['Emission Strength'].default_value=1.1; k=c01((t-.35)/1.35); u=ease((t-TW)/.6); wipe(*COOL,-.1+2.3*u,u)
         for i,q in enumerate(ticks): q.material_slots[0].material=wm if i<k*NT else dm
@@ -805,9 +805,9 @@ if PART=='B5':        # close on the phone as the game's files burst out of it; 
         for i,q in enumerate(bs): a_=6.283*i/10; r_=1.9+5.5*c01((t-TL)/.45); q.location=LS+V((r_*math.cos(a_),-.6,r_*math.sin(a_)-.7)); q.scale=(max(.0001,.38*math.sin(math.pi*c01((t-TL)/.5))),)*3
         g1=ease((t-.8)/1.3); g3=ease((t-TN)/.7); cc=V((-5,-27,Pc.z-2)); ce=V((3,-33,Pc.z+1)); c=cc.lerp(c0,g1).lerp(ce,g3); at=V((0,0,aim(Pc.z,27,770))).lerp(at0,g1).lerp(V((0,0,aim(Pc.z,33,760))),g3); look2(c,at,50,(c-Pc).length,4.0)
 if PART=='B6':        # the phone flies toward you, turning once, and lands; paper flies; then it lifts away to the top and leaves room for the two videos
-    e,m,t0=phone(); candy(*SUN); cf=confetti(150,7,((255,70,50),(44,104,255),WHT,GRN,PINK)); TB=2.3; mv=toys((('s',120,250,90,3.0,(255,70,50)),('t',960,1500,44,2.0,(44,104,255)),('c',70,1500,66,2.8,(44,104,255)),('s',960,200,96,2.4,WHT)),V((0,-46,11.5)),(0,0,aim(10.5,46,PY)))
+    e,m,t0=phone(); candy(*SUN); cf=confetti(220,7,((255,70,50),(44,104,255),WHT,GRN,PINK)); TB=2.3; mv=toys((('s',120,250,90,3.0,(255,70,50)),('t',960,1500,44,2.0,(44,104,255)),('c',70,1500,66,2.8,(44,104,255)),('s',960,200,96,2.4,WHT)),V((0,-46,11.5)),(0,0,aim(10.5,46,PY)))
     def step(f,t):
-        hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); up=ease((t-3.6)/.9); u=c01(t/1.5); k=1-(1-u)**3; P=V((6*(1-k),60*(1-k)+up*16,10.5+10*(1-k)+.35*math.sin(t*1.5)+up*6.4))
+        hk(t0,'e',f,220); P_(m).inputs['Emission Strength'].default_value=1.1; mv(t); up=ease((t-2.9)/.8); u=c01(t/1.5); k=1-(1-u)**3; P=V((6*(1-k),60*(1-k)+up*16,10.5+10*(1-k)+.35*math.sin(t*1.5)+up*6.4))
         stand(e,P,-8+360*(1-k)+kf(t,(1.5,0),(7.2,14)),3-20*(1-k),-10*(1-k)); s_=1+.08*math.sin(math.pi*c01((t-1.5)/.25))+.06*math.sin(math.pi*c01((t-TB)/.25)); e.scale=(s_,)*3; cf(t,TB,V((0,4,10.5)))
         d=kf(t,(0,46),(1.5,44),(7.2,42)); c=V((0,-d,11.5)); look2(c,(0,0,aim(10.5,d,PY)),50,(c-P).length,2.8)
 R=S.render; R.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.03; cy.use_denoising=True; cy.max_bounces=6; cy.diffuse_bounces=2; cy.glossy_bounces=4; cy.transparent_max_bounces=30; cy.sample_clamp_indirect=6; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=True
