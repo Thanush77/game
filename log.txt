@@ -1,0 +1,201 @@
+257
+kk_erics-a.flac 2.069 4.438 | This game is running on an iPhone.
+kk_erics-b.flac 2.492 4.414 | at around 120 frames a second.
+kk_erics-c.flac 4.383 4.401 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_erics-d.flac 3.005 4.408 | Twenty minutes later, the phone was cooler than when it started.
+kk_erics-e.flac 4.797 4.401 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_erics-end.flac 3.008 4.374 | The full video and the hand cam are both on my channel.
+kk_erics-f.flac 2.359 4.403 | If you game on your phone, this one's for you.
+kk_erics-h.flac 2.062 4.369 | A phone isn't supposed to do this.
+kk_fable-a.flac 2.489 4.287 | This game is running on an iPhone.
+kk_fable-b.flac 3.233 4.327 | at around 120 frames a second.
+kk_fable-c.flac 4.673 4.322 | And it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_fable-d.flac 3.638 4.337 | Twenty minutes later, the phone was cooler than when it started.
+kk_fable-e.flac 5.218 4.223 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_fable-end.flac 3.577 4.26 | The full video and the hand cam are both on my channel.
+kk_fable-f.flac 2.778 4.256 | If you game on your phone, this one's for you.
+kk_fable-h.flac 2.563 4.203 | A phone isn't supposed to do this.
+kk_fables-a.flac 2.62 4.265 | This game is running on an iPhone.
+kk_fables-b.flac 3.519 4.366 | at around 120 frames a second.
+kk_fables-c.flac 4.92 4.3 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_fables-d.flac 3.874 4.368 | Twenty minutes later, the phone was cooler than when it started.
+kk_fables-e.flac 5.471 4.235 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_fables-end.flac 3.753 4.327 | The full video and the hand cam are both on my channel.
+kk_fables-f.flac 3.036 4.268 | If you game on your phone, this one's for you.
+kk_fables-h.flac 2.74 4.203 | A phone isn't supposed to do this.
+kk_fenrir-a.flac 1.598 4.321 | This game is running on an iPhone.
+kk_fenrir-b.flac 2.373 4.441 | at around 120 frames a second.
+kk_fenrir-c.flac 4.681 4.473 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_fenrir-d.flac 3.0 4.423 | Twenty minutes later, the phone was cooler than when it started.
+kk_fenrir-e.flac 5.3 4.424 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_fenrir-end.flac 2.922 4.4 | The full video and the hand cam are both on my channel.
+kk_fenrir-f.flac 1.966 4.384 | If you game on your phone, this one's for you.
+kk_fenrir-h.flac 1.666 4.335 | A phone isn't supposed to do this.
+kk_fenrirs-a.flac 1.71 4.371 | This game is running on an iPhone.
+kk_fenrirs-b.flac 2.534 4.442 | at around 120 frames a second.
+kk_fenrirs-c.flac 5.007 4.492 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_fenrirs-d.flac 3.118 4.458 | Twenty minutes later, the phone was cooler than when it started.
+kk_fenrirs-e.flac 5.514 4.462 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_fenrirs-end.flac 3.084 4.413 | The full video and the handcam are both on my channel.
+kk_fenrirs-f.flac 2.087 4.399 | If you game on your phone, this one's for you.
+kk_fenrirs-h.flac 1.752 4.374 | A phone isn't supposed to do this.
+kk_feonyx-a.flac 1.893 4.411 | This game is running on an iPhone.
+kk_feonyx-b.flac 2.524 4.454 | at around 120 frames a second.
+kk_feonyx-c.flac 4.423 4.483 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_feonyx-d.flac 3.013 4.448 | Twenty minutes later, the phone was cooler than when it started.
+kk_feonyx-e.flac 5.178 4.486 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_feonyx-end.flac 3.068 4.423 | The full video and the hand cam are both on my channel.
+kk_feonyx-f.flac 2.161 4.395 | If you game on your phone, this one's for you.
+kk_feonyx-h.flac 1.854 4.367 | A phone isn't supposed to do this.
+kk_feonyxs-a.flac 1.938 4.406 | This game is running on an iPhone.
+kk_feonyxs-b.flac 2.638 4.45 | at around 120 frames a second.
+kk_feonyxs-c.flac 4.824 4.494 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_feonyxs-d.flac 3.181 4.46 | Twenty minutes later, the phone was cooler than when it started.
+kk_feonyxs-e.flac 5.46 4.49 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_feonyxs-end.flac 3.228 4.452 | The full video and the hand cam are both on my channel.
+kk_feonyxs-f.flac 2.33 4.447 | If you game on your phone, this one's for you.
+kk_feonyxs-h.flac 1.961 4.385 | A phone isn't supposed to do this.
+kk_george-a.flac 2.478 4.208 | This game is running on an iPhone.
+kk_george-b.flac 3.275 4.265 | at around 120 frames a second.
+kk_george-c.flac 5.016 4.293 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_george-d.flac 3.718 4.278 | Twenty minutes later, the phone was cooler than when it started.
+kk_george-e.flac 5.802 4.203 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_george-end.flac 3.702 4.152 | The full video and the hand cam are both on my channel.
+kk_george-f.flac 2.737 4.095 | If you game on your phone, this one's for you.
+kk_george-h.flac 2.372 4.197 | A phone isn't supposed to do this.
+kk_georges-a.flac 2.665 4.228 | This game is running on an iPhone.
+kk_georges-b.flac 3.562 4.279 | at around 120 frames a second.
+kk_georges-c.flac 5.316 4.323 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_georges-d.flac 3.975 4.309 | Twenty minutes later, the phone was cooler than when it started.
+kk_georges-e.flac 6.274 4.176 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_georges-end.flac 4.082 4.082 | The full video and the hand cam are both on my channel.
+kk_georges-f.flac 2.914 4.135 | If you game on your phone, this one's for you.
+kk_georges-h.flac 2.507 4.212 | A phone isn't supposed to do this.
+kk_heart-a.flac 1.844 4.4 | This game is running on an iPhone.
+kk_heart-b.flac 2.522 4.502 | at around 120 frames a second.
+kk_heart-c.flac 4.511 4.513 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_heart-d.flac 3.13 4.493 | Twenty minutes later, the phone was cooler than when it started.
+kk_heart-e.flac 4.98 4.524 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_heart-end.flac 2.989 4.468 | The full video and the handcam are both on my channel.
+kk_heart-f.flac 2.187 4.467 | If you game on your phone, this one's for you.
+kk_heart-h.flac 1.856 4.412 | A phone isn't supposed to do this.
+kk_hearts-a.flac 1.904 4.436 | This game is running on an iPhone.
+kk_hearts-b.flac 2.647 4.512 | at around 120 frames a second.
+kk_hearts-c.flac 4.688 4.503 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_hearts-d.flac 3.271 4.496 | Twenty minutes later, the phone was cooler than when it started.
+kk_hearts-e.flac 5.163 4.522 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_hearts-end.flac 3.147 4.492 | The full video and the handcam are both on my channel.
+kk_hearts-f.flac 2.256 4.462 | If you game on your phone, this one's for you.
+kk_hearts-h.flac 1.91 4.424 | A phone isn't supposed to do this.
+kk_lewis-a.flac 2.037 3.833 | This game is running on an iPhone.
+kk_lewis-b.flac 3.052 4.112 | at around 120 frames a second.
+kk_lewis-c.flac 4.62 4.024 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_lewis-d.flac 3.529 4.256 | Twenty minutes later, the phone was cooler than when it started.
+kk_lewis-e.flac 5.347 3.786 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_lewis-end.flac 3.501 4.083 | The full video and the hand cam are both on my channel.
+kk_lewis-f.flac 2.466 4.058 | If you game on your phone, this one's for you.
+kk_lewis-h.flac 2.141 4.039 | A phone isn't supposed to do this.
+kk_lewiss-a.flac 2.213 4.135 | This game is running on an iPhone.
+kk_lewiss-b.flac 3.31 4.2 | at around 120 frames a second.
+kk_lewiss-c.flac 4.962 4.051 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_lewiss-d.flac 3.826 4.243 | Twenty minutes later, the phone was cooler than when it started.
+kk_lewiss-e.flac 5.649 3.927 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_lewiss-end.flac 3.675 4.148 | The full video and the hand cam are both on my channel.
+kk_lewiss-f.flac 2.644 4.119 | If you game on your phone, this one's for you.
+kk_lewiss-h.flac 2.247 4.011 | A phone isn't supposed to do this.
+kk_liam-a.flac 2.0 4.442 | This game is running on an iPhone.
+kk_liam-b.flac 2.409 4.406 | at around 120 frames a second.
+kk_liam-c.flac 4.276 4.418 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_liam-d.flac 2.988 4.435 | Twenty minutes later, the phone was cooler than when it started.
+kk_liam-e.flac 4.702 4.43 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_liam-end.flac 2.952 4.411 | The full video and the hand cam are both on my channel.
+kk_liam-f.flac 2.25 4.386 | If you game on your phone, this one's for you.
+kk_liam-h.flac 2.024 4.349 | A phone isn't supposed to do this.
+kk_liams-a.flac 2.108 4.447 | This game is running on an iPhone.
+kk_liams-b.flac 2.627 4.436 | at around 120 frames a second.
+kk_liams-c.flac 4.456 4.442 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_liams-d.flac 3.02 4.461 | Twenty minutes later, the phone was cooler than when it started.
+kk_liams-e.flac 4.967 4.441 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_liams-end.flac 3.159 4.422 | The full video and the hand cam are both on my channel.
+kk_liams-f.flac 2.317 4.373 | If you game on your phone, this one's for you.
+kk_liams-h.flac 2.098 4.356 | A phone isn't supposed to do this.
+kk_michael-a.flac 1.904 4.299 | This game is running on an iPhone.
+kk_michael-b.flac 2.532 4.281 | at around 120 frames a second.
+kk_michael-c.flac 4.969 4.371 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_michael-d.flac 3.447 4.319 | Twenty minutes later, the phone was cooler than when it started.
+kk_michael-e.flac 5.528 4.353 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_michael-end.flac 3.328 4.336 | The full video and the hand cam are both on my channel.
+kk_michael-f.flac 2.248 4.192 | If you game on your phone, this one's for you.
+kk_michael-h.flac 1.997 4.122 | A phone isn't supposed to do this.
+kk_michaels-a.flac 2.083 4.293 | This game is running on an iPhone.
+kk_michaels-b.flac 2.716 4.271 | at around 120 frames a second.
+kk_michaels-c.flac 5.246 4.36 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_michaels-d.flac 3.623 4.356 | Twenty minutes later, the phone was cooler than when it started.
+kk_michaels-e.flac 5.781 4.392 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_michaels-end.flac 3.68 4.363 | The full video and the hand cam are both on my channel.
+kk_michaels-f.flac 2.383 4.18 | If you game on your phone, this one's for you.
+kk_michaels-h.flac 2.125 4.218 | A phone isn't supposed to do this.
+kk_mifen-a.flac 1.68 4.32 | This game is running on an iPhone.
+kk_mifen-b.flac 2.376 4.389 | at around 120 frames a second.
+kk_mifen-c.flac 4.823 4.468 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_mifen-d.flac 3.25 4.449 | Twenty minutes later, the phone was cooler than when it started.
+kk_mifen-e.flac 5.357 4.462 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_mifen-end.flac 3.125 4.41 | The full video and the hand cam are both on my channel.
+kk_mifen-f.flac 2.042 4.368 | If you game on your phone, this one's for you.
+kk_mifen-h.flac 1.789 4.304 | A phone isn't supposed to do this.
+kk_mifens-a.flac 1.827 4.39 | This game is running on an iPhone.
+kk_mifens-b.flac 2.509 4.416 | at around 120 frames a second.
+kk_mifens-c.flac 5.081 4.462 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_mifens-d.flac 3.387 4.455 | Twenty minutes later, the phone was cooler than when it started.
+kk_mifens-e.flac 5.679 4.459 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_mifens-end.flac 3.337 4.402 | The full video and the hand cam are both on my channel.
+kk_mifens-f.flac 2.186 4.391 | If you game on your phone, this one's for you.
+kk_mifens-h.flac 1.926 4.32 | A phone isn't supposed to do this.
+kk_mipuck-a.flac 1.726 4.408 | This game is running on an iPhone.
+kk_mipuck-b.flac 2.349 4.393 | at around 120 frames a second.
+kk_mipuck-c.flac 4.714 4.468 | and it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_mipuck-d.flac 3.147 4.45 | Twenty minutes later, the phone was cooler than when it started.
+kk_mipuck-e.flac 5.357 4.463 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_mipuck-end.flac 3.129 4.439 | The full video and the hand cam are both on my channel.
+kk_mipuck-f.flac 2.02 4.328 | If you game on your phone, this one's for you.
+kk_mipuck-h.flac 1.781 4.273 | A phone isn't supposed to do this.
+kk_mipucks-a.flac 1.811 4.405 | This game is running on an iPhone.
+kk_mipucks-b.flac 2.481 4.426 | at around 120 frames a second.
+kk_mipucks-c.flac 4.969 4.466 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_mipucks-d.flac 3.234 4.459 | Twenty minutes later, the phone was cooler than when it started.
+kk_mipucks-e.flac 5.632 4.469 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_mipucks-end.flac 3.247 4.436 | The full video and the hand cam are both on my channel.
+kk_mipucks-f.flac 2.174 4.373 | If you game on your phone, this one's for you.
+kk_mipucks-h.flac 1.867 4.287 | A phone isn't supposed to do this.
+kk_onyx-a.flac 2.028 4.32 | This game is running on an iPhone.
+kk_onyx-b.flac 2.502 4.367 | at around 120 frames a second.
+kk_onyx-c.flac 4.173 4.331 | and it wasn't even trying hard. It used less than a quarter of its graphics power.
+kk_onyx-d.flac 3.061 4.343 | Twenty minutes later, the phone was cooler than when it started.
+kk_onyx-e.flac 4.833 4.321 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_onyx-end.flac 3.144 4.281 | The full video and the hand cam are both on my channel.
+kk_onyx-f.flac 2.29 4.197 | If you game on your phone, this one's for you.
+kk_onyx-h.flac 1.907 4.015 | A phone isn't supposed to do this.
+kk_onyxs-a.flac 2.163 4.358 | This game is running on an iPhone.
+kk_onyxs-b.flac 2.666 4.357 | at around 120 frames a second.
+kk_onyxs-c.flac 4.43 4.352 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_onyxs-d.flac 3.216 4.337 | Twenty minutes later, the phone was cooler than when it started.
+kk_onyxs-e.flac 5.043 4.34 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_onyxs-end.flac 3.319 4.315 | The full video and the hand cam are both on my channel.
+kk_onyxs-f.flac 2.42 4.203 | If you game on your phone, this one's for you.
+kk_onyxs-h.flac 1.972 4.166 | A phone isn't supposed to do this.
+kk_puck-a.flac 1.558 4.318 | This game is running on an iPhone.
+kk_puck-b.flac 2.281 4.402 | at around 120 frames a second.
+kk_puck-c.flac 4.245 4.469 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_puck-d.flac 2.895 4.42 | Twenty minutes later, the phone was cooler than when it started.
+kk_puck-e.flac 4.902 4.458 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_puck-end.flac 2.749 4.349 | The full video and the handcam are both on my channel.
+kk_puck-f.flac 1.883 4.297 | If you game on your phone, this one's for you.
+kk_puck-h.flac 1.546 4.247 | A phone isn't supposed to do this.
+kk_pucks-a.flac 1.681 4.361 | This game is running on an iPhone.
+kk_pucks-b.flac 2.408 4.426 | at around 120 frames a second.
+kk_pucks-c.flac 4.54 4.46 | And it wasn't even trying hard, it used less than a quarter of its graphics power.
+kk_pucks-d.flac 3.115 4.444 | Twenty minutes later, the phone was cooler than when it started.
+kk_pucks-e.flac 5.188 4.475 | The game's files are designed to live in your own private cloud space, not fill up your phone.
+kk_pucks-end.flac 2.966 4.411 | The full video and the hand cam are both on my channel.
+kk_pucks-f.flac 2.012 4.352 | If you game on your phone, this one's for you.
+kk_pucks-h.flac 1.64 4.219 | A phone isn't supposed to do this.

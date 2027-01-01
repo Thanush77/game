@@ -1,0 +1,16718 @@
+[
+{
+"voice": "kk_adam",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_adam-a.flac",
+"sec": 1.853,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.38
+],
+[
+"is",
+0.38,
+0.56
+],
+[
+"running",
+0.56,
+0.84
+],
+[
+"on",
+0.84,
+1.1
+],
+[
+"an",
+1.1,
+1.22
+],
+[
+"iPhone.",
+1.22,
+1.54
+]
+],
+"utmos": 4.432
+},
+{
+"voice": "kk_adam",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_adam-b.flac",
+"sec": 2.377,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.38
+],
+[
+"120",
+0.38,
+1.22
+],
+[
+"frames",
+1.22,
+1.64
+],
+[
+"a",
+1.64,
+1.9
+],
+[
+"second.",
+1.9,
+2.14
+]
+],
+"utmos": 4.418
+},
+{
+"voice": "kk_adam",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_adam-c.flac",
+"sec": 4.409,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.46
+],
+[
+"even",
+0.46,
+0.66
+],
+[
+"trying",
+0.66,
+1.06
+],
+[
+"hard.",
+1.06,
+1.5
+],
+[
+"It",
+2.02,
+2.08
+],
+[
+"used",
+2.08,
+2.34
+],
+[
+"less",
+2.34,
+2.56
+],
+[
+"than",
+2.56,
+2.78
+],
+[
+"a",
+2.78,
+2.88
+],
+[
+"quarter",
+2.88,
+3.1
+],
+[
+"of",
+3.1,
+3.3
+],
+[
+"its",
+3.3,
+3.44
+],
+[
+"graphics",
+3.44,
+3.8
+],
+[
+"power.",
+3.8,
+4.2
+]
+],
+"utmos": 4.456
+},
+{
+"voice": "kk_adam",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_adam-d.flac",
+"sec": 3.16,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.5
+],
+[
+"later,",
+0.5,
+0.9
+],
+[
+"the",
+1.26,
+1.34
+],
+[
+"phone",
+1.34,
+1.58
+],
+[
+"was",
+1.58,
+1.8
+],
+[
+"cooler",
+1.8,
+2.1
+],
+[
+"than",
+2.1,
+2.36
+],
+[
+"when",
+2.36,
+2.48
+],
+[
+"it",
+2.48,
+2.58
+],
+[
+"started.",
+2.58,
+2.92
+]
+],
+"utmos": 4.425
+},
+{
+"voice": "kk_adam",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_adam-e.flac",
+"sec": 4.909,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.12
+],
+[
+"game's",
+0.12,
+0.46
+],
+[
+"files",
+0.46,
+0.74
+],
+[
+"are",
+0.74,
+0.94
+],
+[
+"designed",
+0.94,
+1.26
+],
+[
+"to",
+1.26,
+1.48
+],
+[
+"live",
+1.48,
+1.64
+],
+[
+"in",
+1.64,
+1.78
+],
+[
+"your",
+1.78,
+1.88
+],
+[
+"own",
+1.88,
+2.08
+],
+[
+"private",
+2.08,
+2.48
+],
+[
+"cloud",
+2.48,
+2.76
+],
+[
+"space,",
+2.76,
+3.22
+],
+[
+"not",
+3.56,
+3.86
+],
+[
+"fill",
+3.86,
+4.12
+],
+[
+"up",
+4.12,
+4.24
+],
+[
+"your",
+4.24,
+4.38
+],
+[
+"phone.",
+4.38,
+4.66
+]
+],
+"utmos": 4.448
+},
+{
+"voice": "kk_adam",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_adam-end.flac",
+"sec": 3.037,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.28
+],
+[
+"video",
+0.28,
+0.64
+],
+[
+"and",
+0.64,
+0.84
+],
+[
+"the",
+0.84,
+0.94
+],
+[
+"hand",
+0.94,
+1.24
+],
+[
+"cam",
+1.24,
+1.6
+],
+[
+"are",
+1.6,
+1.94
+],
+[
+"both",
+1.94,
+2.16
+],
+[
+"on",
+2.16,
+2.36
+],
+[
+"my",
+2.36,
+2.52
+],
+[
+"channel.",
+2.52,
+2.84
+]
+],
+"utmos": 4.396
+},
+{
+"voice": "kk_adam",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_adam-f.flac",
+"sec": 2.108,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.22
+],
+[
+"game",
+0.22,
+0.4
+],
+[
+"on",
+0.4,
+0.56
+],
+[
+"your",
+0.56,
+0.66
+],
+[
+"phone,",
+0.66,
+1.0
+],
+[
+"this",
+1.22,
+1.34
+],
+[
+"one's",
+1.34,
+1.64
+],
+[
+"for",
+1.64,
+1.78
+],
+[
+"you.",
+1.78,
+1.98
+]
+],
+"utmos": 4.371
+},
+{
+"voice": "kk_adam",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_adam-h.flac",
+"sec": 1.878,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.4
+],
+[
+"isn't",
+0.4,
+0.78
+],
+[
+"supposed",
+0.78,
+1.02
+],
+[
+"to",
+1.02,
+1.3
+],
+[
+"do",
+1.3,
+1.46
+],
+[
+"this.",
+1.46,
+1.68
+]
+],
+"utmos": 4.351
+},
+{
+"voice": "kk_adams",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_adams-a.flac",
+"sec": 1.984,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.42
+],
+[
+"is",
+0.42,
+0.64
+],
+[
+"running",
+0.64,
+0.92
+],
+[
+"on",
+0.92,
+1.2
+],
+[
+"an",
+1.2,
+1.32
+],
+[
+"iPhone.",
+1.32,
+1.6
+]
+],
+"utmos": 4.419
+},
+{
+"voice": "kk_adams",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_adams-b.flac",
+"sec": 2.558,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.44
+],
+[
+"120",
+0.44,
+1.32
+],
+[
+"frames",
+1.32,
+1.76
+],
+[
+"a",
+1.76,
+2.06
+],
+[
+"second.",
+2.06,
+2.32
+]
+],
+"utmos": 4.445
+},
+{
+"voice": "kk_adams",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_adams-c.flac",
+"sec": 4.612,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.48
+],
+[
+"even",
+0.48,
+0.66
+],
+[
+"trying",
+0.66,
+1.08
+],
+[
+"hard.",
+1.08,
+1.5
+],
+[
+"It",
+2.04,
+2.14
+],
+[
+"used",
+2.14,
+2.44
+],
+[
+"less",
+2.44,
+2.68
+],
+[
+"than",
+2.68,
+2.92
+],
+[
+"a",
+2.92,
+3.04
+],
+[
+"quarter",
+3.04,
+3.28
+],
+[
+"of",
+3.28,
+3.48
+],
+[
+"its",
+3.48,
+3.62
+],
+[
+"graphics",
+3.62,
+3.98
+],
+[
+"power.",
+3.98,
+4.36
+]
+],
+"utmos": 4.464
+},
+{
+"voice": "kk_adams",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_adams-d.flac",
+"sec": 3.332,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.92
+],
+[
+"the",
+1.32,
+1.4
+],
+[
+"phone",
+1.4,
+1.66
+],
+[
+"was",
+1.66,
+1.92
+],
+[
+"cooler",
+1.92,
+2.24
+],
+[
+"than",
+2.24,
+2.5
+],
+[
+"when",
+2.5,
+2.62
+],
+[
+"it",
+2.62,
+2.72
+],
+[
+"started.",
+2.72,
+3.06
+]
+],
+"utmos": 4.443
+},
+{
+"voice": "kk_adams",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_adams-e.flac",
+"sec": 5.096,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.48
+],
+[
+"files",
+0.48,
+0.76
+],
+[
+"are",
+0.76,
+0.98
+],
+[
+"designed",
+0.98,
+1.34
+],
+[
+"to",
+1.34,
+1.54
+],
+[
+"live",
+1.54,
+1.74
+],
+[
+"in",
+1.74,
+1.9
+],
+[
+"your",
+1.9,
+2.0
+],
+[
+"own",
+2.0,
+2.22
+],
+[
+"private",
+2.22,
+2.62
+],
+[
+"cloud",
+2.62,
+2.9
+],
+[
+"space,",
+2.9,
+3.4
+],
+[
+"not",
+3.8,
+4.06
+],
+[
+"fill",
+4.06,
+4.3
+],
+[
+"up",
+4.3,
+4.44
+],
+[
+"your",
+4.44,
+4.58
+],
+[
+"phone.",
+4.58,
+4.86
+]
+],
+"utmos": 4.458
+},
+{
+"voice": "kk_adams",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_adams-end.flac",
+"sec": 3.17,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.28
+],
+[
+"video",
+0.28,
+0.66
+],
+[
+"and",
+0.66,
+0.86
+],
+[
+"the",
+0.86,
+0.96
+],
+[
+"hand",
+0.96,
+1.22
+],
+[
+"cam",
+1.22,
+1.6
+],
+[
+"are",
+1.6,
+1.98
+],
+[
+"both",
+1.98,
+2.26
+],
+[
+"on",
+2.26,
+2.48
+],
+[
+"my",
+2.48,
+2.64
+],
+[
+"channel.",
+2.64,
+2.96
+]
+],
+"utmos": 4.418
+},
+{
+"voice": "kk_adams",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_adams-f.flac",
+"sec": 2.228,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.28
+],
+[
+"game",
+0.28,
+0.46
+],
+[
+"on",
+0.46,
+0.62
+],
+[
+"your",
+0.62,
+0.72
+],
+[
+"phone,",
+0.72,
+1.08
+],
+[
+"this",
+1.3,
+1.42
+],
+[
+"one's",
+1.42,
+1.72
+],
+[
+"for",
+1.72,
+1.86
+],
+[
+"you.",
+1.86,
+2.1
+]
+],
+"utmos": 4.352
+},
+{
+"voice": "kk_adams",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_adams-h.flac",
+"sec": 1.966,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.44
+],
+[
+"isn't",
+0.44,
+0.86
+],
+[
+"supposed",
+0.86,
+1.08
+],
+[
+"to",
+1.08,
+1.36
+],
+[
+"do",
+1.36,
+1.52
+],
+[
+"this.",
+1.52,
+1.76
+]
+],
+"utmos": 4.366
+},
+{
+"voice": "kk_daniel",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_daniel-a.flac",
+"sec": 2.086,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.4
+],
+[
+"is",
+0.4,
+0.62
+],
+[
+"running",
+0.62,
+0.9
+],
+[
+"on",
+0.9,
+1.24
+],
+[
+"an",
+1.24,
+1.34
+],
+[
+"iPhone.",
+1.34,
+1.68
+]
+],
+"utmos": 4.297
+},
+{
+"voice": "kk_daniel",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_daniel-b.flac",
+"sec": 2.663,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.42
+],
+[
+"120",
+0.42,
+1.32
+],
+[
+"frames",
+1.32,
+1.84
+],
+[
+"a",
+1.84,
+2.12
+],
+[
+"second.",
+2.12,
+2.4
+]
+],
+"utmos": 4.283
+},
+{
+"voice": "kk_daniel",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_daniel-c.flac",
+"sec": 4.318,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.52
+],
+[
+"even",
+0.52,
+0.68
+],
+[
+"trying",
+0.68,
+1.06
+],
+[
+"hard,",
+1.06,
+1.52
+],
+[
+"it",
+1.92,
+1.98
+],
+[
+"used",
+1.98,
+2.22
+],
+[
+"less",
+2.22,
+2.46
+],
+[
+"than",
+2.46,
+2.68
+],
+[
+"a",
+2.68,
+2.8
+],
+[
+"quarter",
+2.8,
+2.98
+],
+[
+"of",
+2.98,
+3.2
+],
+[
+"its",
+3.2,
+3.34
+],
+[
+"graphics",
+3.34,
+3.66
+],
+[
+"power.",
+3.66,
+4.08
+]
+],
+"utmos": 4.247
+},
+{
+"voice": "kk_daniel",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_daniel-d.flac",
+"sec": 3.171,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.28
+],
+[
+"minutes",
+0.28,
+0.52
+],
+[
+"later,",
+0.52,
+0.96
+],
+[
+"the",
+1.2,
+1.26
+],
+[
+"phone",
+1.26,
+1.5
+],
+[
+"was",
+1.5,
+1.76
+],
+[
+"cooler",
+1.76,
+2.04
+],
+[
+"than",
+2.04,
+2.3
+],
+[
+"when",
+2.3,
+2.42
+],
+[
+"it",
+2.42,
+2.52
+],
+[
+"started.",
+2.52,
+2.94
+]
+],
+"utmos": 4.305
+},
+{
+"voice": "kk_daniel",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_daniel-e.flac",
+"sec": 5.047,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.5
+],
+[
+"files",
+0.5,
+0.76
+],
+[
+"are",
+0.76,
+1.02
+],
+[
+"designed",
+1.02,
+1.34
+],
+[
+"to",
+1.34,
+1.58
+],
+[
+"live",
+1.58,
+1.74
+],
+[
+"in",
+1.74,
+1.92
+],
+[
+"your",
+1.92,
+2.06
+],
+[
+"own",
+2.06,
+2.28
+],
+[
+"private",
+2.28,
+2.68
+],
+[
+"cloud",
+2.68,
+2.92
+],
+[
+"space,",
+2.92,
+3.38
+],
+[
+"not",
+3.76,
+3.9
+],
+[
+"fill",
+3.9,
+4.14
+],
+[
+"up",
+4.14,
+4.28
+],
+[
+"your",
+4.28,
+4.44
+],
+[
+"phone.",
+4.44,
+4.76
+]
+],
+"utmos": 4.112
+},
+{
+"voice": "kk_daniel",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_daniel-end.flac",
+"sec": 3.116,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.34
+],
+[
+"video",
+0.34,
+0.72
+],
+[
+"and",
+0.72,
+0.94
+],
+[
+"the",
+0.94,
+1.04
+],
+[
+"hand",
+1.04,
+1.28
+],
+[
+"cam",
+1.28,
+1.6
+],
+[
+"are",
+1.6,
+1.94
+],
+[
+"both",
+1.94,
+2.16
+],
+[
+"on",
+2.16,
+2.36
+],
+[
+"my",
+2.36,
+2.56
+],
+[
+"channel.",
+2.56,
+2.9
+]
+],
+"utmos": 4.207
+},
+{
+"voice": "kk_daniel",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_daniel-f.flac",
+"sec": 2.395,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.26
+],
+[
+"game",
+0.26,
+0.44
+],
+[
+"on",
+0.44,
+0.62
+],
+[
+"your",
+0.62,
+0.82
+],
+[
+"phone,",
+0.82,
+1.18
+],
+[
+"this",
+1.44,
+1.56
+],
+[
+"one's",
+1.56,
+1.88
+],
+[
+"for",
+1.88,
+2.0
+],
+[
+"you.",
+2.0,
+2.22
+]
+],
+"utmos": 4.129
+},
+{
+"voice": "kk_daniel",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_daniel-h.flac",
+"sec": 2.13,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.46
+],
+[
+"isn't",
+0.46,
+0.94
+],
+[
+"supposed",
+0.94,
+1.2
+],
+[
+"to",
+1.2,
+1.5
+],
+[
+"do",
+1.5,
+1.64
+],
+[
+"this.",
+1.64,
+1.9
+]
+],
+"utmos": 4.15
+},
+{
+"voice": "kk_daniels",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_daniels-a.flac",
+"sec": 2.269,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.46
+],
+[
+"is",
+0.46,
+0.7
+],
+[
+"running",
+0.7,
+0.98
+],
+[
+"on",
+0.98,
+1.3
+],
+[
+"an",
+1.3,
+1.42
+],
+[
+"iPhone.",
+1.42,
+1.86
+]
+],
+"utmos": 4.304
+},
+{
+"voice": "kk_daniels",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_daniels-b.flac",
+"sec": 2.933,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.18
+],
+[
+"around",
+0.18,
+0.52
+],
+[
+"120",
+0.52,
+1.5
+],
+[
+"frames",
+1.5,
+1.96
+],
+[
+"a",
+1.96,
+2.36
+],
+[
+"second.",
+2.36,
+2.66
+]
+],
+"utmos": 4.327
+},
+{
+"voice": "kk_daniels",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_daniels-c.flac",
+"sec": 4.461,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.16
+],
+[
+"it",
+0.16,
+0.26
+],
+[
+"wasn't",
+0.26,
+0.54
+],
+[
+"even",
+0.54,
+0.72
+],
+[
+"trying",
+0.72,
+1.1
+],
+[
+"hard,",
+1.1,
+1.56
+],
+[
+"it",
+1.96,
+2.04
+],
+[
+"used",
+2.04,
+2.28
+],
+[
+"less",
+2.28,
+2.52
+],
+[
+"than",
+2.52,
+2.76
+],
+[
+"a",
+2.76,
+2.86
+],
+[
+"quarter",
+2.86,
+3.04
+],
+[
+"of",
+3.04,
+3.26
+],
+[
+"its",
+3.26,
+3.44
+],
+[
+"graphics",
+3.44,
+3.76
+],
+[
+"power.",
+3.76,
+4.2
+]
+],
+"utmos": 4.236
+},
+{
+"voice": "kk_daniels",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_daniels-d.flac",
+"sec": 3.372,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.28
+],
+[
+"minutes",
+0.28,
+0.52
+],
+[
+"later,",
+0.52,
+0.96
+],
+[
+"the",
+1.22,
+1.3
+],
+[
+"phone",
+1.3,
+1.54
+],
+[
+"was",
+1.54,
+1.8
+],
+[
+"cooler",
+1.8,
+2.08
+],
+[
+"than",
+2.08,
+2.38
+],
+[
+"when",
+2.38,
+2.54
+],
+[
+"it",
+2.54,
+2.66
+],
+[
+"started.",
+2.66,
+3.12
+]
+],
+"utmos": 4.327
+},
+{
+"voice": "kk_daniels",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_daniels-e.flac",
+"sec": 5.218,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.52
+],
+[
+"files",
+0.52,
+0.82
+],
+[
+"are",
+0.82,
+1.08
+],
+[
+"designed",
+1.08,
+1.4
+],
+[
+"to",
+1.4,
+1.62
+],
+[
+"live",
+1.62,
+1.8
+],
+[
+"in",
+1.8,
+1.98
+],
+[
+"your",
+1.98,
+2.1
+],
+[
+"own",
+2.1,
+2.34
+],
+[
+"private",
+2.34,
+2.72
+],
+[
+"cloud",
+2.72,
+2.98
+],
+[
+"space,",
+2.98,
+3.46
+],
+[
+"not",
+3.84,
+4.0
+],
+[
+"fill",
+4.0,
+4.24
+],
+[
+"up",
+4.24,
+4.42
+],
+[
+"your",
+4.42,
+4.6
+],
+[
+"phone.",
+4.6,
+4.9
+]
+],
+"utmos": 4.145
+},
+{
+"voice": "kk_daniels",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_daniels-end.flac",
+"sec": 3.273,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.38
+],
+[
+"video",
+0.38,
+0.78
+],
+[
+"and",
+0.78,
+1.0
+],
+[
+"the",
+1.0,
+1.1
+],
+[
+"hand",
+1.1,
+1.34
+],
+[
+"cam",
+1.34,
+1.66
+],
+[
+"are",
+1.66,
+2.0
+],
+[
+"both",
+2.0,
+2.22
+],
+[
+"on",
+2.22,
+2.44
+],
+[
+"my",
+2.44,
+2.66
+],
+[
+"channel.",
+2.66,
+3.0
+]
+],
+"utmos": 4.191
+},
+{
+"voice": "kk_daniels",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_daniels-f.flac",
+"sec": 2.474,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.18
+],
+[
+"you",
+0.18,
+0.3
+],
+[
+"game",
+0.3,
+0.48
+],
+[
+"on",
+0.48,
+0.68
+],
+[
+"your",
+0.68,
+0.86
+],
+[
+"phone,",
+0.86,
+1.24
+],
+[
+"this",
+1.52,
+1.62
+],
+[
+"one's",
+1.62,
+1.94
+],
+[
+"for",
+1.94,
+2.08
+],
+[
+"you.",
+2.08,
+2.3
+]
+],
+"utmos": 4.124
+},
+{
+"voice": "kk_daniels",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_daniels-h.flac",
+"sec": 2.241,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.52
+],
+[
+"isn't",
+0.52,
+0.98
+],
+[
+"supposed",
+0.98,
+1.28
+],
+[
+"to",
+1.28,
+1.56
+],
+[
+"do",
+1.56,
+1.72
+],
+[
+"this.",
+1.72,
+2.0
+]
+],
+"utmos": 4.227
+},
+{
+"voice": "kk_echo",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_echo-a.flac",
+"sec": 2.168,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.46
+],
+[
+"is",
+0.46,
+0.72
+],
+[
+"running",
+0.72,
+1.02
+],
+[
+"on",
+1.02,
+1.38
+],
+[
+"an",
+1.38,
+1.48
+],
+[
+"iPhone.",
+1.48,
+1.86
+]
+],
+"utmos": 4.437
+},
+{
+"voice": "kk_echo",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_echo-b.flac",
+"sec": 2.763,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.44
+],
+[
+"120",
+0.44,
+1.46
+],
+[
+"frames",
+1.46,
+1.92
+],
+[
+"a",
+1.92,
+2.32
+],
+[
+"second.",
+2.32,
+2.56
+]
+],
+"utmos": 4.415
+},
+{
+"voice": "kk_echo",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_echo-c.flac",
+"sec": 4.47,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.5
+],
+[
+"even",
+0.5,
+0.7
+],
+[
+"trying",
+0.7,
+1.1
+],
+[
+"hard,",
+1.1,
+1.5
+],
+[
+"it",
+1.88,
+1.96
+],
+[
+"used",
+1.96,
+2.22
+],
+[
+"less",
+2.22,
+2.5
+],
+[
+"than",
+2.5,
+2.76
+],
+[
+"a",
+2.76,
+2.88
+],
+[
+"quarter",
+2.88,
+3.14
+],
+[
+"of",
+3.14,
+3.4
+],
+[
+"its",
+3.4,
+3.52
+],
+[
+"graphics",
+3.52,
+3.88
+],
+[
+"power.",
+3.88,
+4.28
+]
+],
+"utmos": 4.416
+},
+{
+"voice": "kk_echo",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_echo-d.flac",
+"sec": 3.302,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.56
+],
+[
+"later,",
+0.56,
+0.96
+],
+[
+"the",
+1.24,
+1.26
+],
+[
+"phone",
+1.26,
+1.54
+],
+[
+"was",
+1.54,
+1.8
+],
+[
+"cooler",
+1.8,
+2.14
+],
+[
+"than",
+2.14,
+2.48
+],
+[
+"when",
+2.48,
+2.6
+],
+[
+"it",
+2.6,
+2.72
+],
+[
+"started.",
+2.72,
+3.1
+]
+],
+"utmos": 4.435
+},
+{
+"voice": "kk_echo",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_echo-e.flac",
+"sec": 5.048,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.46
+],
+[
+"files",
+0.46,
+0.76
+],
+[
+"are",
+0.76,
+1.04
+],
+[
+"designed",
+1.04,
+1.38
+],
+[
+"to",
+1.38,
+1.6
+],
+[
+"live",
+1.6,
+1.82
+],
+[
+"in",
+1.82,
+2.0
+],
+[
+"your",
+2.0,
+2.1
+],
+[
+"own",
+2.1,
+2.32
+],
+[
+"private",
+2.32,
+2.76
+],
+[
+"cloud",
+2.76,
+3.04
+],
+[
+"space,",
+3.04,
+3.52
+],
+[
+"not",
+3.84,
+4.02
+],
+[
+"fill",
+4.02,
+4.26
+],
+[
+"up",
+4.26,
+4.42
+],
+[
+"your",
+4.42,
+4.56
+],
+[
+"phone.",
+4.56,
+4.82
+]
+],
+"utmos": 4.398
+},
+{
+"voice": "kk_echo",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_echo-end.flac",
+"sec": 3.321,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.34
+],
+[
+"video",
+0.34,
+0.7
+],
+[
+"and",
+0.7,
+0.94
+],
+[
+"the",
+0.94,
+1.04
+],
+[
+"hand",
+1.04,
+1.3
+],
+[
+"cam",
+1.3,
+1.66
+],
+[
+"are",
+1.66,
+2.04
+],
+[
+"both",
+2.04,
+2.32
+],
+[
+"on",
+2.32,
+2.58
+],
+[
+"my",
+2.58,
+2.78
+],
+[
+"channel.",
+2.78,
+3.12
+]
+],
+"utmos": 4.44
+},
+{
+"voice": "kk_echo",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_echo-f.flac",
+"sec": 2.378,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.32
+],
+[
+"game",
+0.32,
+0.54
+],
+[
+"on",
+0.54,
+0.72
+],
+[
+"your",
+0.72,
+0.82
+],
+[
+"phone,",
+0.82,
+1.16
+],
+[
+"this",
+1.46,
+1.58
+],
+[
+"one's",
+1.58,
+1.9
+],
+[
+"for",
+1.9,
+2.04
+],
+[
+"you.",
+2.04,
+2.26
+]
+],
+"utmos": 4.361
+},
+{
+"voice": "kk_echo",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_echo-h.flac",
+"sec": 2.28,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.48
+],
+[
+"isn't",
+0.48,
+0.96
+],
+[
+"supposed",
+0.96,
+1.28
+],
+[
+"to",
+1.28,
+1.62
+],
+[
+"do",
+1.62,
+1.8
+],
+[
+"this.",
+1.8,
+2.06
+]
+],
+"utmos": 4.378
+},
+{
+"voice": "kk_echos",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_echos-a.flac",
+"sec": 2.346,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.26
+],
+[
+"game",
+0.26,
+0.54
+],
+[
+"is",
+0.54,
+0.78
+],
+[
+"running",
+0.78,
+1.1
+],
+[
+"on",
+1.1,
+1.46
+],
+[
+"an",
+1.46,
+1.58
+],
+[
+"iPhone.",
+1.58,
+1.96
+]
+],
+"utmos": 4.46
+},
+{
+"voice": "kk_echos",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_echos-b.flac",
+"sec": 3.006,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.48
+],
+[
+"120",
+0.48,
+1.56
+],
+[
+"frames",
+1.56,
+2.08
+],
+[
+"a",
+2.08,
+2.48
+],
+[
+"second.",
+2.48,
+2.76
+]
+],
+"utmos": 4.401
+},
+{
+"voice": "kk_echos",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_echos-c.flac",
+"sec": 4.711,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.52
+],
+[
+"even",
+0.52,
+0.72
+],
+[
+"trying",
+0.72,
+1.16
+],
+[
+"hard.",
+1.16,
+1.56
+],
+[
+"It",
+2.0,
+2.04
+],
+[
+"used",
+2.04,
+2.34
+],
+[
+"less",
+2.34,
+2.6
+],
+[
+"than",
+2.6,
+2.88
+],
+[
+"a",
+2.88,
+3.0
+],
+[
+"quarter",
+3.0,
+3.26
+],
+[
+"of",
+3.26,
+3.52
+],
+[
+"its",
+3.52,
+3.68
+],
+[
+"graphics",
+3.68,
+4.06
+],
+[
+"power.",
+4.06,
+4.48
+]
+],
+"utmos": 4.433
+},
+{
+"voice": "kk_echos",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_echos-d.flac",
+"sec": 3.434,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.56
+],
+[
+"later,",
+0.56,
+0.98
+],
+[
+"the",
+1.24,
+1.3
+],
+[
+"phone",
+1.3,
+1.56
+],
+[
+"was",
+1.56,
+1.82
+],
+[
+"cooler",
+1.82,
+2.22
+],
+[
+"than",
+2.22,
+2.56
+],
+[
+"when",
+2.56,
+2.7
+],
+[
+"it",
+2.7,
+2.82
+],
+[
+"started.",
+2.82,
+3.22
+]
+],
+"utmos": 4.411
+},
+{
+"voice": "kk_echos",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_echos-e.flac",
+"sec": 5.255,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.12
+],
+[
+"game's",
+0.12,
+0.52
+],
+[
+"files",
+0.52,
+0.82
+],
+[
+"are",
+0.82,
+1.08
+],
+[
+"designed",
+1.08,
+1.42
+],
+[
+"to",
+1.42,
+1.68
+],
+[
+"live",
+1.68,
+1.88
+],
+[
+"in",
+1.88,
+2.04
+],
+[
+"your",
+2.04,
+2.16
+],
+[
+"own",
+2.16,
+2.4
+],
+[
+"private",
+2.4,
+2.84
+],
+[
+"cloud",
+2.84,
+3.12
+],
+[
+"space,",
+3.12,
+3.62
+],
+[
+"not",
+3.94,
+4.16
+],
+[
+"fill",
+4.16,
+4.4
+],
+[
+"up",
+4.4,
+4.58
+],
+[
+"your",
+4.58,
+4.74
+],
+[
+"phone.",
+4.74,
+5.0
+]
+],
+"utmos": 4.434
+},
+{
+"voice": "kk_echos",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_echos-end.flac",
+"sec": 3.528,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.38
+],
+[
+"video",
+0.38,
+0.76
+],
+[
+"and",
+0.76,
+1.0
+],
+[
+"the",
+1.0,
+1.1
+],
+[
+"hand",
+1.1,
+1.42
+],
+[
+"cam",
+1.42,
+1.8
+],
+[
+"are",
+1.8,
+2.18
+],
+[
+"both",
+2.18,
+2.48
+],
+[
+"on",
+2.48,
+2.78
+],
+[
+"my",
+2.78,
+2.98
+],
+[
+"channel.",
+2.98,
+3.3
+]
+],
+"utmos": 4.456
+},
+{
+"voice": "kk_echos",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_echos-f.flac",
+"sec": 2.539,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.32
+],
+[
+"game",
+0.32,
+0.56
+],
+[
+"on",
+0.56,
+0.76
+],
+[
+"your",
+0.76,
+0.86
+],
+[
+"phone,",
+0.86,
+1.22
+],
+[
+"this",
+1.56,
+1.66
+],
+[
+"one's",
+1.66,
+2.02
+],
+[
+"for",
+2.02,
+2.18
+],
+[
+"you.",
+2.18,
+2.4
+]
+],
+"utmos": 4.401
+},
+{
+"voice": "kk_echos",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_echos-h.flac",
+"sec": 2.372,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.16
+],
+[
+"phone",
+0.16,
+0.52
+],
+[
+"isn't",
+0.52,
+1.06
+],
+[
+"supposed",
+1.06,
+1.36
+],
+[
+"to",
+1.36,
+1.7
+],
+[
+"do",
+1.7,
+1.88
+],
+[
+"this.",
+1.88,
+2.16
+]
+],
+"utmos": 4.374
+},
+{
+"voice": "kk_eric",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_eric-a.flac",
+"sec": 2.014,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.24
+],
+[
+"game",
+0.24,
+0.46
+],
+[
+"is",
+0.46,
+0.68
+],
+[
+"running",
+0.68,
+0.96
+],
+[
+"on",
+0.96,
+1.24
+],
+[
+"an",
+1.24,
+1.34
+],
+[
+"iPhone.",
+1.34,
+1.62
+]
+],
+"utmos": 4.41
+},
+{
+"voice": "kk_eric",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_eric-b.flac",
+"sec": 2.36,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.4
+],
+[
+"120",
+0.4,
+1.22
+],
+[
+"frames",
+1.22,
+1.62
+],
+[
+"a",
+1.62,
+1.92
+],
+[
+"second.",
+1.92,
+2.16
+]
+],
+"utmos": 4.397
+},
+{
+"voice": "kk_eric",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_eric-c.flac",
+"sec": 4.13,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.46
+],
+[
+"even",
+0.46,
+0.66
+],
+[
+"trying",
+0.66,
+1.04
+],
+[
+"hard,",
+1.04,
+1.44
+],
+[
+"it",
+1.84,
+1.9
+],
+[
+"used",
+1.9,
+2.14
+],
+[
+"less",
+2.14,
+2.36
+],
+[
+"than",
+2.36,
+2.56
+],
+[
+"a",
+2.56,
+2.66
+],
+[
+"quarter",
+2.66,
+2.86
+],
+[
+"of",
+2.86,
+3.06
+],
+[
+"its",
+3.06,
+3.18
+],
+[
+"graphics",
+3.18,
+3.5
+],
+[
+"power.",
+3.5,
+3.92
+]
+],
+"utmos": 4.409
+},
+{
+"voice": "kk_eric",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_eric-d.flac",
+"sec": 2.896,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.5
+],
+[
+"later,",
+0.5,
+0.88
+],
+[
+"the",
+1.06,
+1.1
+],
+[
+"phone",
+1.1,
+1.34
+],
+[
+"was",
+1.34,
+1.58
+],
+[
+"cooler",
+1.58,
+1.86
+],
+[
+"than",
+1.86,
+2.12
+],
+[
+"when",
+2.12,
+2.24
+],
+[
+"it",
+2.24,
+2.34
+],
+[
+"started.",
+2.34,
+2.66
+]
+],
+"utmos": 4.388
+},
+{
+"voice": "kk_eric",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_eric-e.flac",
+"sec": 4.504,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.44
+],
+[
+"files",
+0.44,
+0.68
+],
+[
+"are",
+0.68,
+0.88
+],
+[
+"designed",
+0.88,
+1.2
+],
+[
+"to",
+1.2,
+1.42
+],
+[
+"live",
+1.42,
+1.56
+],
+[
+"in",
+1.56,
+1.68
+],
+[
+"your",
+1.68,
+1.78
+],
+[
+"own",
+1.78,
+2.0
+],
+[
+"private",
+2.0,
+2.36
+],
+[
+"cloud",
+2.36,
+2.58
+],
+[
+"space,",
+2.58,
+3.08
+],
+[
+"not",
+3.34,
+3.56
+],
+[
+"fill",
+3.56,
+3.78
+],
+[
+"up",
+3.78,
+3.92
+],
+[
+"your",
+3.92,
+4.06
+],
+[
+"phone.",
+4.06,
+4.3
+]
+],
+"utmos": 4.389
+},
+{
+"voice": "kk_eric",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_eric-end.flac",
+"sec": 2.875,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.3
+],
+[
+"video",
+0.3,
+0.68
+],
+[
+"and",
+0.68,
+0.86
+],
+[
+"the",
+0.86,
+0.98
+],
+[
+"hand",
+0.98,
+1.18
+],
+[
+"cam",
+1.18,
+1.48
+],
+[
+"are",
+1.48,
+1.74
+],
+[
+"both",
+1.74,
+1.98
+],
+[
+"on",
+1.98,
+2.18
+],
+[
+"my",
+2.18,
+2.34
+],
+[
+"channel.",
+2.34,
+2.64
+]
+],
+"utmos": 4.371
+},
+{
+"voice": "kk_eric",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_eric-f.flac",
+"sec": 2.208,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.32
+],
+[
+"game",
+0.32,
+0.5
+],
+[
+"on",
+0.5,
+0.66
+],
+[
+"your",
+0.66,
+0.78
+],
+[
+"phone,",
+0.78,
+1.06
+],
+[
+"this",
+1.26,
+1.38
+],
+[
+"one's",
+1.38,
+1.66
+],
+[
+"for",
+1.66,
+1.8
+],
+[
+"you.",
+1.8,
+2.04
+]
+],
+"utmos": 4.352
+},
+{
+"voice": "kk_eric",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_eric-h.flac",
+"sec": 1.936,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.42
+],
+[
+"isn't",
+0.42,
+0.82
+],
+[
+"supposed",
+0.82,
+1.06
+],
+[
+"to",
+1.06,
+1.32
+],
+[
+"do",
+1.32,
+1.48
+],
+[
+"this.",
+1.48,
+1.72
+]
+],
+"utmos": 4.321
+},
+{
+"voice": "kk_erics",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_erics-a.flac",
+"sec": 2.069,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.28
+],
+[
+"game",
+0.28,
+0.5
+],
+[
+"is",
+0.5,
+0.7
+],
+[
+"running",
+0.7,
+0.98
+],
+[
+"on",
+0.98,
+1.28
+],
+[
+"an",
+1.28,
+1.4
+],
+[
+"iPhone.",
+1.4,
+1.72
+]
+],
+"utmos": 4.438
+},
+{
+"voice": "kk_erics",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_erics-b.flac",
+"sec": 2.492,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.4
+],
+[
+"120",
+0.4,
+1.28
+],
+[
+"frames",
+1.28,
+1.72
+],
+[
+"a",
+1.72,
+1.98
+],
+[
+"second.",
+1.98,
+2.24
+]
+],
+"utmos": 4.414
+},
+{
+"voice": "kk_erics",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_erics-c.flac",
+"sec": 4.383,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.26
+],
+[
+"wasn't",
+0.26,
+0.5
+],
+[
+"even",
+0.5,
+0.7
+],
+[
+"trying",
+0.7,
+1.1
+],
+[
+"hard.",
+1.1,
+1.56
+],
+[
+"It",
+1.96,
+2.04
+],
+[
+"used",
+2.04,
+2.28
+],
+[
+"less",
+2.28,
+2.52
+],
+[
+"than",
+2.52,
+2.74
+],
+[
+"a",
+2.74,
+2.84
+],
+[
+"quarter",
+2.84,
+3.04
+],
+[
+"of",
+3.04,
+3.26
+],
+[
+"its",
+3.26,
+3.4
+],
+[
+"graphics",
+3.4,
+3.74
+],
+[
+"power.",
+3.74,
+4.16
+]
+],
+"utmos": 4.401
+},
+{
+"voice": "kk_erics",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_erics-d.flac",
+"sec": 3.005,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.9
+],
+[
+"the",
+1.06,
+1.14
+],
+[
+"phone",
+1.14,
+1.38
+],
+[
+"was",
+1.38,
+1.64
+],
+[
+"cooler",
+1.64,
+1.92
+],
+[
+"than",
+1.92,
+2.18
+],
+[
+"when",
+2.18,
+2.3
+],
+[
+"it",
+2.3,
+2.4
+],
+[
+"started.",
+2.4,
+2.78
+]
+],
+"utmos": 4.408
+},
+{
+"voice": "kk_erics",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_erics-e.flac",
+"sec": 4.797,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.48
+],
+[
+"files",
+0.48,
+0.74
+],
+[
+"are",
+0.74,
+0.96
+],
+[
+"designed",
+0.96,
+1.3
+],
+[
+"to",
+1.3,
+1.5
+],
+[
+"live",
+1.5,
+1.66
+],
+[
+"in",
+1.66,
+1.82
+],
+[
+"your",
+1.82,
+1.94
+],
+[
+"own",
+1.94,
+2.14
+],
+[
+"private",
+2.14,
+2.52
+],
+[
+"cloud",
+2.52,
+2.76
+],
+[
+"space,",
+2.76,
+3.26
+],
+[
+"not",
+3.56,
+3.78
+],
+[
+"fill",
+3.78,
+4.02
+],
+[
+"up",
+4.02,
+4.18
+],
+[
+"your",
+4.18,
+4.3
+],
+[
+"phone.",
+4.3,
+4.56
+]
+],
+"utmos": 4.401
+},
+{
+"voice": "kk_erics",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_erics-end.flac",
+"sec": 3.008,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.36
+],
+[
+"video",
+0.36,
+0.74
+],
+[
+"and",
+0.74,
+0.94
+],
+[
+"the",
+0.94,
+1.06
+],
+[
+"hand",
+1.06,
+1.26
+],
+[
+"cam",
+1.26,
+1.58
+],
+[
+"are",
+1.58,
+1.88
+],
+[
+"both",
+1.88,
+2.12
+],
+[
+"on",
+2.12,
+2.32
+],
+[
+"my",
+2.32,
+2.46
+],
+[
+"channel.",
+2.46,
+2.78
+]
+],
+"utmos": 4.374
+},
+{
+"voice": "kk_erics",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_erics-f.flac",
+"sec": 2.359,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.18
+],
+[
+"you",
+0.18,
+0.34
+],
+[
+"game",
+0.34,
+0.54
+],
+[
+"on",
+0.54,
+0.7
+],
+[
+"your",
+0.7,
+0.82
+],
+[
+"phone,",
+0.82,
+1.12
+],
+[
+"this",
+1.34,
+1.48
+],
+[
+"one's",
+1.48,
+1.76
+],
+[
+"for",
+1.76,
+1.92
+],
+[
+"you.",
+1.92,
+2.16
+]
+],
+"utmos": 4.403
+},
+{
+"voice": "kk_erics",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_erics-h.flac",
+"sec": 2.062,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.46
+],
+[
+"isn't",
+0.46,
+0.86
+],
+[
+"supposed",
+0.86,
+1.14
+],
+[
+"to",
+1.14,
+1.4
+],
+[
+"do",
+1.4,
+1.56
+],
+[
+"this.",
+1.56,
+1.84
+]
+],
+"utmos": 4.369
+},
+{
+"voice": "kk_fable",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_fable-a.flac",
+"sec": 2.489,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.44
+],
+[
+"is",
+0.44,
+0.64
+],
+[
+"running",
+0.64,
+0.9
+],
+[
+"on",
+0.9,
+1.16
+],
+[
+"an",
+1.16,
+1.26
+],
+[
+"iPhone.",
+1.26,
+1.6
+]
+],
+"utmos": 4.287
+},
+{
+"voice": "kk_fable",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_fable-b.flac",
+"sec": 3.233,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.18
+],
+[
+"around",
+0.18,
+0.42
+],
+[
+"120",
+0.42,
+1.24
+],
+[
+"frames",
+1.24,
+1.72
+],
+[
+"a",
+1.72,
+2.1
+],
+[
+"second.",
+2.1,
+2.42
+]
+],
+"utmos": 4.327
+},
+{
+"voice": "kk_fable",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_fable-c.flac",
+"sec": 4.673,
+"heard": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.16
+],
+[
+"it",
+0.16,
+0.26
+],
+[
+"wasn't",
+0.26,
+0.52
+],
+[
+"even",
+0.52,
+0.72
+],
+[
+"trying",
+0.72,
+1.1
+],
+[
+"hard.",
+1.1,
+1.5
+],
+[
+"It",
+1.9,
+1.94
+],
+[
+"used",
+1.94,
+2.16
+],
+[
+"less",
+2.16,
+2.38
+],
+[
+"than",
+2.38,
+2.64
+],
+[
+"a",
+2.64,
+2.7
+],
+[
+"quarter",
+2.7,
+2.88
+],
+[
+"of",
+2.88,
+3.08
+],
+[
+"its",
+3.08,
+3.22
+],
+[
+"graphics",
+3.22,
+3.52
+],
+[
+"power.",
+3.52,
+3.92
+]
+],
+"utmos": 4.322
+},
+{
+"voice": "kk_fable",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_fable-d.flac",
+"sec": 3.638,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.52
+],
+[
+"later,",
+0.52,
+0.92
+],
+[
+"the",
+1.16,
+1.24
+],
+[
+"phone",
+1.24,
+1.46
+],
+[
+"was",
+1.46,
+1.66
+],
+[
+"cooler",
+1.66,
+1.94
+],
+[
+"than",
+1.94,
+2.16
+],
+[
+"when",
+2.16,
+2.28
+],
+[
+"it",
+2.28,
+2.4
+],
+[
+"started.",
+2.4,
+2.82
+]
+],
+"utmos": 4.337
+},
+{
+"voice": "kk_fable",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_fable-e.flac",
+"sec": 5.218,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"game's",
+0.16,
+0.5
+],
+[
+"files",
+0.5,
+0.74
+],
+[
+"are",
+0.74,
+0.94
+],
+[
+"designed",
+0.94,
+1.2
+],
+[
+"to",
+1.2,
+1.42
+],
+[
+"live",
+1.42,
+1.56
+],
+[
+"in",
+1.56,
+1.7
+],
+[
+"your",
+1.7,
+1.8
+],
+[
+"own",
+1.8,
+2.0
+],
+[
+"private",
+2.0,
+2.36
+],
+[
+"cloud",
+2.36,
+2.6
+],
+[
+"space,",
+2.6,
+3.06
+],
+[
+"not",
+3.48,
+3.64
+],
+[
+"fill",
+3.64,
+3.84
+],
+[
+"up",
+3.84,
+3.98
+],
+[
+"your",
+3.98,
+4.14
+],
+[
+"phone.",
+4.14,
+4.4
+]
+],
+"utmos": 4.223
+},
+{
+"voice": "kk_fable",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_fable-end.flac",
+"sec": 3.577,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.36
+],
+[
+"video",
+0.36,
+0.7
+],
+[
+"and",
+0.7,
+0.94
+],
+[
+"the",
+0.94,
+1.02
+],
+[
+"hand",
+1.02,
+1.3
+],
+[
+"cam",
+1.3,
+1.6
+],
+[
+"are",
+1.6,
+1.9
+],
+[
+"both",
+1.9,
+2.1
+],
+[
+"on",
+2.1,
+2.28
+],
+[
+"my",
+2.28,
+2.44
+],
+[
+"channel.",
+2.44,
+2.78
+]
+],
+"utmos": 4.26
+},
+{
+"voice": "kk_fable",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_fable-f.flac",
+"sec": 2.778,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.28
+],
+[
+"game",
+0.28,
+0.44
+],
+[
+"on",
+0.44,
+0.6
+],
+[
+"your",
+0.6,
+0.74
+],
+[
+"phone,",
+0.74,
+1.08
+],
+[
+"this",
+1.34,
+1.46
+],
+[
+"one's",
+1.46,
+1.72
+],
+[
+"for",
+1.72,
+1.86
+],
+[
+"you.",
+1.86,
+2.06
+]
+],
+"utmos": 4.256
+},
+{
+"voice": "kk_fable",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_fable-h.flac",
+"sec": 2.563,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.44
+],
+[
+"isn't",
+0.44,
+0.86
+],
+[
+"supposed",
+0.86,
+1.1
+],
+[
+"to",
+1.1,
+1.38
+],
+[
+"do",
+1.38,
+1.5
+],
+[
+"this.",
+1.5,
+1.74
+]
+],
+"utmos": 4.203
+},
+{
+"voice": "kk_fables",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_fables-a.flac",
+"sec": 2.62,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.24
+],
+[
+"game",
+0.24,
+0.48
+],
+[
+"is",
+0.48,
+0.7
+],
+[
+"running",
+0.7,
+0.96
+],
+[
+"on",
+0.96,
+1.22
+],
+[
+"an",
+1.22,
+1.34
+],
+[
+"iPhone.",
+1.34,
+1.66
+]
+],
+"utmos": 4.265
+},
+{
+"voice": "kk_fables",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_fables-b.flac",
+"sec": 3.519,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.2
+],
+[
+"around",
+0.2,
+0.48
+],
+[
+"120",
+0.48,
+1.34
+],
+[
+"frames",
+1.34,
+1.88
+],
+[
+"a",
+1.88,
+2.3
+],
+[
+"second.",
+2.3,
+2.62
+]
+],
+"utmos": 4.366
+},
+{
+"voice": "kk_fables",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_fables-c.flac",
+"sec": 4.92,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.18
+],
+[
+"it",
+0.18,
+0.28
+],
+[
+"wasn't",
+0.28,
+0.56
+],
+[
+"even",
+0.56,
+0.74
+],
+[
+"trying",
+0.74,
+1.12
+],
+[
+"hard,",
+1.12,
+1.52
+],
+[
+"it",
+1.9,
+2.02
+],
+[
+"used",
+2.02,
+2.24
+],
+[
+"less",
+2.24,
+2.46
+],
+[
+"than",
+2.46,
+2.72
+],
+[
+"a",
+2.72,
+2.82
+],
+[
+"quarter",
+2.82,
+3.0
+],
+[
+"of",
+3.0,
+3.22
+],
+[
+"its",
+3.22,
+3.38
+],
+[
+"graphics",
+3.38,
+3.66
+],
+[
+"power.",
+3.66,
+4.1
+]
+],
+"utmos": 4.3
+},
+{
+"voice": "kk_fables",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_fables-d.flac",
+"sec": 3.874,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.3
+],
+[
+"minutes",
+0.3,
+0.56
+],
+[
+"later,",
+0.56,
+0.94
+],
+[
+"the",
+1.18,
+1.26
+],
+[
+"phone",
+1.26,
+1.48
+],
+[
+"was",
+1.48,
+1.72
+],
+[
+"cooler",
+1.72,
+2.0
+],
+[
+"than",
+2.0,
+2.24
+],
+[
+"when",
+2.24,
+2.36
+],
+[
+"it",
+2.36,
+2.48
+],
+[
+"started.",
+2.48,
+2.94
+]
+],
+"utmos": 4.368
+},
+{
+"voice": "kk_fables",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_fables-e.flac",
+"sec": 5.471,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"game's",
+0.16,
+0.52
+],
+[
+"files",
+0.52,
+0.76
+],
+[
+"are",
+0.76,
+1.0
+],
+[
+"designed",
+1.0,
+1.3
+],
+[
+"to",
+1.3,
+1.5
+],
+[
+"live",
+1.5,
+1.66
+],
+[
+"in",
+1.66,
+1.82
+],
+[
+"your",
+1.82,
+1.92
+],
+[
+"own",
+1.92,
+2.12
+],
+[
+"private",
+2.12,
+2.52
+],
+[
+"cloud",
+2.52,
+2.76
+],
+[
+"space,",
+2.76,
+3.22
+],
+[
+"not",
+3.62,
+3.82
+],
+[
+"fill",
+3.82,
+4.04
+],
+[
+"up",
+4.04,
+4.18
+],
+[
+"your",
+4.18,
+4.36
+],
+[
+"phone.",
+4.36,
+4.64
+]
+],
+"utmos": 4.235
+},
+{
+"voice": "kk_fables",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_fables-end.flac",
+"sec": 3.753,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.38
+],
+[
+"video",
+0.38,
+0.74
+],
+[
+"and",
+0.74,
+0.98
+],
+[
+"the",
+0.98,
+1.08
+],
+[
+"hand",
+1.08,
+1.32
+],
+[
+"cam",
+1.32,
+1.66
+],
+[
+"are",
+1.66,
+2.0
+],
+[
+"both",
+2.0,
+2.2
+],
+[
+"on",
+2.2,
+2.4
+],
+[
+"my",
+2.4,
+2.56
+],
+[
+"channel.",
+2.56,
+2.92
+]
+],
+"utmos": 4.327
+},
+{
+"voice": "kk_fables",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_fables-f.flac",
+"sec": 3.036,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.2
+],
+[
+"you",
+0.2,
+0.34
+],
+[
+"game",
+0.34,
+0.5
+],
+[
+"on",
+0.5,
+0.68
+],
+[
+"your",
+0.68,
+0.84
+],
+[
+"phone,",
+0.84,
+1.2
+],
+[
+"this",
+1.48,
+1.6
+],
+[
+"one's",
+1.6,
+1.86
+],
+[
+"for",
+1.86,
+2.0
+],
+[
+"you.",
+2.0,
+2.22
+]
+],
+"utmos": 4.268
+},
+{
+"voice": "kk_fables",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_fables-h.flac",
+"sec": 2.74,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.18
+],
+[
+"phone",
+0.18,
+0.5
+],
+[
+"isn't",
+0.5,
+0.96
+],
+[
+"supposed",
+0.96,
+1.2
+],
+[
+"to",
+1.2,
+1.46
+],
+[
+"do",
+1.46,
+1.6
+],
+[
+"this.",
+1.6,
+1.86
+]
+],
+"utmos": 4.203
+},
+{
+"voice": "kk_fenrir",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_fenrir-a.flac",
+"sec": 1.598,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.16
+],
+[
+"game",
+0.16,
+0.34
+],
+[
+"is",
+0.34,
+0.5
+],
+[
+"running",
+0.5,
+0.72
+],
+[
+"on",
+0.72,
+0.9
+],
+[
+"an",
+0.9,
+1.02
+],
+[
+"iPhone.",
+1.02,
+1.32
+]
+],
+"utmos": 4.321
+},
+{
+"voice": "kk_fenrir",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_fenrir-b.flac",
+"sec": 2.373,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.38
+],
+[
+"120",
+0.38,
+1.26
+],
+[
+"frames",
+1.26,
+1.68
+],
+[
+"a",
+1.68,
+1.92
+],
+[
+"second.",
+1.92,
+2.16
+]
+],
+"utmos": 4.441
+},
+{
+"voice": "kk_fenrir",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_fenrir-c.flac",
+"sec": 4.681,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.54
+],
+[
+"even",
+0.54,
+0.74
+],
+[
+"trying",
+0.74,
+1.18
+],
+[
+"hard,",
+1.18,
+1.58
+],
+[
+"it",
+2.0,
+2.08
+],
+[
+"used",
+2.08,
+2.42
+],
+[
+"less",
+2.42,
+2.68
+],
+[
+"than",
+2.68,
+2.92
+],
+[
+"a",
+2.92,
+3.04
+],
+[
+"quarter",
+3.04,
+3.3
+],
+[
+"of",
+3.3,
+3.56
+],
+[
+"its",
+3.56,
+3.68
+],
+[
+"graphics",
+3.68,
+4.06
+],
+[
+"power.",
+4.06,
+4.44
+]
+],
+"utmos": 4.473
+},
+{
+"voice": "kk_fenrir",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_fenrir-d.flac",
+"sec": 3.0,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.5
+],
+[
+"later,",
+0.5,
+0.88
+],
+[
+"the",
+1.12,
+1.16
+],
+[
+"phone",
+1.16,
+1.42
+],
+[
+"was",
+1.42,
+1.64
+],
+[
+"cooler",
+1.64,
+1.98
+],
+[
+"than",
+1.98,
+2.26
+],
+[
+"when",
+2.26,
+2.38
+],
+[
+"it",
+2.38,
+2.48
+],
+[
+"started.",
+2.48,
+2.8
+]
+],
+"utmos": 4.423
+},
+{
+"voice": "kk_fenrir",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_fenrir-e.flac",
+"sec": 5.3,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.54
+],
+[
+"files",
+0.54,
+0.84
+],
+[
+"are",
+0.84,
+1.12
+],
+[
+"designed",
+1.12,
+1.5
+],
+[
+"to",
+1.5,
+1.74
+],
+[
+"live",
+1.74,
+1.96
+],
+[
+"in",
+1.96,
+2.12
+],
+[
+"your",
+2.12,
+2.26
+],
+[
+"own",
+2.26,
+2.52
+],
+[
+"private",
+2.52,
+2.96
+],
+[
+"cloud",
+2.96,
+3.26
+],
+[
+"space,",
+3.26,
+3.76
+],
+[
+"not",
+4.02,
+4.24
+],
+[
+"fill",
+4.24,
+4.48
+],
+[
+"up",
+4.48,
+4.64
+],
+[
+"your",
+4.64,
+4.8
+],
+[
+"phone.",
+4.8,
+5.06
+]
+],
+"utmos": 4.424
+},
+{
+"voice": "kk_fenrir",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_fenrir-end.flac",
+"sec": 2.922,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.3
+],
+[
+"video",
+0.3,
+0.66
+],
+[
+"and",
+0.66,
+0.84
+],
+[
+"the",
+0.84,
+0.94
+],
+[
+"hand",
+0.94,
+1.2
+],
+[
+"cam",
+1.2,
+1.5
+],
+[
+"are",
+1.5,
+1.82
+],
+[
+"both",
+1.82,
+2.06
+],
+[
+"on",
+2.06,
+2.24
+],
+[
+"my",
+2.24,
+2.42
+],
+[
+"channel.",
+2.42,
+2.72
+]
+],
+"utmos": 4.4
+},
+{
+"voice": "kk_fenrir",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_fenrir-f.flac",
+"sec": 1.966,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.12
+],
+[
+"you",
+0.12,
+0.22
+],
+[
+"game",
+0.22,
+0.38
+],
+[
+"on",
+0.38,
+0.52
+],
+[
+"your",
+0.52,
+0.62
+],
+[
+"phone,",
+0.62,
+0.92
+],
+[
+"this",
+1.12,
+1.24
+],
+[
+"one's",
+1.24,
+1.48
+],
+[
+"for",
+1.48,
+1.64
+],
+[
+"you.",
+1.64,
+1.82
+]
+],
+"utmos": 4.384
+},
+{
+"voice": "kk_fenrir",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_fenrir-h.flac",
+"sec": 1.666,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.32
+],
+[
+"isn't",
+0.32,
+0.66
+],
+[
+"supposed",
+0.66,
+0.88
+],
+[
+"to",
+0.88,
+1.1
+],
+[
+"do",
+1.1,
+1.22
+],
+[
+"this.",
+1.22,
+1.46
+]
+],
+"utmos": 4.335
+},
+{
+"voice": "kk_fenrirs",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_fenrirs-a.flac",
+"sec": 1.71,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.38
+],
+[
+"is",
+0.38,
+0.54
+],
+[
+"running",
+0.54,
+0.76
+],
+[
+"on",
+0.76,
+0.98
+],
+[
+"an",
+0.98,
+1.08
+],
+[
+"iPhone.",
+1.08,
+1.38
+]
+],
+"utmos": 4.371
+},
+{
+"voice": "kk_fenrirs",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_fenrirs-b.flac",
+"sec": 2.534,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.4
+],
+[
+"120",
+0.4,
+1.32
+],
+[
+"frames",
+1.32,
+1.72
+],
+[
+"a",
+1.72,
+2.02
+],
+[
+"second.",
+2.02,
+2.3
+]
+],
+"utmos": 4.442
+},
+{
+"voice": "kk_fenrirs",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_fenrirs-c.flac",
+"sec": 5.007,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.16
+],
+[
+"it",
+0.16,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.58
+],
+[
+"even",
+0.58,
+0.8
+],
+[
+"trying",
+0.8,
+1.24
+],
+[
+"hard,",
+1.24,
+1.68
+],
+[
+"it",
+2.14,
+2.22
+],
+[
+"used",
+2.22,
+2.58
+],
+[
+"less",
+2.58,
+2.86
+],
+[
+"than",
+2.86,
+3.12
+],
+[
+"a",
+3.12,
+3.24
+],
+[
+"quarter",
+3.24,
+3.52
+],
+[
+"of",
+3.52,
+3.78
+],
+[
+"its",
+3.78,
+3.94
+],
+[
+"graphics",
+3.94,
+4.34
+],
+[
+"power.",
+4.34,
+4.74
+]
+],
+"utmos": 4.492
+},
+{
+"voice": "kk_fenrirs",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_fenrirs-d.flac",
+"sec": 3.118,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.5
+],
+[
+"later,",
+0.5,
+0.9
+],
+[
+"the",
+1.14,
+1.16
+],
+[
+"phone",
+1.16,
+1.46
+],
+[
+"was",
+1.46,
+1.72
+],
+[
+"cooler",
+1.72,
+2.06
+],
+[
+"than",
+2.06,
+2.34
+],
+[
+"when",
+2.34,
+2.48
+],
+[
+"it",
+2.48,
+2.58
+],
+[
+"started.",
+2.58,
+2.9
+]
+],
+"utmos": 4.458
+},
+{
+"voice": "kk_fenrirs",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_fenrirs-e.flac",
+"sec": 5.514,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.62
+],
+[
+"files",
+0.62,
+0.94
+],
+[
+"are",
+0.94,
+1.22
+],
+[
+"designed",
+1.22,
+1.6
+],
+[
+"to",
+1.6,
+1.84
+],
+[
+"live",
+1.84,
+2.04
+],
+[
+"in",
+2.04,
+2.22
+],
+[
+"your",
+2.22,
+2.34
+],
+[
+"own",
+2.34,
+2.6
+],
+[
+"private",
+2.6,
+3.06
+],
+[
+"cloud",
+3.06,
+3.34
+],
+[
+"space,",
+3.34,
+3.86
+],
+[
+"not",
+4.12,
+4.34
+],
+[
+"fill",
+4.34,
+4.6
+],
+[
+"up",
+4.6,
+4.8
+],
+[
+"your",
+4.8,
+4.96
+],
+[
+"phone.",
+4.96,
+5.24
+]
+],
+"utmos": 4.462
+},
+{
+"voice": "kk_fenrirs",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_fenrirs-end.flac",
+"sec": 3.084,
+"heard": "The full video and the handcam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.36
+],
+[
+"video",
+0.36,
+0.72
+],
+[
+"and",
+0.72,
+0.92
+],
+[
+"the",
+0.92,
+1.02
+],
+[
+"handcam",
+1.02,
+1.6
+],
+[
+"are",
+1.6,
+1.94
+],
+[
+"both",
+1.94,
+2.18
+],
+[
+"on",
+2.18,
+2.38
+],
+[
+"my",
+2.38,
+2.56
+],
+[
+"channel.",
+2.56,
+2.86
+]
+],
+"utmos": 4.413
+},
+{
+"voice": "kk_fenrirs",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_fenrirs-f.flac",
+"sec": 2.087,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.24
+],
+[
+"game",
+0.24,
+0.4
+],
+[
+"on",
+0.4,
+0.54
+],
+[
+"your",
+0.54,
+0.68
+],
+[
+"phone,",
+0.68,
+0.94
+],
+[
+"this",
+1.18,
+1.3
+],
+[
+"one's",
+1.3,
+1.56
+],
+[
+"for",
+1.56,
+1.7
+],
+[
+"you.",
+1.7,
+1.94
+]
+],
+"utmos": 4.399
+},
+{
+"voice": "kk_fenrirs",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_fenrirs-h.flac",
+"sec": 1.752,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.38
+],
+[
+"isn't",
+0.38,
+0.74
+],
+[
+"supposed",
+0.74,
+0.94
+],
+[
+"to",
+0.94,
+1.16
+],
+[
+"do",
+1.16,
+1.28
+],
+[
+"this.",
+1.28,
+1.52
+]
+],
+"utmos": 4.374
+},
+{
+"voice": "kk_feonyx",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_feonyx-a.flac",
+"sec": 1.893,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.38
+],
+[
+"is",
+0.38,
+0.58
+],
+[
+"running",
+0.58,
+0.86
+],
+[
+"on",
+0.86,
+1.14
+],
+[
+"an",
+1.14,
+1.26
+],
+[
+"iPhone.",
+1.26,
+1.56
+]
+],
+"utmos": 4.411
+},
+{
+"voice": "kk_feonyx",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_feonyx-b.flac",
+"sec": 2.524,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.38
+],
+[
+"120",
+0.38,
+1.28
+],
+[
+"frames",
+1.28,
+1.72
+],
+[
+"a",
+1.72,
+2.06
+],
+[
+"second.",
+2.06,
+2.3
+]
+],
+"utmos": 4.454
+},
+{
+"voice": "kk_feonyx",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_feonyx-c.flac",
+"sec": 4.423,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.5
+],
+[
+"even",
+0.5,
+0.68
+],
+[
+"trying",
+0.68,
+1.08
+],
+[
+"hard,",
+1.08,
+1.48
+],
+[
+"it",
+1.88,
+1.94
+],
+[
+"used",
+1.94,
+2.22
+],
+[
+"less",
+2.22,
+2.46
+],
+[
+"than",
+2.46,
+2.7
+],
+[
+"a",
+2.7,
+2.82
+],
+[
+"quarter",
+2.82,
+3.08
+],
+[
+"of",
+3.08,
+3.34
+],
+[
+"its",
+3.34,
+3.46
+],
+[
+"graphics",
+3.46,
+3.82
+],
+[
+"power.",
+3.82,
+4.22
+]
+],
+"utmos": 4.483
+},
+{
+"voice": "kk_feonyx",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_feonyx-d.flac",
+"sec": 3.013,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.48
+],
+[
+"later,",
+0.48,
+0.88
+],
+[
+"the",
+1.06,
+1.12
+],
+[
+"phone",
+1.12,
+1.36
+],
+[
+"was",
+1.36,
+1.6
+],
+[
+"cooler",
+1.6,
+1.92
+],
+[
+"than",
+1.92,
+2.2
+],
+[
+"when",
+2.2,
+2.32
+],
+[
+"it",
+2.32,
+2.44
+],
+[
+"started.",
+2.44,
+2.8
+]
+],
+"utmos": 4.448
+},
+{
+"voice": "kk_feonyx",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_feonyx-e.flac",
+"sec": 5.178,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.52
+],
+[
+"files",
+0.52,
+0.82
+],
+[
+"are",
+0.82,
+1.08
+],
+[
+"designed",
+1.08,
+1.42
+],
+[
+"to",
+1.42,
+1.68
+],
+[
+"live",
+1.68,
+1.88
+],
+[
+"in",
+1.88,
+2.04
+],
+[
+"your",
+2.04,
+2.16
+],
+[
+"own",
+2.16,
+2.38
+],
+[
+"private",
+2.38,
+2.78
+],
+[
+"cloud",
+2.78,
+3.08
+],
+[
+"space,",
+3.08,
+3.58
+],
+[
+"not",
+3.88,
+4.06
+],
+[
+"fill",
+4.06,
+4.3
+],
+[
+"up",
+4.3,
+4.48
+],
+[
+"your",
+4.48,
+4.62
+],
+[
+"phone.",
+4.62,
+4.9
+]
+],
+"utmos": 4.486
+},
+{
+"voice": "kk_feonyx",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_feonyx-end.flac",
+"sec": 3.068,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.32
+],
+[
+"video",
+0.32,
+0.66
+],
+[
+"and",
+0.66,
+0.86
+],
+[
+"the",
+0.86,
+0.96
+],
+[
+"hand",
+0.96,
+1.22
+],
+[
+"cam",
+1.22,
+1.56
+],
+[
+"are",
+1.56,
+1.92
+],
+[
+"both",
+1.92,
+2.16
+],
+[
+"on",
+2.16,
+2.36
+],
+[
+"my",
+2.36,
+2.56
+],
+[
+"channel.",
+2.56,
+2.86
+]
+],
+"utmos": 4.423
+},
+{
+"voice": "kk_feonyx",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_feonyx-f.flac",
+"sec": 2.161,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.24
+],
+[
+"game",
+0.24,
+0.44
+],
+[
+"on",
+0.44,
+0.6
+],
+[
+"your",
+0.6,
+0.7
+],
+[
+"phone,",
+0.7,
+0.98
+],
+[
+"this",
+1.22,
+1.34
+],
+[
+"one's",
+1.34,
+1.64
+],
+[
+"for",
+1.64,
+1.78
+],
+[
+"you.",
+1.78,
+2.0
+]
+],
+"utmos": 4.395
+},
+{
+"voice": "kk_feonyx",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_feonyx-h.flac",
+"sec": 1.854,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.38
+],
+[
+"isn't",
+0.38,
+0.74
+],
+[
+"supposed",
+0.74,
+0.98
+],
+[
+"to",
+0.98,
+1.26
+],
+[
+"do",
+1.26,
+1.4
+],
+[
+"this.",
+1.4,
+1.66
+]
+],
+"utmos": 4.367
+},
+{
+"voice": "kk_feonyxs",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_feonyxs-a.flac",
+"sec": 1.938,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.4
+],
+[
+"is",
+0.4,
+0.6
+],
+[
+"running",
+0.6,
+0.88
+],
+[
+"on",
+0.88,
+1.16
+],
+[
+"an",
+1.16,
+1.28
+],
+[
+"iPhone.",
+1.28,
+1.58
+]
+],
+"utmos": 4.406
+},
+{
+"voice": "kk_feonyxs",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_feonyxs-b.flac",
+"sec": 2.638,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.44
+],
+[
+"120",
+0.44,
+1.36
+],
+[
+"frames",
+1.36,
+1.84
+],
+[
+"a",
+1.84,
+2.16
+],
+[
+"second.",
+2.16,
+2.42
+]
+],
+"utmos": 4.45
+},
+{
+"voice": "kk_feonyxs",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_feonyxs-c.flac",
+"sec": 4.824,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.16
+],
+[
+"it",
+0.16,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.54
+],
+[
+"even",
+0.54,
+0.74
+],
+[
+"trying",
+0.74,
+1.18
+],
+[
+"hard,",
+1.18,
+1.62
+],
+[
+"it",
+2.08,
+2.14
+],
+[
+"used",
+2.14,
+2.42
+],
+[
+"less",
+2.42,
+2.68
+],
+[
+"than",
+2.68,
+2.92
+],
+[
+"a",
+2.92,
+3.04
+],
+[
+"quarter",
+3.04,
+3.3
+],
+[
+"of",
+3.3,
+3.56
+],
+[
+"its",
+3.56,
+3.72
+],
+[
+"graphics",
+3.72,
+4.12
+],
+[
+"power.",
+4.12,
+4.56
+]
+],
+"utmos": 4.494
+},
+{
+"voice": "kk_feonyxs",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_feonyxs-d.flac",
+"sec": 3.181,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.5
+],
+[
+"later,",
+0.5,
+0.9
+],
+[
+"the",
+1.1,
+1.16
+],
+[
+"phone",
+1.16,
+1.4
+],
+[
+"was",
+1.4,
+1.68
+],
+[
+"cooler",
+1.68,
+2.02
+],
+[
+"than",
+2.02,
+2.32
+],
+[
+"when",
+2.32,
+2.48
+],
+[
+"it",
+2.48,
+2.6
+],
+[
+"started.",
+2.6,
+2.98
+]
+],
+"utmos": 4.46
+},
+{
+"voice": "kk_feonyxs",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_feonyxs-e.flac",
+"sec": 5.46,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"game's",
+0.16,
+0.6
+],
+[
+"files",
+0.6,
+0.9
+],
+[
+"are",
+0.9,
+1.2
+],
+[
+"designed",
+1.2,
+1.56
+],
+[
+"to",
+1.56,
+1.8
+],
+[
+"live",
+1.8,
+2.0
+],
+[
+"in",
+2.0,
+2.18
+],
+[
+"your",
+2.18,
+2.3
+],
+[
+"own",
+2.3,
+2.56
+],
+[
+"private",
+2.56,
+3.0
+],
+[
+"cloud",
+3.0,
+3.28
+],
+[
+"space,",
+3.28,
+3.82
+],
+[
+"not",
+4.12,
+4.32
+],
+[
+"fill",
+4.32,
+4.56
+],
+[
+"up",
+4.56,
+4.74
+],
+[
+"your",
+4.74,
+4.9
+],
+[
+"phone.",
+4.9,
+5.18
+]
+],
+"utmos": 4.49
+},
+{
+"voice": "kk_feonyxs",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_feonyxs-end.flac",
+"sec": 3.228,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.34
+],
+[
+"video",
+0.34,
+0.72
+],
+[
+"and",
+0.72,
+0.92
+],
+[
+"the",
+0.92,
+1.02
+],
+[
+"hand",
+1.02,
+1.28
+],
+[
+"cam",
+1.28,
+1.64
+],
+[
+"are",
+1.64,
+2.0
+],
+[
+"both",
+2.0,
+2.24
+],
+[
+"on",
+2.24,
+2.5
+],
+[
+"my",
+2.5,
+2.7
+],
+[
+"channel.",
+2.7,
+3.02
+]
+],
+"utmos": 4.452
+},
+{
+"voice": "kk_feonyxs",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_feonyxs-f.flac",
+"sec": 2.33,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.3
+],
+[
+"game",
+0.3,
+0.5
+],
+[
+"on",
+0.5,
+0.66
+],
+[
+"your",
+0.66,
+0.78
+],
+[
+"phone,",
+0.78,
+1.08
+],
+[
+"this",
+1.4,
+1.52
+],
+[
+"one's",
+1.52,
+1.8
+],
+[
+"for",
+1.8,
+1.94
+],
+[
+"you.",
+1.94,
+2.18
+]
+],
+"utmos": 4.447
+},
+{
+"voice": "kk_feonyxs",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_feonyxs-h.flac",
+"sec": 1.961,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.44
+],
+[
+"isn't",
+0.44,
+0.82
+],
+[
+"supposed",
+0.82,
+1.06
+],
+[
+"to",
+1.06,
+1.34
+],
+[
+"do",
+1.34,
+1.5
+],
+[
+"this.",
+1.5,
+1.74
+]
+],
+"utmos": 4.385
+},
+{
+"voice": "kk_george",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_george-a.flac",
+"sec": 2.478,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.46
+],
+[
+"is",
+0.46,
+0.68
+],
+[
+"running",
+0.68,
+0.98
+],
+[
+"on",
+0.98,
+1.58
+],
+[
+"an",
+1.58,
+1.68
+],
+[
+"iPhone.",
+1.68,
+2.02
+]
+],
+"utmos": 4.208
+},
+{
+"voice": "kk_george",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_george-b.flac",
+"sec": 3.275,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.48
+],
+[
+"120",
+0.48,
+1.64
+],
+[
+"frames",
+1.64,
+2.16
+],
+[
+"a",
+2.16,
+2.64
+],
+[
+"second.",
+2.64,
+2.96
+]
+],
+"utmos": 4.265
+},
+{
+"voice": "kk_george",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_george-c.flac",
+"sec": 5.016,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.58
+],
+[
+"even",
+0.58,
+0.84
+],
+[
+"trying",
+0.84,
+1.26
+],
+[
+"hard.",
+1.26,
+1.76
+],
+[
+"It",
+2.24,
+2.3
+],
+[
+"used",
+2.3,
+2.58
+],
+[
+"less",
+2.58,
+2.88
+],
+[
+"than",
+2.88,
+3.2
+],
+[
+"a",
+3.2,
+3.32
+],
+[
+"quarter",
+3.32,
+3.58
+],
+[
+"of",
+3.58,
+3.86
+],
+[
+"its",
+3.86,
+4.02
+],
+[
+"graphics",
+4.02,
+4.38
+],
+[
+"power.",
+4.38,
+4.8
+]
+],
+"utmos": 4.293
+},
+{
+"voice": "kk_george",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_george-d.flac",
+"sec": 3.718,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.54
+],
+[
+"later,",
+0.54,
+0.98
+],
+[
+"the",
+1.4,
+1.48
+],
+[
+"phone",
+1.48,
+1.74
+],
+[
+"was",
+1.74,
+2.0
+],
+[
+"cooler",
+2.0,
+2.34
+],
+[
+"than",
+2.34,
+2.72
+],
+[
+"when",
+2.72,
+2.9
+],
+[
+"it",
+2.9,
+3.02
+],
+[
+"started.",
+3.02,
+3.42
+]
+],
+"utmos": 4.278
+},
+{
+"voice": "kk_george",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_george-e.flac",
+"sec": 5.802,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.54
+],
+[
+"files",
+0.54,
+0.9
+],
+[
+"are",
+0.9,
+1.36
+],
+[
+"designed",
+1.36,
+1.72
+],
+[
+"to",
+1.72,
+1.96
+],
+[
+"live",
+1.96,
+2.14
+],
+[
+"in",
+2.14,
+2.36
+],
+[
+"your",
+2.36,
+2.5
+],
+[
+"own",
+2.5,
+2.78
+],
+[
+"private",
+2.78,
+3.16
+],
+[
+"cloud",
+3.16,
+3.48
+],
+[
+"space,",
+3.48,
+3.96
+],
+[
+"not",
+4.32,
+4.56
+],
+[
+"fill",
+4.56,
+4.82
+],
+[
+"up",
+4.82,
+5.0
+],
+[
+"your",
+5.0,
+5.2
+],
+[
+"phone.",
+5.2,
+5.5
+]
+],
+"utmos": 4.203
+},
+{
+"voice": "kk_george",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_george-end.flac",
+"sec": 3.702,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.36
+],
+[
+"video",
+0.36,
+0.74
+],
+[
+"and",
+0.74,
+1.14
+],
+[
+"the",
+1.14,
+1.24
+],
+[
+"hand",
+1.24,
+1.54
+],
+[
+"cam",
+1.54,
+1.9
+],
+[
+"are",
+1.9,
+2.32
+],
+[
+"both",
+2.32,
+2.56
+],
+[
+"on",
+2.56,
+2.9
+],
+[
+"my",
+2.9,
+3.1
+],
+[
+"channel.",
+3.1,
+3.44
+]
+],
+"utmos": 4.152
+},
+{
+"voice": "kk_george",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_george-f.flac",
+"sec": 2.737,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.26
+],
+[
+"game",
+0.26,
+0.48
+],
+[
+"on",
+0.48,
+0.68
+],
+[
+"your",
+0.68,
+0.88
+],
+[
+"phone,",
+0.88,
+1.3
+],
+[
+"this",
+1.66,
+1.82
+],
+[
+"one's",
+1.82,
+2.14
+],
+[
+"for",
+2.14,
+2.3
+],
+[
+"you.",
+2.3,
+2.58
+]
+],
+"utmos": 4.095
+},
+{
+"voice": "kk_george",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_george-h.flac",
+"sec": 2.372,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.52
+],
+[
+"isn't",
+0.52,
+1.06
+],
+[
+"supposed",
+1.06,
+1.36
+],
+[
+"to",
+1.36,
+1.7
+],
+[
+"do",
+1.7,
+1.86
+],
+[
+"this.",
+1.86,
+2.14
+]
+],
+"utmos": 4.197
+},
+{
+"voice": "kk_georges",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_georges-a.flac",
+"sec": 2.665,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.24
+],
+[
+"game",
+0.24,
+0.48
+],
+[
+"is",
+0.48,
+0.72
+],
+[
+"running",
+0.72,
+1.04
+],
+[
+"on",
+1.04,
+1.68
+],
+[
+"an",
+1.68,
+1.8
+],
+[
+"iPhone.",
+1.8,
+2.18
+]
+],
+"utmos": 4.228
+},
+{
+"voice": "kk_georges",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_georges-b.flac",
+"sec": 3.562,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.2
+],
+[
+"around",
+0.2,
+0.56
+],
+[
+"120",
+0.56,
+1.82
+],
+[
+"frames",
+1.82,
+2.46
+],
+[
+"a",
+2.46,
+2.94
+],
+[
+"second.",
+2.94,
+3.26
+]
+],
+"utmos": 4.279
+},
+{
+"voice": "kk_georges",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_georges-c.flac",
+"sec": 5.316,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.64
+],
+[
+"even",
+0.64,
+0.88
+],
+[
+"trying",
+0.88,
+1.3
+],
+[
+"hard.",
+1.3,
+1.8
+],
+[
+"It",
+2.28,
+2.38
+],
+[
+"used",
+2.38,
+2.7
+],
+[
+"less",
+2.7,
+2.98
+],
+[
+"than",
+2.98,
+3.34
+],
+[
+"a",
+3.34,
+3.48
+],
+[
+"quarter",
+3.48,
+3.74
+],
+[
+"of",
+3.74,
+4.02
+],
+[
+"its",
+4.02,
+4.18
+],
+[
+"graphics",
+4.18,
+4.56
+],
+[
+"power.",
+4.56,
+5.0
+]
+],
+"utmos": 4.323
+},
+{
+"voice": "kk_georges",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_georges-d.flac",
+"sec": 3.975,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.28
+],
+[
+"minutes",
+0.28,
+0.58
+],
+[
+"later,",
+0.58,
+1.02
+],
+[
+"the",
+1.46,
+1.56
+],
+[
+"phone",
+1.56,
+1.82
+],
+[
+"was",
+1.82,
+2.08
+],
+[
+"cooler",
+2.08,
+2.5
+],
+[
+"than",
+2.5,
+2.92
+],
+[
+"when",
+2.92,
+3.08
+],
+[
+"it",
+3.08,
+3.2
+],
+[
+"started.",
+3.2,
+3.66
+]
+],
+"utmos": 4.309
+},
+{
+"voice": "kk_georges",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_georges-e.flac",
+"sec": 6.274,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.56
+],
+[
+"files",
+0.56,
+0.96
+],
+[
+"are",
+0.96,
+1.44
+],
+[
+"designed",
+1.44,
+1.84
+],
+[
+"to",
+1.84,
+2.08
+],
+[
+"live",
+2.08,
+2.26
+],
+[
+"in",
+2.26,
+2.5
+],
+[
+"your",
+2.5,
+2.66
+],
+[
+"own",
+2.66,
+2.98
+],
+[
+"private",
+2.98,
+3.42
+],
+[
+"cloud",
+3.42,
+3.74
+],
+[
+"space,",
+3.74,
+4.34
+],
+[
+"not",
+4.64,
+4.96
+],
+[
+"fill",
+4.96,
+5.22
+],
+[
+"up",
+5.22,
+5.42
+],
+[
+"your",
+5.42,
+5.62
+],
+[
+"phone.",
+5.62,
+5.96
+]
+],
+"utmos": 4.176
+},
+{
+"voice": "kk_georges",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_georges-end.flac",
+"sec": 4.082,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.38
+],
+[
+"video",
+0.38,
+0.86
+],
+[
+"and",
+0.86,
+1.3
+],
+[
+"the",
+1.3,
+1.4
+],
+[
+"hand",
+1.4,
+1.7
+],
+[
+"cam",
+1.7,
+2.08
+],
+[
+"are",
+2.08,
+2.56
+],
+[
+"both",
+2.56,
+2.82
+],
+[
+"on",
+2.82,
+3.18
+],
+[
+"my",
+3.18,
+3.42
+],
+[
+"channel.",
+3.42,
+3.76
+]
+],
+"utmos": 4.082
+},
+{
+"voice": "kk_georges",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_georges-f.flac",
+"sec": 2.914,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.3
+],
+[
+"game",
+0.3,
+0.52
+],
+[
+"on",
+0.52,
+0.74
+],
+[
+"your",
+0.74,
+0.94
+],
+[
+"phone,",
+0.94,
+1.36
+],
+[
+"this",
+1.78,
+1.96
+],
+[
+"one's",
+1.96,
+2.28
+],
+[
+"for",
+2.28,
+2.44
+],
+[
+"you.",
+2.44,
+2.74
+]
+],
+"utmos": 4.135
+},
+{
+"voice": "kk_georges",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_georges-h.flac",
+"sec": 2.507,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.54
+],
+[
+"isn't",
+0.54,
+1.14
+],
+[
+"supposed",
+1.14,
+1.44
+],
+[
+"to",
+1.44,
+1.78
+],
+[
+"do",
+1.78,
+1.96
+],
+[
+"this.",
+1.96,
+2.26
+]
+],
+"utmos": 4.212
+},
+{
+"voice": "kk_heart",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_heart-a.flac",
+"sec": 1.844,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.4
+],
+[
+"is",
+0.4,
+0.6
+],
+[
+"running",
+0.6,
+0.9
+],
+[
+"on",
+0.9,
+1.14
+],
+[
+"an",
+1.14,
+1.24
+],
+[
+"iPhone.",
+1.24,
+1.52
+]
+],
+"utmos": 4.4
+},
+{
+"voice": "kk_heart",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_heart-b.flac",
+"sec": 2.522,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.12
+],
+[
+"around",
+0.12,
+0.38
+],
+[
+"120",
+0.38,
+1.38
+],
+[
+"frames",
+1.38,
+1.76
+],
+[
+"a",
+1.76,
+2.02
+],
+[
+"second.",
+2.02,
+2.28
+]
+],
+"utmos": 4.502
+},
+{
+"voice": "kk_heart",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_heart-c.flac",
+"sec": 4.511,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.5
+],
+[
+"even",
+0.5,
+0.7
+],
+[
+"trying",
+0.7,
+1.1
+],
+[
+"hard.",
+1.1,
+1.48
+],
+[
+"It",
+2.02,
+2.14
+],
+[
+"used",
+2.14,
+2.38
+],
+[
+"less",
+2.38,
+2.62
+],
+[
+"than",
+2.62,
+2.88
+],
+[
+"a",
+2.88,
+2.98
+],
+[
+"quarter",
+2.98,
+3.18
+],
+[
+"of",
+3.18,
+3.42
+],
+[
+"its",
+3.42,
+3.56
+],
+[
+"graphics",
+3.56,
+3.92
+],
+[
+"power.",
+3.92,
+4.28
+]
+],
+"utmos": 4.513
+},
+{
+"voice": "kk_heart",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_heart-d.flac",
+"sec": 3.13,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.9
+],
+[
+"the",
+1.3,
+1.38
+],
+[
+"phone",
+1.38,
+1.6
+],
+[
+"was",
+1.6,
+1.84
+],
+[
+"cooler",
+1.84,
+2.1
+],
+[
+"than",
+2.1,
+2.36
+],
+[
+"when",
+2.36,
+2.48
+],
+[
+"it",
+2.48,
+2.58
+],
+[
+"started.",
+2.58,
+2.88
+]
+],
+"utmos": 4.493
+},
+{
+"voice": "kk_heart",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_heart-e.flac",
+"sec": 4.98,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.52
+],
+[
+"files",
+0.52,
+0.82
+],
+[
+"are",
+0.82,
+1.1
+],
+[
+"designed",
+1.1,
+1.42
+],
+[
+"to",
+1.42,
+1.64
+],
+[
+"live",
+1.64,
+1.84
+],
+[
+"in",
+1.84,
+2.0
+],
+[
+"your",
+2.0,
+2.1
+],
+[
+"own",
+2.1,
+2.32
+],
+[
+"private",
+2.32,
+2.7
+],
+[
+"cloud",
+2.7,
+2.94
+],
+[
+"space,",
+2.94,
+3.38
+],
+[
+"not",
+3.76,
+4.02
+],
+[
+"fill",
+4.02,
+4.24
+],
+[
+"up",
+4.24,
+4.38
+],
+[
+"your",
+4.38,
+4.52
+],
+[
+"phone.",
+4.52,
+4.76
+]
+],
+"utmos": 4.524
+},
+{
+"voice": "kk_heart",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_heart-end.flac",
+"sec": 2.989,
+"heard": "The full video and the handcam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.32
+],
+[
+"video",
+0.32,
+0.68
+],
+[
+"and",
+0.68,
+0.92
+],
+[
+"the",
+0.92,
+1.02
+],
+[
+"handcam",
+1.02,
+1.48
+],
+[
+"are",
+1.48,
+1.9
+],
+[
+"both",
+1.9,
+2.14
+],
+[
+"on",
+2.14,
+2.34
+],
+[
+"my",
+2.34,
+2.5
+],
+[
+"channel.",
+2.5,
+2.76
+]
+],
+"utmos": 4.468
+},
+{
+"voice": "kk_heart",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_heart-f.flac",
+"sec": 2.187,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.26
+],
+[
+"game",
+0.26,
+0.44
+],
+[
+"on",
+0.44,
+0.6
+],
+[
+"your",
+0.6,
+0.68
+],
+[
+"phone,",
+0.68,
+1.0
+],
+[
+"this",
+1.36,
+1.46
+],
+[
+"one's",
+1.46,
+1.72
+],
+[
+"for",
+1.72,
+1.84
+],
+[
+"you.",
+1.84,
+2.02
+]
+],
+"utmos": 4.467
+},
+{
+"voice": "kk_heart",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_heart-h.flac",
+"sec": 1.856,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.44
+],
+[
+"isn't",
+0.44,
+0.84
+],
+[
+"supposed",
+0.84,
+1.08
+],
+[
+"to",
+1.08,
+1.32
+],
+[
+"do",
+1.32,
+1.44
+],
+[
+"this.",
+1.44,
+1.66
+]
+],
+"utmos": 4.412
+},
+{
+"voice": "kk_hearts",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_hearts-a.flac",
+"sec": 1.904,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.4
+],
+[
+"is",
+0.4,
+0.62
+],
+[
+"running",
+0.62,
+0.9
+],
+[
+"on",
+0.9,
+1.16
+],
+[
+"an",
+1.16,
+1.26
+],
+[
+"iPhone.",
+1.26,
+1.54
+]
+],
+"utmos": 4.436
+},
+{
+"voice": "kk_hearts",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_hearts-b.flac",
+"sec": 2.647,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.44
+],
+[
+"120",
+0.44,
+1.46
+],
+[
+"frames",
+1.46,
+1.9
+],
+[
+"a",
+1.9,
+2.14
+],
+[
+"second.",
+2.14,
+2.42
+]
+],
+"utmos": 4.512
+},
+{
+"voice": "kk_hearts",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_hearts-c.flac",
+"sec": 4.688,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.52
+],
+[
+"even",
+0.52,
+0.72
+],
+[
+"trying",
+0.72,
+1.12
+],
+[
+"hard.",
+1.12,
+1.5
+],
+[
+"It",
+2.06,
+2.18
+],
+[
+"used",
+2.18,
+2.46
+],
+[
+"less",
+2.46,
+2.72
+],
+[
+"than",
+2.72,
+2.96
+],
+[
+"a",
+2.96,
+3.08
+],
+[
+"quarter",
+3.08,
+3.3
+],
+[
+"of",
+3.3,
+3.56
+],
+[
+"its",
+3.56,
+3.7
+],
+[
+"graphics",
+3.7,
+4.08
+],
+[
+"power.",
+4.08,
+4.44
+]
+],
+"utmos": 4.503
+},
+{
+"voice": "kk_hearts",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_hearts-d.flac",
+"sec": 3.271,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.54
+],
+[
+"later,",
+0.54,
+0.92
+],
+[
+"the",
+1.36,
+1.44
+],
+[
+"phone",
+1.44,
+1.7
+],
+[
+"was",
+1.7,
+1.94
+],
+[
+"cooler",
+1.94,
+2.24
+],
+[
+"than",
+2.24,
+2.5
+],
+[
+"when",
+2.5,
+2.62
+],
+[
+"it",
+2.62,
+2.72
+],
+[
+"started.",
+2.72,
+3.02
+]
+],
+"utmos": 4.496
+},
+{
+"voice": "kk_hearts",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_hearts-e.flac",
+"sec": 5.163,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.12
+],
+[
+"game's",
+0.12,
+0.52
+],
+[
+"files",
+0.52,
+0.84
+],
+[
+"are",
+0.84,
+1.12
+],
+[
+"designed",
+1.12,
+1.46
+],
+[
+"to",
+1.46,
+1.68
+],
+[
+"live",
+1.68,
+1.9
+],
+[
+"in",
+1.9,
+2.08
+],
+[
+"your",
+2.08,
+2.18
+],
+[
+"own",
+2.18,
+2.4
+],
+[
+"private",
+2.4,
+2.78
+],
+[
+"cloud",
+2.78,
+3.02
+],
+[
+"space,",
+3.02,
+3.5
+],
+[
+"not",
+3.8,
+4.16
+],
+[
+"fill",
+4.16,
+4.4
+],
+[
+"up",
+4.4,
+4.54
+],
+[
+"your",
+4.54,
+4.66
+],
+[
+"phone.",
+4.66,
+4.9
+]
+],
+"utmos": 4.522
+},
+{
+"voice": "kk_hearts",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_hearts-end.flac",
+"sec": 3.147,
+"heard": "The full video and the handcam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.32
+],
+[
+"video",
+0.32,
+0.7
+],
+[
+"and",
+0.7,
+0.94
+],
+[
+"the",
+0.94,
+1.04
+],
+[
+"handcam",
+1.04,
+1.6
+],
+[
+"are",
+1.6,
+2.06
+],
+[
+"both",
+2.06,
+2.3
+],
+[
+"on",
+2.3,
+2.5
+],
+[
+"my",
+2.5,
+2.66
+],
+[
+"channel.",
+2.66,
+2.94
+]
+],
+"utmos": 4.492
+},
+{
+"voice": "kk_hearts",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_hearts-f.flac",
+"sec": 2.256,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.28
+],
+[
+"game",
+0.28,
+0.46
+],
+[
+"on",
+0.46,
+0.6
+],
+[
+"your",
+0.6,
+0.74
+],
+[
+"phone,",
+0.74,
+1.04
+],
+[
+"this",
+1.42,
+1.52
+],
+[
+"one's",
+1.52,
+1.78
+],
+[
+"for",
+1.78,
+1.92
+],
+[
+"you.",
+1.92,
+2.1
+]
+],
+"utmos": 4.462
+},
+{
+"voice": "kk_hearts",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_hearts-h.flac",
+"sec": 1.91,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.48
+],
+[
+"isn't",
+0.48,
+0.88
+],
+[
+"supposed",
+0.88,
+1.12
+],
+[
+"to",
+1.12,
+1.36
+],
+[
+"do",
+1.36,
+1.48
+],
+[
+"this.",
+1.48,
+1.7
+]
+],
+"utmos": 4.424
+},
+{
+"voice": "kk_lewis",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_lewis-a.flac",
+"sec": 2.037,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.42
+],
+[
+"is",
+0.42,
+0.68
+],
+[
+"running",
+0.68,
+0.96
+],
+[
+"on",
+0.96,
+1.4
+],
+[
+"an",
+1.4,
+1.5
+],
+[
+"iPhone.",
+1.5,
+1.74
+]
+],
+"utmos": 3.833
+},
+{
+"voice": "kk_lewis",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_lewis-b.flac",
+"sec": 3.052,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.48
+],
+[
+"120",
+0.48,
+1.22
+],
+[
+"frames",
+1.22,
+2.2
+],
+[
+"a",
+2.2,
+2.6
+],
+[
+"second.",
+2.6,
+2.84
+]
+],
+"utmos": 4.112
+},
+{
+"voice": "kk_lewis",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_lewis-c.flac",
+"sec": 4.62,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.2
+],
+[
+"wasn't",
+0.2,
+0.5
+],
+[
+"even",
+0.5,
+0.68
+],
+[
+"trying",
+0.68,
+1.1
+],
+[
+"hard.",
+1.1,
+1.54
+],
+[
+"It",
+2.02,
+2.14
+],
+[
+"used",
+2.14,
+2.38
+],
+[
+"less",
+2.38,
+2.66
+],
+[
+"than",
+2.66,
+2.94
+],
+[
+"a",
+2.94,
+3.08
+],
+[
+"quarter",
+3.08,
+3.32
+],
+[
+"of",
+3.32,
+3.54
+],
+[
+"its",
+3.54,
+3.7
+],
+[
+"graphics",
+3.7,
+4.06
+],
+[
+"power.",
+4.06,
+4.46
+]
+],
+"utmos": 4.024
+},
+{
+"voice": "kk_lewis",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_lewis-d.flac",
+"sec": 3.529,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.32
+],
+[
+"minutes",
+0.32,
+0.6
+],
+[
+"later,",
+0.6,
+1.0
+],
+[
+"the",
+1.44,
+1.5
+],
+[
+"phone",
+1.5,
+1.76
+],
+[
+"was",
+1.76,
+2.0
+],
+[
+"cooler",
+2.0,
+2.4
+],
+[
+"than",
+2.4,
+2.68
+],
+[
+"when",
+2.68,
+2.82
+],
+[
+"it",
+2.82,
+2.94
+],
+[
+"started.",
+2.94,
+3.36
+]
+],
+"utmos": 4.256
+},
+{
+"voice": "kk_lewis",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_lewis-e.flac",
+"sec": 5.347,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.52
+],
+[
+"files",
+0.52,
+0.82
+],
+[
+"are",
+0.82,
+1.06
+],
+[
+"designed",
+1.06,
+1.4
+],
+[
+"to",
+1.4,
+1.64
+],
+[
+"live",
+1.64,
+1.82
+],
+[
+"in",
+1.82,
+2.0
+],
+[
+"your",
+2.0,
+2.14
+],
+[
+"own",
+2.14,
+2.42
+],
+[
+"private",
+2.42,
+2.84
+],
+[
+"cloud",
+2.84,
+3.2
+],
+[
+"space,",
+3.2,
+3.64
+],
+[
+"not",
+3.96,
+4.26
+],
+[
+"fill",
+4.26,
+4.5
+],
+[
+"up",
+4.5,
+4.68
+],
+[
+"your",
+4.68,
+4.88
+],
+[
+"phone.",
+4.88,
+5.18
+]
+],
+"utmos": 3.786
+},
+{
+"voice": "kk_lewis",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_lewis-end.flac",
+"sec": 3.501,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.2
+],
+[
+"full",
+0.2,
+0.34
+],
+[
+"video",
+0.34,
+0.72
+],
+[
+"and",
+0.72,
+1.0
+],
+[
+"the",
+1.0,
+1.1
+],
+[
+"hand",
+1.1,
+1.42
+],
+[
+"cam",
+1.42,
+1.8
+],
+[
+"are",
+1.8,
+2.28
+],
+[
+"both",
+2.28,
+2.54
+],
+[
+"on",
+2.54,
+2.82
+],
+[
+"my",
+2.82,
+3.06
+],
+[
+"channel.",
+3.06,
+3.36
+]
+],
+"utmos": 4.083
+},
+{
+"voice": "kk_lewis",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_lewis-f.flac",
+"sec": 2.466,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.24
+],
+[
+"game",
+0.24,
+0.44
+],
+[
+"on",
+0.44,
+0.62
+],
+[
+"your",
+0.62,
+0.8
+],
+[
+"phone,",
+0.8,
+1.18
+],
+[
+"this",
+1.58,
+1.74
+],
+[
+"one's",
+1.74,
+2.08
+],
+[
+"for",
+2.08,
+2.22
+],
+[
+"you.",
+2.22,
+2.38
+]
+],
+"utmos": 4.058
+},
+{
+"voice": "kk_lewis",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_lewis-h.flac",
+"sec": 2.141,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.52
+],
+[
+"isn't",
+0.52,
+1.04
+],
+[
+"supposed",
+1.04,
+1.34
+],
+[
+"to",
+1.34,
+1.68
+],
+[
+"do",
+1.68,
+1.8
+],
+[
+"this.",
+1.8,
+2.02
+]
+],
+"utmos": 4.039
+},
+{
+"voice": "kk_lewiss",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_lewiss-a.flac",
+"sec": 2.213,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.48
+],
+[
+"is",
+0.48,
+0.72
+],
+[
+"running",
+0.72,
+1.06
+],
+[
+"on",
+1.06,
+1.52
+],
+[
+"an",
+1.52,
+1.62
+],
+[
+"iPhone.",
+1.62,
+1.92
+]
+],
+"utmos": 4.135
+},
+{
+"voice": "kk_lewiss",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_lewiss-b.flac",
+"sec": 3.31,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.18
+],
+[
+"around",
+0.18,
+0.54
+],
+[
+"120",
+0.54,
+1.34
+],
+[
+"frames",
+1.34,
+2.36
+],
+[
+"a",
+2.36,
+2.78
+],
+[
+"second.",
+2.78,
+3.08
+]
+],
+"utmos": 4.2
+},
+{
+"voice": "kk_lewiss",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_lewiss-c.flac",
+"sec": 4.962,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.52
+],
+[
+"even",
+0.52,
+0.76
+],
+[
+"trying",
+0.76,
+1.18
+],
+[
+"hard.",
+1.18,
+1.68
+],
+[
+"It",
+2.22,
+2.32
+],
+[
+"used",
+2.32,
+2.58
+],
+[
+"less",
+2.58,
+2.86
+],
+[
+"than",
+2.86,
+3.14
+],
+[
+"a",
+3.14,
+3.28
+],
+[
+"quarter",
+3.28,
+3.52
+],
+[
+"of",
+3.52,
+3.78
+],
+[
+"its",
+3.78,
+3.94
+],
+[
+"graphics",
+3.94,
+4.36
+],
+[
+"power.",
+4.36,
+4.8
+]
+],
+"utmos": 4.051
+},
+{
+"voice": "kk_lewiss",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_lewiss-d.flac",
+"sec": 3.826,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.3
+],
+[
+"minutes",
+0.3,
+0.6
+],
+[
+"later,",
+0.6,
+1.02
+],
+[
+"the",
+1.52,
+1.58
+],
+[
+"phone",
+1.58,
+1.86
+],
+[
+"was",
+1.86,
+2.14
+],
+[
+"cooler",
+2.14,
+2.56
+],
+[
+"than",
+2.56,
+2.9
+],
+[
+"when",
+2.9,
+3.04
+],
+[
+"it",
+3.04,
+3.18
+],
+[
+"started.",
+3.18,
+3.6
+]
+],
+"utmos": 4.243
+},
+{
+"voice": "kk_lewiss",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_lewiss-e.flac",
+"sec": 5.649,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.56
+],
+[
+"files",
+0.56,
+0.9
+],
+[
+"are",
+0.9,
+1.2
+],
+[
+"designed",
+1.2,
+1.54
+],
+[
+"to",
+1.54,
+1.76
+],
+[
+"live",
+1.76,
+1.98
+],
+[
+"in",
+1.98,
+2.16
+],
+[
+"your",
+2.16,
+2.3
+],
+[
+"own",
+2.3,
+2.58
+],
+[
+"private",
+2.58,
+3.02
+],
+[
+"cloud",
+3.02,
+3.36
+],
+[
+"space,",
+3.36,
+3.82
+],
+[
+"not",
+4.08,
+4.48
+],
+[
+"fill",
+4.48,
+4.74
+],
+[
+"up",
+4.74,
+4.94
+],
+[
+"your",
+4.94,
+5.14
+],
+[
+"phone.",
+5.14,
+5.46
+]
+],
+"utmos": 3.927
+},
+{
+"voice": "kk_lewiss",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_lewiss-end.flac",
+"sec": 3.675,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.36
+],
+[
+"video",
+0.36,
+0.76
+],
+[
+"and",
+0.76,
+1.08
+],
+[
+"the",
+1.08,
+1.18
+],
+[
+"hand",
+1.18,
+1.5
+],
+[
+"cam",
+1.5,
+1.88
+],
+[
+"are",
+1.88,
+2.4
+],
+[
+"both",
+2.4,
+2.64
+],
+[
+"on",
+2.64,
+2.96
+],
+[
+"my",
+2.96,
+3.2
+],
+[
+"channel.",
+3.2,
+3.52
+]
+],
+"utmos": 4.148
+},
+{
+"voice": "kk_lewiss",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_lewiss-f.flac",
+"sec": 2.644,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.28
+],
+[
+"game",
+0.28,
+0.48
+],
+[
+"on",
+0.48,
+0.68
+],
+[
+"your",
+0.68,
+0.86
+],
+[
+"phone,",
+0.86,
+1.28
+],
+[
+"this",
+1.68,
+1.86
+],
+[
+"one's",
+1.86,
+2.2
+],
+[
+"for",
+2.2,
+2.34
+],
+[
+"you.",
+2.34,
+2.56
+]
+],
+"utmos": 4.119
+},
+{
+"voice": "kk_lewiss",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_lewiss-h.flac",
+"sec": 2.247,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.16
+],
+[
+"phone",
+0.16,
+0.58
+],
+[
+"isn't",
+0.58,
+1.12
+],
+[
+"supposed",
+1.12,
+1.4
+],
+[
+"to",
+1.4,
+1.74
+],
+[
+"do",
+1.74,
+1.88
+],
+[
+"this.",
+1.88,
+2.1
+]
+],
+"utmos": 4.011
+},
+{
+"voice": "kk_liam",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_liam-a.flac",
+"sec": 2.0,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.44
+],
+[
+"is",
+0.44,
+0.66
+],
+[
+"running",
+0.66,
+0.92
+],
+[
+"on",
+0.92,
+1.24
+],
+[
+"an",
+1.24,
+1.34
+],
+[
+"iPhone.",
+1.34,
+1.6
+]
+],
+"utmos": 4.442
+},
+{
+"voice": "kk_liam",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_liam-b.flac",
+"sec": 2.409,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.4
+],
+[
+"120",
+0.4,
+1.22
+],
+[
+"frames",
+1.22,
+1.6
+],
+[
+"a",
+1.6,
+1.92
+],
+[
+"second.",
+1.92,
+2.16
+]
+],
+"utmos": 4.406
+},
+{
+"voice": "kk_liam",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_liam-c.flac",
+"sec": 4.276,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.5
+],
+[
+"even",
+0.5,
+0.7
+],
+[
+"trying",
+0.7,
+1.08
+],
+[
+"hard,",
+1.08,
+1.46
+],
+[
+"it",
+1.86,
+1.98
+],
+[
+"used",
+1.98,
+2.22
+],
+[
+"less",
+2.22,
+2.48
+],
+[
+"than",
+2.48,
+2.72
+],
+[
+"a",
+2.72,
+2.8
+],
+[
+"quarter",
+2.8,
+3.0
+],
+[
+"of",
+3.0,
+3.2
+],
+[
+"its",
+3.2,
+3.34
+],
+[
+"graphics",
+3.34,
+3.66
+],
+[
+"power.",
+3.66,
+4.06
+]
+],
+"utmos": 4.418
+},
+{
+"voice": "kk_liam",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_liam-d.flac",
+"sec": 2.988,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.88
+],
+[
+"the",
+1.06,
+1.12
+],
+[
+"phone",
+1.12,
+1.36
+],
+[
+"was",
+1.36,
+1.6
+],
+[
+"cooler",
+1.6,
+1.9
+],
+[
+"than",
+1.9,
+2.16
+],
+[
+"when",
+2.16,
+2.28
+],
+[
+"it",
+2.28,
+2.38
+],
+[
+"started.",
+2.38,
+2.72
+]
+],
+"utmos": 4.435
+},
+{
+"voice": "kk_liam",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_liam-e.flac",
+"sec": 4.702,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"game's",
+0.16,
+0.52
+],
+[
+"files",
+0.52,
+0.74
+],
+[
+"are",
+0.74,
+0.96
+],
+[
+"designed",
+0.96,
+1.28
+],
+[
+"to",
+1.28,
+1.5
+],
+[
+"live",
+1.5,
+1.66
+],
+[
+"in",
+1.66,
+1.78
+],
+[
+"your",
+1.78,
+1.88
+],
+[
+"own",
+1.88,
+2.1
+],
+[
+"private",
+2.1,
+2.5
+],
+[
+"cloud",
+2.5,
+2.7
+],
+[
+"space,",
+2.7,
+3.14
+],
+[
+"not",
+3.44,
+3.68
+],
+[
+"fill",
+3.68,
+3.94
+],
+[
+"up",
+3.94,
+4.06
+],
+[
+"your",
+4.06,
+4.2
+],
+[
+"phone.",
+4.2,
+4.44
+]
+],
+"utmos": 4.43
+},
+{
+"voice": "kk_liam",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_liam-end.flac",
+"sec": 2.952,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.36
+],
+[
+"video",
+0.36,
+0.68
+],
+[
+"and",
+0.68,
+0.9
+],
+[
+"the",
+0.9,
+1.0
+],
+[
+"hand",
+1.0,
+1.26
+],
+[
+"cam",
+1.26,
+1.52
+],
+[
+"are",
+1.52,
+1.84
+],
+[
+"both",
+1.84,
+2.06
+],
+[
+"on",
+2.06,
+2.26
+],
+[
+"my",
+2.26,
+2.42
+],
+[
+"channel.",
+2.42,
+2.72
+]
+],
+"utmos": 4.411
+},
+{
+"voice": "kk_liam",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_liam-f.flac",
+"sec": 2.25,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.32
+],
+[
+"game",
+0.32,
+0.5
+],
+[
+"on",
+0.5,
+0.66
+],
+[
+"your",
+0.66,
+0.8
+],
+[
+"phone,",
+0.8,
+1.08
+],
+[
+"this",
+1.32,
+1.42
+],
+[
+"one's",
+1.42,
+1.72
+],
+[
+"for",
+1.72,
+1.86
+],
+[
+"you.",
+1.86,
+2.1
+]
+],
+"utmos": 4.386
+},
+{
+"voice": "kk_liam",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_liam-h.flac",
+"sec": 2.024,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.42
+],
+[
+"isn't",
+0.42,
+0.82
+],
+[
+"supposed",
+0.82,
+1.1
+],
+[
+"to",
+1.1,
+1.38
+],
+[
+"do",
+1.38,
+1.54
+],
+[
+"this.",
+1.54,
+1.8
+]
+],
+"utmos": 4.349
+},
+{
+"voice": "kk_liams",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_liams-a.flac",
+"sec": 2.108,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.24
+],
+[
+"game",
+0.24,
+0.46
+],
+[
+"is",
+0.46,
+0.68
+],
+[
+"running",
+0.68,
+0.94
+],
+[
+"on",
+0.94,
+1.26
+],
+[
+"an",
+1.26,
+1.38
+],
+[
+"iPhone.",
+1.38,
+1.72
+]
+],
+"utmos": 4.447
+},
+{
+"voice": "kk_liams",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_liams-b.flac",
+"sec": 2.627,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.18
+],
+[
+"around",
+0.18,
+0.48
+],
+[
+"120",
+0.48,
+1.34
+],
+[
+"frames",
+1.34,
+1.76
+],
+[
+"a",
+1.76,
+2.1
+],
+[
+"second.",
+2.1,
+2.36
+]
+],
+"utmos": 4.436
+},
+{
+"voice": "kk_liams",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_liams-c.flac",
+"sec": 4.456,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.26
+],
+[
+"wasn't",
+0.26,
+0.52
+],
+[
+"even",
+0.52,
+0.72
+],
+[
+"trying",
+0.72,
+1.1
+],
+[
+"hard,",
+1.1,
+1.52
+],
+[
+"it",
+1.92,
+2.04
+],
+[
+"used",
+2.04,
+2.28
+],
+[
+"less",
+2.28,
+2.52
+],
+[
+"than",
+2.52,
+2.74
+],
+[
+"a",
+2.74,
+2.84
+],
+[
+"quarter",
+2.84,
+3.06
+],
+[
+"of",
+3.06,
+3.3
+],
+[
+"its",
+3.3,
+3.46
+],
+[
+"graphics",
+3.46,
+3.78
+],
+[
+"power.",
+3.78,
+4.22
+]
+],
+"utmos": 4.442
+},
+{
+"voice": "kk_liams",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_liams-d.flac",
+"sec": 3.02,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.9
+],
+[
+"the",
+1.08,
+1.16
+],
+[
+"phone",
+1.16,
+1.38
+],
+[
+"was",
+1.38,
+1.64
+],
+[
+"cooler",
+1.64,
+1.92
+],
+[
+"than",
+1.92,
+2.18
+],
+[
+"when",
+2.18,
+2.3
+],
+[
+"it",
+2.3,
+2.4
+],
+[
+"started.",
+2.4,
+2.76
+]
+],
+"utmos": 4.461
+},
+{
+"voice": "kk_liams",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_liams-e.flac",
+"sec": 4.967,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"game's",
+0.16,
+0.54
+],
+[
+"files",
+0.54,
+0.76
+],
+[
+"are",
+0.76,
+1.0
+],
+[
+"designed",
+1.0,
+1.34
+],
+[
+"to",
+1.34,
+1.56
+],
+[
+"live",
+1.56,
+1.72
+],
+[
+"in",
+1.72,
+1.86
+],
+[
+"your",
+1.86,
+1.98
+],
+[
+"own",
+1.98,
+2.2
+],
+[
+"private",
+2.2,
+2.58
+],
+[
+"cloud",
+2.58,
+2.8
+],
+[
+"space,",
+2.8,
+3.24
+],
+[
+"not",
+3.6,
+3.86
+],
+[
+"fill",
+3.86,
+4.1
+],
+[
+"up",
+4.1,
+4.24
+],
+[
+"your",
+4.24,
+4.4
+],
+[
+"phone.",
+4.4,
+4.66
+]
+],
+"utmos": 4.441
+},
+{
+"voice": "kk_liams",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_liams-end.flac",
+"sec": 3.159,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.38
+],
+[
+"video",
+0.38,
+0.72
+],
+[
+"and",
+0.72,
+0.94
+],
+[
+"the",
+0.94,
+1.04
+],
+[
+"hand",
+1.04,
+1.28
+],
+[
+"cam",
+1.28,
+1.6
+],
+[
+"are",
+1.6,
+1.92
+],
+[
+"both",
+1.92,
+2.18
+],
+[
+"on",
+2.18,
+2.42
+],
+[
+"my",
+2.42,
+2.58
+],
+[
+"channel.",
+2.58,
+2.9
+]
+],
+"utmos": 4.422
+},
+{
+"voice": "kk_liams",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_liams-f.flac",
+"sec": 2.317,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.34
+],
+[
+"game",
+0.34,
+0.52
+],
+[
+"on",
+0.52,
+0.68
+],
+[
+"your",
+0.68,
+0.82
+],
+[
+"phone,",
+0.82,
+1.14
+],
+[
+"this",
+1.34,
+1.5
+],
+[
+"one's",
+1.5,
+1.78
+],
+[
+"for",
+1.78,
+1.94
+],
+[
+"you.",
+1.94,
+2.16
+]
+],
+"utmos": 4.373
+},
+{
+"voice": "kk_liams",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_liams-h.flac",
+"sec": 2.098,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.16
+],
+[
+"phone",
+0.16,
+0.46
+],
+[
+"isn't",
+0.46,
+0.86
+],
+[
+"supposed",
+0.86,
+1.16
+],
+[
+"to",
+1.16,
+1.44
+],
+[
+"do",
+1.44,
+1.6
+],
+[
+"this.",
+1.6,
+1.86
+]
+],
+"utmos": 4.356
+},
+{
+"voice": "kk_michael",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_michael-a.flac",
+"sec": 1.904,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.42
+],
+[
+"is",
+0.42,
+0.66
+],
+[
+"running",
+0.66,
+0.94
+],
+[
+"on",
+0.94,
+1.24
+],
+[
+"an",
+1.24,
+1.34
+],
+[
+"iPhone.",
+1.34,
+1.62
+]
+],
+"utmos": 4.299
+},
+{
+"voice": "kk_michael",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_michael-b.flac",
+"sec": 2.532,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.46
+],
+[
+"120",
+0.46,
+1.4
+],
+[
+"frames",
+1.4,
+1.82
+],
+[
+"a",
+1.82,
+2.14
+],
+[
+"second.",
+2.14,
+2.36
+]
+],
+"utmos": 4.281
+},
+{
+"voice": "kk_michael",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_michael-c.flac",
+"sec": 4.969,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.52
+],
+[
+"even",
+0.52,
+0.74
+],
+[
+"trying",
+0.74,
+1.16
+],
+[
+"hard.",
+1.16,
+1.6
+],
+[
+"It",
+2.18,
+2.3
+],
+[
+"used",
+2.3,
+2.66
+],
+[
+"less",
+2.66,
+2.94
+],
+[
+"than",
+2.94,
+3.2
+],
+[
+"a",
+3.2,
+3.3
+],
+[
+"quarter",
+3.3,
+3.58
+],
+[
+"of",
+3.58,
+3.82
+],
+[
+"its",
+3.82,
+3.98
+],
+[
+"graphics",
+3.98,
+4.38
+],
+[
+"power.",
+4.38,
+4.8
+]
+],
+"utmos": 4.371
+},
+{
+"voice": "kk_michael",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_michael-d.flac",
+"sec": 3.447,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.52
+],
+[
+"later,",
+0.52,
+0.94
+],
+[
+"the",
+1.38,
+1.44
+],
+[
+"phone",
+1.44,
+1.76
+],
+[
+"was",
+1.76,
+2.02
+],
+[
+"cooler",
+2.02,
+2.36
+],
+[
+"than",
+2.36,
+2.66
+],
+[
+"when",
+2.66,
+2.78
+],
+[
+"it",
+2.78,
+2.9
+],
+[
+"started.",
+2.9,
+3.26
+]
+],
+"utmos": 4.319
+},
+{
+"voice": "kk_michael",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_michael-e.flac",
+"sec": 5.528,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.54
+],
+[
+"files",
+0.54,
+0.88
+],
+[
+"are",
+0.88,
+1.16
+],
+[
+"designed",
+1.16,
+1.54
+],
+[
+"to",
+1.54,
+1.76
+],
+[
+"live",
+1.76,
+1.98
+],
+[
+"in",
+1.98,
+2.16
+],
+[
+"your",
+2.16,
+2.28
+],
+[
+"own",
+2.28,
+2.58
+],
+[
+"private",
+2.58,
+3.04
+],
+[
+"cloud",
+3.04,
+3.34
+],
+[
+"space,",
+3.34,
+3.86
+],
+[
+"not",
+4.12,
+4.52
+],
+[
+"fill",
+4.52,
+4.78
+],
+[
+"up",
+4.78,
+4.96
+],
+[
+"your",
+4.96,
+5.12
+],
+[
+"phone.",
+5.12,
+5.38
+]
+],
+"utmos": 4.353
+},
+{
+"voice": "kk_michael",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_michael-end.flac",
+"sec": 3.328,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.32
+],
+[
+"video",
+0.32,
+0.68
+],
+[
+"and",
+0.68,
+0.88
+],
+[
+"the",
+0.88,
+1.0
+],
+[
+"hand",
+1.0,
+1.26
+],
+[
+"cam",
+1.26,
+1.68
+],
+[
+"are",
+1.68,
+2.18
+],
+[
+"both",
+2.18,
+2.42
+],
+[
+"on",
+2.42,
+2.64
+],
+[
+"my",
+2.64,
+2.82
+],
+[
+"channel.",
+2.82,
+3.12
+]
+],
+"utmos": 4.336
+},
+{
+"voice": "kk_michael",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_michael-f.flac",
+"sec": 2.248,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.26
+],
+[
+"game",
+0.26,
+0.44
+],
+[
+"on",
+0.44,
+0.62
+],
+[
+"your",
+0.62,
+0.72
+],
+[
+"phone,",
+0.72,
+1.08
+],
+[
+"this",
+1.4,
+1.5
+],
+[
+"one's",
+1.5,
+1.82
+],
+[
+"for",
+1.82,
+1.96
+],
+[
+"you.",
+1.96,
+2.14
+]
+],
+"utmos": 4.192
+},
+{
+"voice": "kk_michael",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_michael-h.flac",
+"sec": 1.997,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.44
+],
+[
+"isn't",
+0.44,
+0.88
+],
+[
+"supposed",
+0.88,
+1.12
+],
+[
+"to",
+1.12,
+1.38
+],
+[
+"do",
+1.38,
+1.56
+],
+[
+"this.",
+1.56,
+1.8
+]
+],
+"utmos": 4.122
+},
+{
+"voice": "kk_michaels",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_michaels-a.flac",
+"sec": 2.083,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.48
+],
+[
+"is",
+0.48,
+0.72
+],
+[
+"running",
+0.72,
+1.04
+],
+[
+"on",
+1.04,
+1.32
+],
+[
+"an",
+1.32,
+1.44
+],
+[
+"iPhone.",
+1.44,
+1.8
+]
+],
+"utmos": 4.293
+},
+{
+"voice": "kk_michaels",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_michaels-b.flac",
+"sec": 2.716,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.46
+],
+[
+"120",
+0.46,
+1.46
+],
+[
+"frames",
+1.46,
+1.94
+],
+[
+"a",
+1.94,
+2.26
+],
+[
+"second.",
+2.26,
+2.54
+]
+],
+"utmos": 4.271
+},
+{
+"voice": "kk_michaels",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_michaels-c.flac",
+"sec": 5.246,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.54
+],
+[
+"even",
+0.54,
+0.76
+],
+[
+"trying",
+0.76,
+1.22
+],
+[
+"hard.",
+1.22,
+1.7
+],
+[
+"It",
+2.34,
+2.46
+],
+[
+"used",
+2.46,
+2.82
+],
+[
+"less",
+2.82,
+3.1
+],
+[
+"than",
+3.1,
+3.36
+],
+[
+"a",
+3.36,
+3.48
+],
+[
+"quarter",
+3.48,
+3.78
+],
+[
+"of",
+3.78,
+4.04
+],
+[
+"its",
+4.04,
+4.2
+],
+[
+"graphics",
+4.2,
+4.64
+],
+[
+"power.",
+4.64,
+5.06
+]
+],
+"utmos": 4.36
+},
+{
+"voice": "kk_michaels",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_michaels-d.flac",
+"sec": 3.623,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.26
+],
+[
+"minutes",
+0.26,
+0.56
+],
+[
+"later,",
+0.56,
+1.02
+],
+[
+"the",
+1.48,
+1.54
+],
+[
+"phone",
+1.54,
+1.86
+],
+[
+"was",
+1.86,
+2.14
+],
+[
+"cooler",
+2.14,
+2.52
+],
+[
+"than",
+2.52,
+2.8
+],
+[
+"when",
+2.8,
+2.92
+],
+[
+"it",
+2.92,
+3.04
+],
+[
+"started.",
+3.04,
+3.42
+]
+],
+"utmos": 4.356
+},
+{
+"voice": "kk_michaels",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_michaels-e.flac",
+"sec": 5.781,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"game's",
+0.16,
+0.62
+],
+[
+"files",
+0.62,
+0.96
+],
+[
+"are",
+0.96,
+1.22
+],
+[
+"designed",
+1.22,
+1.62
+],
+[
+"to",
+1.62,
+1.84
+],
+[
+"live",
+1.84,
+2.06
+],
+[
+"in",
+2.06,
+2.22
+],
+[
+"your",
+2.22,
+2.36
+],
+[
+"own",
+2.36,
+2.66
+],
+[
+"private",
+2.66,
+3.14
+],
+[
+"cloud",
+3.14,
+3.44
+],
+[
+"space,",
+3.44,
+3.98
+],
+[
+"not",
+4.32,
+4.68
+],
+[
+"fill",
+4.68,
+4.94
+],
+[
+"up",
+4.94,
+5.14
+],
+[
+"your",
+5.14,
+5.3
+],
+[
+"phone.",
+5.3,
+5.6
+]
+],
+"utmos": 4.392
+},
+{
+"voice": "kk_michaels",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_michaels-end.flac",
+"sec": 3.68,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.18
+],
+[
+"full",
+0.18,
+0.36
+],
+[
+"video",
+0.36,
+0.76
+],
+[
+"and",
+0.76,
+0.98
+],
+[
+"the",
+0.98,
+1.08
+],
+[
+"hand",
+1.08,
+1.36
+],
+[
+"cam",
+1.36,
+1.82
+],
+[
+"are",
+1.82,
+2.38
+],
+[
+"both",
+2.38,
+2.64
+],
+[
+"on",
+2.64,
+2.9
+],
+[
+"my",
+2.9,
+3.1
+],
+[
+"channel.",
+3.1,
+3.48
+]
+],
+"utmos": 4.363
+},
+{
+"voice": "kk_michaels",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_michaels-f.flac",
+"sec": 2.383,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.32
+],
+[
+"game",
+0.32,
+0.5
+],
+[
+"on",
+0.5,
+0.68
+],
+[
+"your",
+0.68,
+0.78
+],
+[
+"phone,",
+0.78,
+1.16
+],
+[
+"this",
+1.5,
+1.62
+],
+[
+"one's",
+1.62,
+1.92
+],
+[
+"for",
+1.92,
+2.08
+],
+[
+"you.",
+2.08,
+2.3
+]
+],
+"utmos": 4.18
+},
+{
+"voice": "kk_michaels",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_michaels-h.flac",
+"sec": 2.125,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.5
+],
+[
+"isn't",
+0.5,
+0.94
+],
+[
+"supposed",
+0.94,
+1.22
+],
+[
+"to",
+1.22,
+1.5
+],
+[
+"do",
+1.5,
+1.66
+],
+[
+"this.",
+1.66,
+1.92
+]
+],
+"utmos": 4.218
+},
+{
+"voice": "kk_mifen",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_mifen-a.flac",
+"sec": 1.68,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.38
+],
+[
+"is",
+0.38,
+0.54
+],
+[
+"running",
+0.54,
+0.8
+],
+[
+"on",
+0.8,
+1.04
+],
+[
+"an",
+1.04,
+1.14
+],
+[
+"iPhone.",
+1.14,
+1.4
+]
+],
+"utmos": 4.32
+},
+{
+"voice": "kk_mifen",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_mifen-b.flac",
+"sec": 2.376,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.38
+],
+[
+"120",
+0.38,
+1.28
+],
+[
+"frames",
+1.28,
+1.72
+],
+[
+"a",
+1.72,
+1.98
+],
+[
+"second.",
+1.98,
+2.2
+]
+],
+"utmos": 4.389
+},
+{
+"voice": "kk_mifen",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_mifen-c.flac",
+"sec": 4.823,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.54
+],
+[
+"even",
+0.54,
+0.74
+],
+[
+"trying",
+0.74,
+1.18
+],
+[
+"hard,",
+1.18,
+1.6
+],
+[
+"it",
+2.14,
+2.2
+],
+[
+"used",
+2.2,
+2.54
+],
+[
+"less",
+2.54,
+2.82
+],
+[
+"than",
+2.82,
+3.06
+],
+[
+"a",
+3.06,
+3.18
+],
+[
+"quarter",
+3.18,
+3.44
+],
+[
+"of",
+3.44,
+3.7
+],
+[
+"its",
+3.7,
+3.84
+],
+[
+"graphics",
+3.84,
+4.22
+],
+[
+"power.",
+4.22,
+4.62
+]
+],
+"utmos": 4.468
+},
+{
+"voice": "kk_mifen",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_mifen-d.flac",
+"sec": 3.25,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.5
+],
+[
+"later,",
+0.5,
+0.92
+],
+[
+"the",
+1.28,
+1.32
+],
+[
+"phone",
+1.32,
+1.62
+],
+[
+"was",
+1.62,
+1.84
+],
+[
+"cooler",
+1.84,
+2.2
+],
+[
+"than",
+2.2,
+2.5
+],
+[
+"when",
+2.5,
+2.62
+],
+[
+"it",
+2.62,
+2.72
+],
+[
+"started.",
+2.72,
+3.04
+]
+],
+"utmos": 4.449
+},
+{
+"voice": "kk_mifen",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_mifen-e.flac",
+"sec": 5.357,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.54
+],
+[
+"files",
+0.54,
+0.86
+],
+[
+"are",
+0.86,
+1.12
+],
+[
+"designed",
+1.12,
+1.52
+],
+[
+"to",
+1.52,
+1.74
+],
+[
+"live",
+1.74,
+1.96
+],
+[
+"in",
+1.96,
+2.14
+],
+[
+"your",
+2.14,
+2.26
+],
+[
+"own",
+2.26,
+2.52
+],
+[
+"private",
+2.52,
+2.98
+],
+[
+"cloud",
+2.98,
+3.26
+],
+[
+"space,",
+3.26,
+3.74
+],
+[
+"not",
+4.08,
+4.34
+],
+[
+"fill",
+4.34,
+4.58
+],
+[
+"up",
+4.58,
+4.76
+],
+[
+"your",
+4.76,
+4.92
+],
+[
+"phone.",
+4.92,
+5.18
+]
+],
+"utmos": 4.462
+},
+{
+"voice": "kk_mifen",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_mifen-end.flac",
+"sec": 3.125,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.3
+],
+[
+"video",
+0.3,
+0.68
+],
+[
+"and",
+0.68,
+0.86
+],
+[
+"the",
+0.86,
+0.96
+],
+[
+"hand",
+0.96,
+1.22
+],
+[
+"cam",
+1.22,
+1.6
+],
+[
+"are",
+1.6,
+1.98
+],
+[
+"both",
+1.98,
+2.26
+],
+[
+"on",
+2.26,
+2.46
+],
+[
+"my",
+2.46,
+2.62
+],
+[
+"channel.",
+2.62,
+2.92
+]
+],
+"utmos": 4.41
+},
+{
+"voice": "kk_mifen",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_mifen-f.flac",
+"sec": 2.042,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.24
+],
+[
+"game",
+0.24,
+0.38
+],
+[
+"on",
+0.38,
+0.54
+],
+[
+"your",
+0.54,
+0.64
+],
+[
+"phone,",
+0.64,
+0.96
+],
+[
+"this",
+1.2,
+1.32
+],
+[
+"one's",
+1.32,
+1.58
+],
+[
+"for",
+1.58,
+1.72
+],
+[
+"you.",
+1.72,
+1.94
+]
+],
+"utmos": 4.368
+},
+{
+"voice": "kk_mifen",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_mifen-h.flac",
+"sec": 1.789,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.42
+],
+[
+"isn't",
+0.42,
+0.8
+],
+[
+"supposed",
+0.8,
+1.02
+],
+[
+"to",
+1.02,
+1.24
+],
+[
+"do",
+1.24,
+1.36
+],
+[
+"this.",
+1.36,
+1.6
+]
+],
+"utmos": 4.304
+},
+{
+"voice": "kk_mifens",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_mifens-a.flac",
+"sec": 1.827,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.22
+],
+[
+"game",
+0.22,
+0.42
+],
+[
+"is",
+0.42,
+0.6
+],
+[
+"running",
+0.6,
+0.86
+],
+[
+"on",
+0.86,
+1.1
+],
+[
+"an",
+1.1,
+1.2
+],
+[
+"iPhone.",
+1.2,
+1.48
+]
+],
+"utmos": 4.39
+},
+{
+"voice": "kk_mifens",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_mifens-b.flac",
+"sec": 2.509,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.46
+],
+[
+"120",
+0.46,
+1.36
+],
+[
+"frames",
+1.36,
+1.82
+],
+[
+"a",
+1.82,
+2.12
+],
+[
+"second.",
+2.12,
+2.32
+]
+],
+"utmos": 4.416
+},
+{
+"voice": "kk_mifens",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_mifens-c.flac",
+"sec": 5.081,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.54
+],
+[
+"even",
+0.54,
+0.74
+],
+[
+"trying",
+0.74,
+1.2
+],
+[
+"hard,",
+1.2,
+1.66
+],
+[
+"it",
+2.24,
+2.32
+],
+[
+"used",
+2.32,
+2.66
+],
+[
+"less",
+2.66,
+2.94
+],
+[
+"than",
+2.94,
+3.2
+],
+[
+"a",
+3.2,
+3.34
+],
+[
+"quarter",
+3.34,
+3.6
+],
+[
+"of",
+3.6,
+3.86
+],
+[
+"its",
+3.86,
+4.02
+],
+[
+"graphics",
+4.02,
+4.42
+],
+[
+"power.",
+4.42,
+4.84
+]
+],
+"utmos": 4.462
+},
+{
+"voice": "kk_mifens",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_mifens-d.flac",
+"sec": 3.387,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.94
+],
+[
+"the",
+1.3,
+1.38
+],
+[
+"phone",
+1.38,
+1.64
+],
+[
+"was",
+1.64,
+1.9
+],
+[
+"cooler",
+1.9,
+2.28
+],
+[
+"than",
+2.28,
+2.58
+],
+[
+"when",
+2.58,
+2.7
+],
+[
+"it",
+2.7,
+2.82
+],
+[
+"started.",
+2.82,
+3.16
+]
+],
+"utmos": 4.455
+},
+{
+"voice": "kk_mifens",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_mifens-e.flac",
+"sec": 5.679,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.62
+],
+[
+"files",
+0.62,
+0.96
+],
+[
+"are",
+0.96,
+1.24
+],
+[
+"designed",
+1.24,
+1.62
+],
+[
+"to",
+1.62,
+1.86
+],
+[
+"live",
+1.86,
+2.06
+],
+[
+"in",
+2.06,
+2.24
+],
+[
+"your",
+2.24,
+2.36
+],
+[
+"own",
+2.36,
+2.66
+],
+[
+"private",
+2.66,
+3.12
+],
+[
+"cloud",
+3.12,
+3.44
+],
+[
+"space,",
+3.44,
+3.98
+],
+[
+"not",
+4.38,
+4.62
+],
+[
+"fill",
+4.62,
+4.88
+],
+[
+"up",
+4.88,
+5.06
+],
+[
+"your",
+5.06,
+5.24
+],
+[
+"phone.",
+5.24,
+5.52
+]
+],
+"utmos": 4.459
+},
+{
+"voice": "kk_mifens",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_mifens-end.flac",
+"sec": 3.337,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.34
+],
+[
+"video",
+0.34,
+0.72
+],
+[
+"and",
+0.72,
+0.96
+],
+[
+"the",
+0.96,
+1.04
+],
+[
+"hand",
+1.04,
+1.34
+],
+[
+"cam",
+1.34,
+1.7
+],
+[
+"are",
+1.7,
+2.16
+],
+[
+"both",
+2.16,
+2.4
+],
+[
+"on",
+2.4,
+2.66
+],
+[
+"my",
+2.66,
+2.82
+],
+[
+"channel.",
+2.82,
+3.14
+]
+],
+"utmos": 4.402
+},
+{
+"voice": "kk_mifens",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_mifens-f.flac",
+"sec": 2.186,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.26
+],
+[
+"game",
+0.26,
+0.44
+],
+[
+"on",
+0.44,
+0.6
+],
+[
+"your",
+0.6,
+0.68
+],
+[
+"phone,",
+0.68,
+1.02
+],
+[
+"this",
+1.3,
+1.38
+],
+[
+"one's",
+1.38,
+1.68
+],
+[
+"for",
+1.68,
+1.84
+],
+[
+"you.",
+1.84,
+2.04
+]
+],
+"utmos": 4.391
+},
+{
+"voice": "kk_mifens",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_mifens-h.flac",
+"sec": 1.926,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.42
+],
+[
+"isn't",
+0.42,
+0.82
+],
+[
+"supposed",
+0.82,
+1.04
+],
+[
+"to",
+1.04,
+1.32
+],
+[
+"do",
+1.32,
+1.46
+],
+[
+"this.",
+1.46,
+1.7
+]
+],
+"utmos": 4.32
+},
+{
+"voice": "kk_mipuck",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_mipuck-a.flac",
+"sec": 1.726,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.38
+],
+[
+"is",
+0.38,
+0.54
+],
+[
+"running",
+0.54,
+0.78
+],
+[
+"on",
+0.78,
+1.0
+],
+[
+"an",
+1.0,
+1.1
+],
+[
+"iPhone.",
+1.1,
+1.4
+]
+],
+"utmos": 4.408
+},
+{
+"voice": "kk_mipuck",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_mipuck-b.flac",
+"sec": 2.349,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.12
+],
+[
+"around",
+0.12,
+0.38
+],
+[
+"120",
+0.38,
+1.24
+],
+[
+"frames",
+1.24,
+1.64
+],
+[
+"a",
+1.64,
+1.92
+],
+[
+"second.",
+1.92,
+2.16
+]
+],
+"utmos": 4.393
+},
+{
+"voice": "kk_mipuck",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_mipuck-c.flac",
+"sec": 4.714,
+"heard": "and it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.22
+],
+[
+"wasn't",
+0.22,
+0.5
+],
+[
+"even",
+0.5,
+0.68
+],
+[
+"trying",
+0.68,
+1.12
+],
+[
+"hard,",
+1.12,
+1.54
+],
+[
+"it",
+2.02,
+2.1
+],
+[
+"used",
+2.1,
+2.44
+],
+[
+"less",
+2.44,
+2.7
+],
+[
+"than",
+2.7,
+2.94
+],
+[
+"a",
+2.94,
+3.06
+],
+[
+"quarter",
+3.06,
+3.32
+],
+[
+"of",
+3.32,
+3.58
+],
+[
+"its",
+3.58,
+3.7
+],
+[
+"graphics",
+3.7,
+4.06
+],
+[
+"power.",
+4.06,
+4.48
+]
+],
+"utmos": 4.468
+},
+{
+"voice": "kk_mipuck",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_mipuck-d.flac",
+"sec": 3.147,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.5
+],
+[
+"later,",
+0.5,
+0.92
+],
+[
+"the",
+1.22,
+1.26
+],
+[
+"phone",
+1.26,
+1.52
+],
+[
+"was",
+1.52,
+1.76
+],
+[
+"cooler",
+1.76,
+2.1
+],
+[
+"than",
+2.1,
+2.36
+],
+[
+"when",
+2.36,
+2.5
+],
+[
+"it",
+2.5,
+2.6
+],
+[
+"started.",
+2.6,
+2.94
+]
+],
+"utmos": 4.45
+},
+{
+"voice": "kk_mipuck",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_mipuck-e.flac",
+"sec": 5.357,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.52
+],
+[
+"files",
+0.52,
+0.8
+],
+[
+"are",
+0.8,
+1.06
+],
+[
+"designed",
+1.06,
+1.42
+],
+[
+"to",
+1.42,
+1.68
+],
+[
+"live",
+1.68,
+1.88
+],
+[
+"in",
+1.88,
+2.06
+],
+[
+"your",
+2.06,
+2.16
+],
+[
+"own",
+2.16,
+2.42
+],
+[
+"private",
+2.42,
+2.84
+],
+[
+"cloud",
+2.84,
+3.12
+],
+[
+"space,",
+3.12,
+3.62
+],
+[
+"not",
+3.94,
+4.24
+],
+[
+"fill",
+4.24,
+4.48
+],
+[
+"up",
+4.48,
+4.66
+],
+[
+"your",
+4.66,
+4.8
+],
+[
+"phone.",
+4.8,
+5.1
+]
+],
+"utmos": 4.463
+},
+{
+"voice": "kk_mipuck",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_mipuck-end.flac",
+"sec": 3.129,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.3
+],
+[
+"video",
+0.3,
+0.66
+],
+[
+"and",
+0.66,
+0.86
+],
+[
+"the",
+0.86,
+0.96
+],
+[
+"hand",
+0.96,
+1.22
+],
+[
+"cam",
+1.22,
+1.58
+],
+[
+"are",
+1.58,
+2.0
+],
+[
+"both",
+2.0,
+2.22
+],
+[
+"on",
+2.22,
+2.42
+],
+[
+"my",
+2.42,
+2.58
+],
+[
+"channel.",
+2.58,
+2.92
+]
+],
+"utmos": 4.439
+},
+{
+"voice": "kk_mipuck",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_mipuck-f.flac",
+"sec": 2.02,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.12
+],
+[
+"you",
+0.12,
+0.22
+],
+[
+"game",
+0.22,
+0.38
+],
+[
+"on",
+0.38,
+0.52
+],
+[
+"your",
+0.52,
+0.66
+],
+[
+"phone,",
+0.66,
+0.92
+],
+[
+"this",
+1.14,
+1.24
+],
+[
+"one's",
+1.24,
+1.52
+],
+[
+"for",
+1.52,
+1.66
+],
+[
+"you.",
+1.66,
+1.86
+]
+],
+"utmos": 4.328
+},
+{
+"voice": "kk_mipuck",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_mipuck-h.flac",
+"sec": 1.781,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.4
+],
+[
+"isn't",
+0.4,
+0.78
+],
+[
+"supposed",
+0.78,
+1.0
+],
+[
+"to",
+1.0,
+1.22
+],
+[
+"do",
+1.22,
+1.34
+],
+[
+"this.",
+1.34,
+1.58
+]
+],
+"utmos": 4.273
+},
+{
+"voice": "kk_mipucks",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_mipucks-a.flac",
+"sec": 1.811,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.38
+],
+[
+"is",
+0.38,
+0.58
+],
+[
+"running",
+0.58,
+0.84
+],
+[
+"on",
+0.84,
+1.06
+],
+[
+"an",
+1.06,
+1.16
+],
+[
+"iPhone.",
+1.16,
+1.46
+]
+],
+"utmos": 4.405
+},
+{
+"voice": "kk_mipucks",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_mipucks-b.flac",
+"sec": 2.481,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.4
+],
+[
+"120",
+0.4,
+1.26
+],
+[
+"frames",
+1.26,
+1.7
+],
+[
+"a",
+1.7,
+2.0
+],
+[
+"second.",
+2.0,
+2.24
+]
+],
+"utmos": 4.426
+},
+{
+"voice": "kk_mipucks",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_mipucks-c.flac",
+"sec": 4.969,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.54
+],
+[
+"even",
+0.54,
+0.74
+],
+[
+"trying",
+0.74,
+1.16
+],
+[
+"hard,",
+1.16,
+1.58
+],
+[
+"it",
+2.1,
+2.24
+],
+[
+"used",
+2.24,
+2.56
+],
+[
+"less",
+2.56,
+2.84
+],
+[
+"than",
+2.84,
+3.1
+],
+[
+"a",
+3.1,
+3.2
+],
+[
+"quarter",
+3.2,
+3.48
+],
+[
+"of",
+3.48,
+3.74
+],
+[
+"its",
+3.74,
+3.9
+],
+[
+"graphics",
+3.9,
+4.28
+],
+[
+"power.",
+4.28,
+4.72
+]
+],
+"utmos": 4.466
+},
+{
+"voice": "kk_mipucks",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_mipucks-d.flac",
+"sec": 3.234,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.24
+],
+[
+"minutes",
+0.24,
+0.52
+],
+[
+"later,",
+0.52,
+0.94
+],
+[
+"the",
+1.24,
+1.3
+],
+[
+"phone",
+1.3,
+1.54
+],
+[
+"was",
+1.54,
+1.8
+],
+[
+"cooler",
+1.8,
+2.14
+],
+[
+"than",
+2.14,
+2.42
+],
+[
+"when",
+2.42,
+2.56
+],
+[
+"it",
+2.56,
+2.66
+],
+[
+"started.",
+2.66,
+3.02
+]
+],
+"utmos": 4.459
+},
+{
+"voice": "kk_mipucks",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_mipucks-e.flac",
+"sec": 5.632,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.58
+],
+[
+"files",
+0.58,
+0.92
+],
+[
+"are",
+0.92,
+1.2
+],
+[
+"designed",
+1.2,
+1.6
+],
+[
+"to",
+1.6,
+1.82
+],
+[
+"live",
+1.82,
+2.04
+],
+[
+"in",
+2.04,
+2.2
+],
+[
+"your",
+2.2,
+2.34
+],
+[
+"own",
+2.34,
+2.6
+],
+[
+"private",
+2.6,
+3.06
+],
+[
+"cloud",
+3.06,
+3.36
+],
+[
+"space,",
+3.36,
+3.88
+],
+[
+"not",
+4.22,
+4.52
+],
+[
+"fill",
+4.52,
+4.76
+],
+[
+"up",
+4.76,
+4.94
+],
+[
+"your",
+4.94,
+5.08
+],
+[
+"phone.",
+5.08,
+5.38
+]
+],
+"utmos": 4.469
+},
+{
+"voice": "kk_mipucks",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_mipucks-end.flac",
+"sec": 3.247,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.34
+],
+[
+"video",
+0.34,
+0.72
+],
+[
+"and",
+0.72,
+0.92
+],
+[
+"the",
+0.92,
+1.02
+],
+[
+"hand",
+1.02,
+1.28
+],
+[
+"cam",
+1.28,
+1.66
+],
+[
+"are",
+1.66,
+2.08
+],
+[
+"both",
+2.08,
+2.34
+],
+[
+"on",
+2.34,
+2.54
+],
+[
+"my",
+2.54,
+2.7
+],
+[
+"channel.",
+2.7,
+3.02
+]
+],
+"utmos": 4.436
+},
+{
+"voice": "kk_mipucks",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_mipucks-f.flac",
+"sec": 2.174,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.24
+],
+[
+"game",
+0.24,
+0.42
+],
+[
+"on",
+0.42,
+0.58
+],
+[
+"your",
+0.58,
+0.7
+],
+[
+"phone,",
+0.7,
+1.0
+],
+[
+"this",
+1.28,
+1.38
+],
+[
+"one's",
+1.38,
+1.64
+],
+[
+"for",
+1.64,
+1.78
+],
+[
+"you.",
+1.78,
+2.0
+]
+],
+"utmos": 4.373
+},
+{
+"voice": "kk_mipucks",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_mipucks-h.flac",
+"sec": 1.867,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.42
+],
+[
+"isn't",
+0.42,
+0.8
+],
+[
+"supposed",
+0.8,
+1.02
+],
+[
+"to",
+1.02,
+1.26
+],
+[
+"do",
+1.26,
+1.4
+],
+[
+"this.",
+1.4,
+1.66
+]
+],
+"utmos": 4.287
+},
+{
+"voice": "kk_onyx",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_onyx-a.flac",
+"sec": 2.028,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.2
+],
+[
+"game",
+0.2,
+0.44
+],
+[
+"is",
+0.44,
+0.68
+],
+[
+"running",
+0.68,
+0.94
+],
+[
+"on",
+0.94,
+1.22
+],
+[
+"an",
+1.22,
+1.34
+],
+[
+"iPhone.",
+1.34,
+1.64
+]
+],
+"utmos": 4.32
+},
+{
+"voice": "kk_onyx",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_onyx-b.flac",
+"sec": 2.502,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.38
+],
+[
+"120",
+0.38,
+1.22
+],
+[
+"frames",
+1.22,
+1.66
+],
+[
+"a",
+1.66,
+2.0
+],
+[
+"second.",
+2.0,
+2.24
+]
+],
+"utmos": 4.367
+},
+{
+"voice": "kk_onyx",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_onyx-c.flac",
+"sec": 4.173,
+"heard": "and it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"words": [
+[
+"and",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.2
+],
+[
+"wasn't",
+0.2,
+0.44
+],
+[
+"even",
+0.44,
+0.64
+],
+[
+"trying",
+0.64,
+1.02
+],
+[
+"hard.",
+1.02,
+1.4
+],
+[
+"It",
+1.76,
+1.78
+],
+[
+"used",
+1.78,
+2.0
+],
+[
+"less",
+2.0,
+2.26
+],
+[
+"than",
+2.26,
+2.5
+],
+[
+"a",
+2.5,
+2.6
+],
+[
+"quarter",
+2.6,
+2.82
+],
+[
+"of",
+2.82,
+3.04
+],
+[
+"its",
+3.04,
+3.2
+],
+[
+"graphics",
+3.2,
+3.54
+],
+[
+"power.",
+3.54,
+3.94
+]
+],
+"utmos": 4.331
+},
+{
+"voice": "kk_onyx",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_onyx-d.flac",
+"sec": 3.061,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.2
+],
+[
+"minutes",
+0.2,
+0.46
+],
+[
+"later,",
+0.46,
+0.84
+],
+[
+"the",
+1.02,
+1.06
+],
+[
+"phone",
+1.06,
+1.32
+],
+[
+"was",
+1.32,
+1.56
+],
+[
+"cooler",
+1.56,
+1.88
+],
+[
+"than",
+1.88,
+2.18
+],
+[
+"when",
+2.18,
+2.32
+],
+[
+"it",
+2.32,
+2.44
+],
+[
+"started.",
+2.44,
+2.84
+]
+],
+"utmos": 4.343
+},
+{
+"voice": "kk_onyx",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_onyx-e.flac",
+"sec": 4.833,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.12
+],
+[
+"game's",
+0.12,
+0.46
+],
+[
+"files",
+0.46,
+0.7
+],
+[
+"are",
+0.7,
+0.92
+],
+[
+"designed",
+0.92,
+1.22
+],
+[
+"to",
+1.22,
+1.46
+],
+[
+"live",
+1.46,
+1.64
+],
+[
+"in",
+1.64,
+1.8
+],
+[
+"your",
+1.8,
+1.92
+],
+[
+"own",
+1.92,
+2.12
+],
+[
+"private",
+2.12,
+2.46
+],
+[
+"cloud",
+2.46,
+2.76
+],
+[
+"space,",
+2.76,
+3.24
+],
+[
+"not",
+3.56,
+3.74
+],
+[
+"fill",
+3.74,
+3.98
+],
+[
+"up",
+3.98,
+4.14
+],
+[
+"your",
+4.14,
+4.3
+],
+[
+"phone.",
+4.3,
+4.54
+]
+],
+"utmos": 4.321
+},
+{
+"voice": "kk_onyx",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_onyx-end.flac",
+"sec": 3.144,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.28
+],
+[
+"video",
+0.28,
+0.64
+],
+[
+"and",
+0.64,
+0.84
+],
+[
+"the",
+0.84,
+0.92
+],
+[
+"hand",
+0.92,
+1.2
+],
+[
+"cam",
+1.2,
+1.6
+],
+[
+"are",
+1.6,
+1.9
+],
+[
+"both",
+1.9,
+2.16
+],
+[
+"on",
+2.16,
+2.38
+],
+[
+"my",
+2.38,
+2.58
+],
+[
+"channel.",
+2.58,
+2.92
+]
+],
+"utmos": 4.281
+},
+{
+"voice": "kk_onyx",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_onyx-f.flac",
+"sec": 2.29,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.26
+],
+[
+"game",
+0.26,
+0.46
+],
+[
+"on",
+0.46,
+0.62
+],
+[
+"your",
+0.62,
+0.72
+],
+[
+"phone,",
+0.72,
+1.06
+],
+[
+"this",
+1.28,
+1.38
+],
+[
+"one's",
+1.38,
+1.72
+],
+[
+"for",
+1.72,
+1.88
+],
+[
+"you.",
+1.88,
+2.1
+]
+],
+"utmos": 4.197
+},
+{
+"voice": "kk_onyx",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_onyx-h.flac",
+"sec": 1.907,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.16
+],
+[
+"phone",
+0.16,
+0.44
+],
+[
+"isn't",
+0.44,
+0.86
+],
+[
+"supposed",
+0.86,
+1.1
+],
+[
+"to",
+1.1,
+1.4
+],
+[
+"do",
+1.4,
+1.54
+],
+[
+"this.",
+1.54,
+1.78
+]
+],
+"utmos": 4.015
+},
+{
+"voice": "kk_onyxs",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_onyxs-a.flac",
+"sec": 2.163,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.24
+],
+[
+"game",
+0.24,
+0.48
+],
+[
+"is",
+0.48,
+0.7
+],
+[
+"running",
+0.7,
+0.98
+],
+[
+"on",
+0.98,
+1.28
+],
+[
+"an",
+1.28,
+1.4
+],
+[
+"iPhone.",
+1.4,
+1.76
+]
+],
+"utmos": 4.358
+},
+{
+"voice": "kk_onyxs",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_onyxs-b.flac",
+"sec": 2.666,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.16
+],
+[
+"around",
+0.16,
+0.44
+],
+[
+"120",
+0.44,
+1.34
+],
+[
+"frames",
+1.34,
+1.78
+],
+[
+"a",
+1.78,
+2.14
+],
+[
+"second.",
+2.14,
+2.4
+]
+],
+"utmos": 4.357
+},
+{
+"voice": "kk_onyxs",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_onyxs-c.flac",
+"sec": 4.43,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.12
+],
+[
+"it",
+0.12,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.48
+],
+[
+"even",
+0.48,
+0.68
+],
+[
+"trying",
+0.68,
+1.06
+],
+[
+"hard,",
+1.06,
+1.46
+],
+[
+"it",
+1.84,
+1.88
+],
+[
+"used",
+1.88,
+2.1
+],
+[
+"less",
+2.1,
+2.36
+],
+[
+"than",
+2.36,
+2.62
+],
+[
+"a",
+2.62,
+2.74
+],
+[
+"quarter",
+2.74,
+2.96
+],
+[
+"of",
+2.96,
+3.2
+],
+[
+"its",
+3.2,
+3.36
+],
+[
+"graphics",
+3.36,
+3.72
+],
+[
+"power.",
+3.72,
+4.2
+]
+],
+"utmos": 4.352
+},
+{
+"voice": "kk_onyxs",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_onyxs-d.flac",
+"sec": 3.216,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.5
+],
+[
+"later,",
+0.5,
+0.9
+],
+[
+"the",
+1.08,
+1.12
+],
+[
+"phone",
+1.12,
+1.38
+],
+[
+"was",
+1.38,
+1.62
+],
+[
+"cooler",
+1.62,
+1.94
+],
+[
+"than",
+1.94,
+2.28
+],
+[
+"when",
+2.28,
+2.42
+],
+[
+"it",
+2.42,
+2.56
+],
+[
+"started.",
+2.56,
+2.96
+]
+],
+"utmos": 4.337
+},
+{
+"voice": "kk_onyxs",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_onyxs-e.flac",
+"sec": 5.043,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.5
+],
+[
+"files",
+0.5,
+0.8
+],
+[
+"are",
+0.8,
+1.02
+],
+[
+"designed",
+1.02,
+1.34
+],
+[
+"to",
+1.34,
+1.58
+],
+[
+"live",
+1.58,
+1.76
+],
+[
+"in",
+1.76,
+1.94
+],
+[
+"your",
+1.94,
+2.04
+],
+[
+"own",
+2.04,
+2.24
+],
+[
+"private",
+2.24,
+2.6
+],
+[
+"cloud",
+2.6,
+2.9
+],
+[
+"space,",
+2.9,
+3.44
+],
+[
+"not",
+3.72,
+3.92
+],
+[
+"fill",
+3.92,
+4.16
+],
+[
+"up",
+4.16,
+4.34
+],
+[
+"your",
+4.34,
+4.5
+],
+[
+"phone.",
+4.5,
+4.76
+]
+],
+"utmos": 4.34
+},
+{
+"voice": "kk_onyxs",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_onyxs-end.flac",
+"sec": 3.319,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.32
+],
+[
+"video",
+0.32,
+0.7
+],
+[
+"and",
+0.7,
+0.9
+],
+[
+"the",
+0.9,
+0.98
+],
+[
+"hand",
+0.98,
+1.26
+],
+[
+"cam",
+1.26,
+1.64
+],
+[
+"are",
+1.64,
+1.98
+],
+[
+"both",
+1.98,
+2.24
+],
+[
+"on",
+2.24,
+2.5
+],
+[
+"my",
+2.5,
+2.72
+],
+[
+"channel.",
+2.72,
+3.04
+]
+],
+"utmos": 4.315
+},
+{
+"voice": "kk_onyxs",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_onyxs-f.flac",
+"sec": 2.42,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.18
+],
+[
+"you",
+0.18,
+0.32
+],
+[
+"game",
+0.32,
+0.5
+],
+[
+"on",
+0.5,
+0.66
+],
+[
+"your",
+0.66,
+0.78
+],
+[
+"phone,",
+0.78,
+1.12
+],
+[
+"this",
+1.36,
+1.5
+],
+[
+"one's",
+1.5,
+1.82
+],
+[
+"for",
+1.82,
+1.98
+],
+[
+"you.",
+1.98,
+2.22
+]
+],
+"utmos": 4.203
+},
+{
+"voice": "kk_onyxs",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_onyxs-h.flac",
+"sec": 1.972,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.14
+],
+[
+"phone",
+0.14,
+0.44
+],
+[
+"isn't",
+0.44,
+0.86
+],
+[
+"supposed",
+0.86,
+1.12
+],
+[
+"to",
+1.12,
+1.44
+],
+[
+"do",
+1.44,
+1.6
+],
+[
+"this.",
+1.6,
+1.84
+]
+],
+"utmos": 4.166
+},
+{
+"voice": "kk_puck",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_puck-a.flac",
+"sec": 1.558,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.16
+],
+[
+"game",
+0.16,
+0.32
+],
+[
+"is",
+0.32,
+0.48
+],
+[
+"running",
+0.48,
+0.68
+],
+[
+"on",
+0.68,
+0.88
+],
+[
+"an",
+0.88,
+0.96
+],
+[
+"iPhone.",
+0.96,
+1.2
+]
+],
+"utmos": 4.318
+},
+{
+"voice": "kk_puck",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_puck-b.flac",
+"sec": 2.281,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.12
+],
+[
+"around",
+0.12,
+0.38
+],
+[
+"120",
+0.38,
+1.22
+],
+[
+"frames",
+1.22,
+1.56
+],
+[
+"a",
+1.56,
+1.82
+],
+[
+"second.",
+1.82,
+2.06
+]
+],
+"utmos": 4.402
+},
+{
+"voice": "kk_puck",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_puck-c.flac",
+"sec": 4.245,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.14
+],
+[
+"it",
+0.14,
+0.24
+],
+[
+"wasn't",
+0.24,
+0.48
+],
+[
+"even",
+0.48,
+0.7
+],
+[
+"trying",
+0.7,
+1.08
+],
+[
+"hard,",
+1.08,
+1.46
+],
+[
+"it",
+1.76,
+1.86
+],
+[
+"used",
+1.86,
+2.12
+],
+[
+"less",
+2.12,
+2.36
+],
+[
+"than",
+2.36,
+2.6
+],
+[
+"a",
+2.6,
+2.66
+],
+[
+"quarter",
+2.66,
+2.88
+],
+[
+"of",
+2.88,
+3.14
+],
+[
+"its",
+3.14,
+3.28
+],
+[
+"graphics",
+3.28,
+3.62
+],
+[
+"power.",
+3.62,
+4.02
+]
+],
+"utmos": 4.469
+},
+{
+"voice": "kk_puck",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_puck-d.flac",
+"sec": 2.895,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.2
+],
+[
+"minutes",
+0.2,
+0.48
+],
+[
+"later,",
+0.48,
+0.82
+],
+[
+"the",
+1.0,
+1.04
+],
+[
+"phone",
+1.04,
+1.28
+],
+[
+"was",
+1.28,
+1.52
+],
+[
+"cooler",
+1.52,
+1.78
+],
+[
+"than",
+1.78,
+2.04
+],
+[
+"when",
+2.04,
+2.16
+],
+[
+"it",
+2.16,
+2.26
+],
+[
+"started.",
+2.26,
+2.6
+]
+],
+"utmos": 4.42
+},
+{
+"voice": "kk_puck",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_puck-e.flac",
+"sec": 4.902,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.12
+],
+[
+"game's",
+0.12,
+0.52
+],
+[
+"files",
+0.52,
+0.76
+],
+[
+"are",
+0.76,
+1.02
+],
+[
+"designed",
+1.02,
+1.34
+],
+[
+"to",
+1.34,
+1.58
+],
+[
+"live",
+1.58,
+1.78
+],
+[
+"in",
+1.78,
+1.96
+],
+[
+"your",
+1.96,
+2.06
+],
+[
+"own",
+2.06,
+2.28
+],
+[
+"private",
+2.28,
+2.66
+],
+[
+"cloud",
+2.66,
+2.88
+],
+[
+"space,",
+2.88,
+3.4
+],
+[
+"not",
+3.64,
+3.84
+],
+[
+"fill",
+3.84,
+4.08
+],
+[
+"up",
+4.08,
+4.24
+],
+[
+"your",
+4.24,
+4.36
+],
+[
+"phone.",
+4.36,
+4.64
+]
+],
+"utmos": 4.458
+},
+{
+"voice": "kk_puck",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_puck-end.flac",
+"sec": 2.749,
+"heard": "The full video and the handcam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.26
+],
+[
+"video",
+0.26,
+0.58
+],
+[
+"and",
+0.58,
+0.8
+],
+[
+"the",
+0.8,
+0.9
+],
+[
+"handcam",
+0.9,
+1.36
+],
+[
+"are",
+1.36,
+1.66
+],
+[
+"both",
+1.66,
+1.86
+],
+[
+"on",
+1.86,
+2.06
+],
+[
+"my",
+2.06,
+2.22
+],
+[
+"channel.",
+2.22,
+2.52
+]
+],
+"utmos": 4.349
+},
+{
+"voice": "kk_puck",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_puck-f.flac",
+"sec": 1.883,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.1
+],
+[
+"you",
+0.1,
+0.18
+],
+[
+"game",
+0.18,
+0.36
+],
+[
+"on",
+0.36,
+0.5
+],
+[
+"your",
+0.5,
+0.6
+],
+[
+"phone,",
+0.6,
+0.88
+],
+[
+"this",
+1.04,
+1.14
+],
+[
+"one's",
+1.14,
+1.4
+],
+[
+"for",
+1.4,
+1.54
+],
+[
+"you.",
+1.54,
+1.7
+]
+],
+"utmos": 4.297
+},
+{
+"voice": "kk_puck",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_puck-h.flac",
+"sec": 1.546,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.28
+],
+[
+"isn't",
+0.28,
+0.64
+],
+[
+"supposed",
+0.64,
+0.76
+],
+[
+"to",
+0.76,
+0.98
+],
+[
+"do",
+0.98,
+1.1
+],
+[
+"this.",
+1.1,
+1.34
+]
+],
+"utmos": 4.247
+},
+{
+"voice": "kk_pucks",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "kk_pucks-a.flac",
+"sec": 1.681,
+"heard": "This game is running on an iPhone.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"game",
+0.18,
+0.34
+],
+[
+"is",
+0.34,
+0.5
+],
+[
+"running",
+0.5,
+0.72
+],
+[
+"on",
+0.72,
+0.94
+],
+[
+"an",
+0.94,
+1.02
+],
+[
+"iPhone.",
+1.02,
+1.34
+]
+],
+"utmos": 4.361
+},
+{
+"voice": "kk_pucks",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "kk_pucks-b.flac",
+"sec": 2.408,
+"heard": "at around 120 frames a second.",
+"words": [
+[
+"at",
+0.0,
+0.14
+],
+[
+"around",
+0.14,
+0.4
+],
+[
+"120",
+0.4,
+1.24
+],
+[
+"frames",
+1.24,
+1.6
+],
+[
+"a",
+1.6,
+1.94
+],
+[
+"second.",
+1.94,
+2.16
+]
+],
+"utmos": 4.426
+},
+{
+"voice": "kk_pucks",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "kk_pucks-c.flac",
+"sec": 4.54,
+"heard": "And it wasn't even trying hard, it used less than a quarter of its graphics power.",
+"words": [
+[
+"And",
+0.0,
+0.16
+],
+[
+"it",
+0.16,
+0.26
+],
+[
+"wasn't",
+0.26,
+0.52
+],
+[
+"even",
+0.52,
+0.72
+],
+[
+"trying",
+0.72,
+1.12
+],
+[
+"hard,",
+1.12,
+1.52
+],
+[
+"it",
+1.88,
+1.96
+],
+[
+"used",
+1.96,
+2.24
+],
+[
+"less",
+2.24,
+2.5
+],
+[
+"than",
+2.5,
+2.74
+],
+[
+"a",
+2.74,
+2.86
+],
+[
+"quarter",
+2.86,
+3.1
+],
+[
+"of",
+3.1,
+3.36
+],
+[
+"its",
+3.36,
+3.5
+],
+[
+"graphics",
+3.5,
+3.88
+],
+[
+"power.",
+3.88,
+4.28
+]
+],
+"utmos": 4.46
+},
+{
+"voice": "kk_pucks",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "kk_pucks-d.flac",
+"sec": 3.115,
+"heard": "Twenty minutes later, the phone was cooler than when it started.",
+"words": [
+[
+"Twenty",
+0.0,
+0.22
+],
+[
+"minutes",
+0.22,
+0.48
+],
+[
+"later,",
+0.48,
+0.9
+],
+[
+"the",
+1.12,
+1.18
+],
+[
+"phone",
+1.18,
+1.42
+],
+[
+"was",
+1.42,
+1.68
+],
+[
+"cooler",
+1.68,
+1.98
+],
+[
+"than",
+1.98,
+2.24
+],
+[
+"when",
+2.24,
+2.38
+],
+[
+"it",
+2.38,
+2.48
+],
+[
+"started.",
+2.48,
+2.82
+]
+],
+"utmos": 4.444
+},
+{
+"voice": "kk_pucks",
+"line": "e",
+"text": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"file": "kk_pucks-e.flac",
+"sec": 5.188,
+"heard": "The game's files are designed to live in your own private cloud space, not fill up your phone.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"game's",
+0.14,
+0.54
+],
+[
+"files",
+0.54,
+0.8
+],
+[
+"are",
+0.8,
+1.08
+],
+[
+"designed",
+1.08,
+1.44
+],
+[
+"to",
+1.44,
+1.7
+],
+[
+"live",
+1.7,
+1.9
+],
+[
+"in",
+1.9,
+2.08
+],
+[
+"your",
+2.08,
+2.18
+],
+[
+"own",
+2.18,
+2.4
+],
+[
+"private",
+2.4,
+2.8
+],
+[
+"cloud",
+2.8,
+3.1
+],
+[
+"space,",
+3.1,
+3.6
+],
+[
+"not",
+3.9,
+4.08
+],
+[
+"fill",
+4.08,
+4.34
+],
+[
+"up",
+4.34,
+4.5
+],
+[
+"your",
+4.5,
+4.64
+],
+[
+"phone.",
+4.64,
+4.9
+]
+],
+"utmos": 4.475
+},
+{
+"voice": "kk_pucks",
+"line": "end",
+"text": "The full video and the hand cam are both on my channel.",
+"file": "kk_pucks-end.flac",
+"sec": 2.966,
+"heard": "The full video and the hand cam are both on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.14
+],
+[
+"full",
+0.14,
+0.28
+],
+[
+"video",
+0.28,
+0.64
+],
+[
+"and",
+0.64,
+0.84
+],
+[
+"the",
+0.84,
+0.94
+],
+[
+"hand",
+0.94,
+1.18
+],
+[
+"cam",
+1.18,
+1.48
+],
+[
+"are",
+1.48,
+1.82
+],
+[
+"both",
+1.82,
+2.04
+],
+[
+"on",
+2.04,
+2.24
+],
+[
+"my",
+2.24,
+2.4
+],
+[
+"channel.",
+2.4,
+2.72
+]
+],
+"utmos": 4.411
+},
+{
+"voice": "kk_pucks",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "kk_pucks-f.flac",
+"sec": 2.012,
+"heard": "If you game on your phone, this one's for you.",
+"words": [
+[
+"If",
+0.0,
+0.12
+],
+[
+"you",
+0.12,
+0.2
+],
+[
+"game",
+0.2,
+0.38
+],
+[
+"on",
+0.38,
+0.52
+],
+[
+"your",
+0.52,
+0.62
+],
+[
+"phone,",
+0.62,
+0.92
+],
+[
+"this",
+1.12,
+1.2
+],
+[
+"one's",
+1.2,
+1.46
+],
+[
+"for",
+1.46,
+1.62
+],
+[
+"you.",
+1.62,
+1.82
+]
+],
+"utmos": 4.352
+},
+{
+"voice": "kk_pucks",
+"line": "h",
+"text": "A phone isn't supposed to do this.",
+"file": "kk_pucks-h.flac",
+"sec": 1.64,
+"heard": "A phone isn't supposed to do this.",
+"words": [
+[
+"A",
+0.0,
+0.12
+],
+[
+"phone",
+0.12,
+0.34
+],
+[
+"isn't",
+0.34,
+0.68
+],
+[
+"supposed",
+0.68,
+0.82
+],
+[
+"to",
+0.82,
+1.04
+],
+[
+"do",
+1.04,
+1.16
+],
+[
+"this.",
+1.16,
+1.38
+]
+],
+"utmos": 4.219
+}
+]
