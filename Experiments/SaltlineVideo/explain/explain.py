@@ -643,11 +643,11 @@ if PART=='V2':        # the phone with the game on it, room above it for the num
     for j in range(10):
         for i in range(10):
             bpy.ops.mesh.primitive_cube_add(size=1,location=(CX+(i-4.5)*.262,(j-4.5)*.262,-.27)); q=bpy.context.object; q.scale=(.215,.215,.06); q.data.materials.append(dk); q.parent=ins; cells.append(q)
-    cl=light('chl','POINT',(.30,.66,1.0),0,.5,p=ins); cl.location=(CX,0,-1.8); cl.visible_camera=False; sh=light('sheen','AREA',(.75,.85,1),0,4,(0,-30,24),(0,0,5.6),44); do,de=dots('dots',5); n=260; e0=rg.uniform([-30,-24,0],[30,30,52],(n,3)); ev=rg.normal([.3,-.2,.5],[.3,.25,.3],(n,3))
+    cl=light('chl','POINT',(.30,.66,1.0),0,.08,p=ins); cl.location=(CX,0,-.19); sh=light('sheen','AREA',(.75,.85,1),0,4,(0,-30,24),(0,0,5.6),44); do,de=dots('dots',5); n=260; e0=rg.uniform([-30,-24,0],[30,30,52],(n,3)); ev=rg.normal([.3,-.2,.5],[.3,.25,.3],(n,3))
     def step(f,t):
         hk(t0,'b',f,135); P_(m).inputs['Emission Strength'].default_value=1.35; stand(e,Pc,180*ease((t-3.2)/1.0),kf(t,(0,-4),(3.2,-2),(4.2,0)))
         d=kf(t,(0,50),(3.2,46),(4.2,36),(7.8,27)); a_=rad(kf(t,(0,9),(3.2,1),(4.2,0),(7.8,-7))); hz=kf(t,(0,1.0),(3.2,1.6),(4.2,.8),(7.8,.5)); az=kf(t,(0,4.4),(3.2,4.8),(4.2,0),(7.8,0)); ax=kf(t,(3.2,0),(4.2,1.9)); sh.data.energy=4200*ease((t-3.6)/.8); sh.location.x=kf(t,(3.6,-14),(7.8,12)); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+hz))
-        look(c+handshake(t,.10,1.3),(ax,0,Pc.z+az),50,(c-V((ax,0,Pc.z))).length,kf(t,(0,5.0),(4.2,4.0))); k=int(round(23*min(1,max(0,(t-4.5)/1.7)))); cl.data.energy=1100*k/23; quads(do,e0+ev*t,np.full(n,.02),np.tile([[.6,.75,1.0]],(n,1))*.5)
+        look(c+handshake(t,.10,1.3),(ax,0,Pc.z+az),50,(c-V((ax,0,Pc.z))).length,kf(t,(0,5.0),(4.2,4.0))); k=int(round(23*min(1,max(0,(t-4.5)/1.7)))); cl.data.energy=260*k/23; quads(do,e0+ev*t,np.full(n,.02),np.tile([[.6,.75,1.0]],(n,1))*.5)
         for i_,q in enumerate(cells): q.material_slots[0].material=lt if i_<k else dk
 if PART=='V3':        # the back of the phone: a warm light inside it turns cool
     e,m,t0=phone(True); Pc=V((0,0,5.6)); CX=1.2; stand(e,Pc,180,0); bg,bk_=studio(); ins=insides(e,CX); ch=mat('chip',(.05,.05,.055),.3,.6,HOT,1); slab('chip',2.6,2.6,.16,.18,ch,.03,ins,-.25).location.x=CX; cl=light('chl','POINT',HOT,0,.5,p=ins); cl.location=(CX,0,-1.7); gl=light('glow','POINT',HOT,0,1.4,p=e); gl.location=(CX,0,-3.4)
