@@ -1,0 +1,40 @@
+DONE B6 124 27.6 s
+Time: 00:27.66 (Saving: 00:00.09)
+DONE B6 125 27.7 s
+Time: 00:27.43 (Saving: 00:00.09)
+DONE B6 126 27.4 s
+Time: 00:26.62 (Saving: 00:00.09)
+DONE B6 127 26.6 s
+Time: 00:26.81 (Saving: 00:00.08)
+DONE B6 128 26.8 s
+Time: 00:27.34 (Saving: 00:00.08)
+DONE B6 129 27.4 s
+Time: 00:27.54 (Saving: 00:00.08)
+DONE B6 130 27.6 s
+Time: 00:27.10 (Saving: 00:00.08)
+DONE B6 131 27.1 s
+Time: 00:27.27 (Saving: 00:00.09)
+DONE B6 132 27.3 s
+Time: 00:27.03 (Saving: 00:00.08)
+DONE B6 133 27.0 s
+Time: 00:26.91 (Saving: 00:00.09)
+DONE B6 134 26.9 s
+Time: 00:27.09 (Saving: 00:00.09)
+DONE B6 135 27.1 s
+Time: 00:26.90 (Saving: 00:00.08)
+DONE B6 136 26.9 s
+Time: 00:26.36 (Saving: 00:00.08)
+DONE B6 137 26.4 s
+Time: 00:26.14 (Saving: 00:00.08)
+DONE B6 138 26.2 s
+Time: 00:25.88 (Saving: 00:00.08)
+DONE B6 139 25.9 s
+Time: 00:25.69 (Saving: 00:00.08)
+DONE B6 140 25.7 s
+Time: 00:25.08 (Saving: 00:00.08)
+DONE B6 141 25.1 s
+Time: 00:25.79 (Saving: 00:00.08)
+DONE B6 142 25.8 s
+Time: 00:25.56 (Saving: 00:00.08)
+DONE B6 143 25.6 s
+Blender quit

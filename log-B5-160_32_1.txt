@@ -1,0 +1,40 @@
+DONE B5 172 37.4 s
+Time: 00:37.61 (Saving: 00:00.08)
+DONE B5 173 37.6 s
+Time: 00:37.97 (Saving: 00:00.08)
+DONE B5 174 38.0 s
+Time: 00:38.23 (Saving: 00:00.08)
+DONE B5 175 38.2 s
+Time: 00:38.24 (Saving: 00:00.08)
+DONE B5 176 38.3 s
+Time: 00:38.41 (Saving: 00:00.07)
+DONE B5 177 38.4 s
+Time: 00:38.32 (Saving: 00:00.08)
+DONE B5 178 38.3 s
+Time: 00:38.03 (Saving: 00:00.08)
+DONE B5 179 38.0 s
+Time: 00:38.53 (Saving: 00:00.08)
+DONE B5 180 38.5 s
+Time: 00:38.14 (Saving: 00:00.08)
+DONE B5 181 38.2 s
+Time: 00:37.66 (Saving: 00:00.08)
+DONE B5 182 37.7 s
+Time: 00:38.18 (Saving: 00:00.08)
+DONE B5 183 38.2 s
+Time: 00:37.74 (Saving: 00:00.08)
+DONE B5 184 37.8 s
+Time: 00:38.06 (Saving: 00:00.08)
+DONE B5 185 38.1 s
+Time: 00:38.19 (Saving: 00:00.07)
+DONE B5 186 38.2 s
+Time: 00:38.10 (Saving: 00:00.08)
+DONE B5 187 38.1 s
+Time: 00:38.36 (Saving: 00:00.08)
+DONE B5 188 38.4 s
+Time: 00:38.34 (Saving: 00:00.08)
+DONE B5 189 38.3 s
+Time: 00:38.60 (Saving: 00:00.08)
+DONE B5 190 38.6 s
+Time: 00:38.70 (Saving: 00:00.08)
+DONE B5 191 38.7 s
+Blender quit

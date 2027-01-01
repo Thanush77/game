@@ -1,0 +1,40 @@
+DONE B4 148 26.2 s
+Time: 00:25.79 (Saving: 00:00.08)
+DONE B4 149 25.8 s
+Time: 00:25.85 (Saving: 00:00.08)
+DONE B4 150 25.9 s
+Time: 00:25.88 (Saving: 00:00.08)
+DONE B4 151 25.9 s
+Time: 00:24.38 (Saving: 00:00.08)
+DONE B4 152 24.4 s
+Time: 00:24.24 (Saving: 00:00.08)
+DONE B4 153 24.3 s
+Time: 00:24.00 (Saving: 00:00.08)
+DONE B4 154 24.0 s
+Time: 00:24.25 (Saving: 00:00.09)
+DONE B4 155 24.3 s
+Time: 00:24.28 (Saving: 00:00.08)
+DONE B4 156 24.3 s
+Time: 00:24.32 (Saving: 00:00.09)
+DONE B4 157 24.3 s
+Time: 00:24.52 (Saving: 00:00.09)
+DONE B4 158 24.5 s
+Time: 00:24.47 (Saving: 00:00.08)
+DONE B4 159 24.5 s
+Time: 00:24.17 (Saving: 00:00.08)
+DONE B4 160 24.2 s
+Time: 00:24.28 (Saving: 00:00.08)
+DONE B4 161 24.3 s
+Time: 00:24.28 (Saving: 00:00.09)
+DONE B4 162 24.3 s
+Time: 00:24.31 (Saving: 00:00.08)
+DONE B4 163 24.3 s
+Time: 00:24.35 (Saving: 00:00.08)
+DONE B4 164 24.4 s
+Time: 00:23.86 (Saving: 00:00.09)
+DONE B4 165 23.9 s
+Time: 00:24.07 (Saving: 00:00.08)
+DONE B4 166 24.1 s
+Time: 00:23.99 (Saving: 00:00.09)
+DONE B4 167 24.0 s
+Blender quit
