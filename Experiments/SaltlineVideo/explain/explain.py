@@ -849,7 +849,7 @@ if PART=='K1A':        # right up against the camera lenses on the phone's back;
         hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,180+kf(t,(0,-9),(1.3,5)),kf(t,(0,4),(1.3,-2)),0); sw.location=V((kf(t,(0,-5),(1.3,17)),-12,Pc.z+7)); sw.rotation_euler=(V(sw.location)-V((5.5,0,Pc.z))).to_track_quat('Z','Y').to_euler()
         c=V((kf(t,(0,7.6),(1.3,5.2)),-kf(t,(0,17.5),(1.3,13.5)),Pc.z+kf(t,(0,1.8),(1.3,.3)))); look2(c,(5.7,0,Pc.z+.1),50,(c-V((5.7,-.6,Pc.z))).length,3.5)
 if PART=='K1B':        # along the titanium edge, close, the glass still dark; the warm light runs down it
-    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); R1.data.energy=30000; R1.data.size=44; light('soft','AREA',(1,1,1),7000,36,(-42,-13,7),(0,0,Pc.z+3),18)
+    e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,9.0)); R1.data.energy=30000; R1.data.size=44; light('soft','AREA',(1,1,1),1500,22,(-42,-13,7),(0,0,Pc.z+3),9)
     def step(f,t):
         hk(t0,'c',0,270); P_(m).inputs['Emission Strength'].default_value=0; stand(e,Pc,kf(t,(0,-5),(1.3,3)),-8,0); R1.location=V((kf(t,(0,36),(1.3,-6)),30,26)); R1.rotation_euler=(V(R1.location)-V((0,0,Pc.z+3))).to_track_quat('Z','Y').to_euler()
         c=V((kf(t,(0,13.8),(1.3,11.2)),-4.4,Pc.z+5.7)); look2(c,(kf(t,(0,1.8),(1.3,-.8)),-.3,Pc.z+3.9),50,(c-V((6.4,-.4,Pc.z+3.9))).length,2.8)
@@ -889,7 +889,7 @@ if PART=='K4':        # a ring of marks runs round the phone: twenty minutes; th
         b_=1+.05*math.sin(math.pi*c01((t-TW)/.3))+.05*math.sin(math.pi*c01((t-TE)/.3)); e.scale=(b_,)*3; stand(e,Pc,kf(t,(0,-7),(5.6,7)),0); d=kf(t,(0,31),(.35,31),(1.05,58),(5.6,55)); c=V((0,-d,Pc.z+2)); look2(c,(0,0,aim(Pc.z,d,700)),50,(c-Pc).length,4.0)
 if PART=='K5':        # close on the phone as the game's files lift out of it; up to a cloud drawn in light that takes them in; its lock closes and turns amber; back down to the phone
     e,m,t0=phone2(); K_,R1,R2,bg=black(); c0=V((0,-50,10.0)); at0=V((0,0,aim(8.5,50,880))); Pc=V((0,0,8.5)); CP=atpx(c0,at0,540,400,52); K=.8; TL=4.3; TN=4.95; wl=emi('cl',(1,1,1),4.0); lkm=emi('lk',(1,1,1),2.5)
-    cl=tube('cloud',cloudline(((-5.2,-.6,3.6),(-1.8,1.4,4.6),(2.6,.9,4.2),(6.0,-.8,3.2)),-2.9),wl,.13); cl.rotation_euler=(rad(90),0,0); cl.location=CP; cl.scale=(K,)*3
+    cl=tube('cloud',cloudline(((-5.2,-.6,3.6),(-1.8,1.4,4.6),(2.6,.9,4.2),(6.0,-.8,3.2),(.4,-.4,3.0)),-2.9),wl,.13); cl.rotation_euler=(rad(90),0,0); cl.location=CP; cl.scale=(K,)*3
     lk=obj('lock',None); lk.location=CP+V((.25*K,0,-.75*K)); lk.rotation_euler=(rad(90),0,0); lk.scale=(K*.95,)*3; tube('lkb',rrect(2.6,2.1,.45),lkm,.12,True,lk); sh_=tube('lks',[(-.8,1.05),(-.8,1.6)]+[(.8*math.cos(rad(180-a_)),1.6+.8*math.sin(rad(180-a_))) for a_ in range(0,181,10)]+[(.8,1.6),(.8,1.05)],lkm,.12,False,lk)
     N=36; tw=emi('tlw',(1,1,1),1.6); ta=emi('tla',lin(AMB),2.2); cu=[]; rr=np.random.default_rng(9)
     for i in range(N):
