@@ -1,0 +1,40 @@
+DONE K8 16 52.5 s
+Time: 00:52.51 (Saving: 00:00.07)
+DONE K8 17 52.5 s
+Time: 00:52.43 (Saving: 00:00.07)
+DONE K8 18 52.4 s
+Time: 00:52.69 (Saving: 00:00.07)
+DONE K8 19 52.7 s
+Time: 00:52.76 (Saving: 00:00.07)
+DONE K8 20 52.8 s
+Time: 00:52.74 (Saving: 00:00.07)
+DONE K8 21 52.8 s
+Time: 00:52.76 (Saving: 00:00.07)
+DONE K8 22 52.8 s
+Time: 00:52.65 (Saving: 00:00.07)
+DONE K8 23 52.7 s
+Time: 00:52.64 (Saving: 00:00.07)
+DONE K8 24 52.6 s
+Time: 00:52.53 (Saving: 00:00.07)
+DONE K8 25 52.5 s
+Time: 00:52.63 (Saving: 00:00.07)
+DONE K8 26 52.6 s
+Time: 00:52.56 (Saving: 00:00.07)
+DONE K8 27 52.6 s
+Time: 00:52.72 (Saving: 00:00.07)
+DONE K8 28 52.7 s
+Time: 00:52.32 (Saving: 00:00.07)
+DONE K8 29 52.3 s
+Time: 00:52.39 (Saving: 00:00.07)
+DONE K8 30 52.4 s
+Time: 00:52.37 (Saving: 00:00.07)
+DONE K8 31 52.4 s
+Time: 00:52.52 (Saving: 00:00.07)
+DONE K8 32 52.5 s
+Time: 00:52.43 (Saving: 00:00.07)
+DONE K8 33 52.4 s
+Time: 00:52.64 (Saving: 00:00.07)
+DONE K8 34 52.6 s
+Time: 00:52.59 (Saving: 00:00.07)
+DONE K8 35 52.6 s
+Blender quit

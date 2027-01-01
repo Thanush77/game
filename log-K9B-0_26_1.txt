@@ -1,0 +1,40 @@
+DONE K9B 6 79.5 s
+Time: 01:19.52 (Saving: 00:00.09)
+DONE K9B 7 79.5 s
+Time: 01:19.66 (Saving: 00:00.09)
+DONE K9B 8 79.7 s
+Time: 01:19.38 (Saving: 00:00.09)
+DONE K9B 9 79.4 s
+Time: 01:19.32 (Saving: 00:00.09)
+DONE K9B 10 79.3 s
+Time: 01:19.71 (Saving: 00:00.09)
+DONE K9B 11 79.7 s
+Time: 01:19.36 (Saving: 00:00.09)
+DONE K9B 12 79.4 s
+Time: 01:19.41 (Saving: 00:00.09)
+DONE K9B 13 79.4 s
+Time: 01:19.50 (Saving: 00:00.09)
+DONE K9B 14 79.5 s
+Time: 01:19.14 (Saving: 00:00.09)
+DONE K9B 15 79.1 s
+Time: 01:19.32 (Saving: 00:00.09)
+DONE K9B 16 79.3 s
+Time: 01:19.19 (Saving: 00:00.09)
+DONE K9B 17 79.2 s
+Time: 01:19.16 (Saving: 00:00.09)
+DONE K9B 18 79.2 s
+Time: 01:19.46 (Saving: 00:00.09)
+DONE K9B 19 79.5 s
+Time: 01:19.53 (Saving: 00:00.09)
+DONE K9B 20 79.5 s
+Time: 01:19.42 (Saving: 00:00.09)
+DONE K9B 21 79.4 s
+Time: 01:19.40 (Saving: 00:00.09)
+DONE K9B 22 79.4 s
+Time: 01:19.64 (Saving: 00:00.09)
+DONE K9B 23 79.7 s
+Time: 01:19.26 (Saving: 00:00.09)
+DONE K9B 24 79.3 s
+Time: 01:19.15 (Saving: 00:00.09)
+DONE K9B 25 79.2 s
+Blender quit
