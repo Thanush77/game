@@ -1,0 +1,22 @@
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 01:43.47 (Saving: 00:00.09)
+DONE K5 30 103.5 s
+Time: 01:41.76 (Saving: 00:00.09)
+DONE K5 31 101.8 s
+Time: 01:41.88 (Saving: 00:00.09)
+DONE K5 32 101.9 s
+Time: 01:40.72 (Saving: 00:00.09)
+DONE K5 33 100.7 s
+Time: 01:39.91 (Saving: 00:00.09)
+DONE K5 34 99.9 s
+Time: 01:40.02 (Saving: 00:00.09)
+DONE K5 35 100.0 s
+Time: 01:39.13 (Saving: 00:00.09)
+DONE K5 36 99.1 s
+Time: 01:40.45 (Saving: 00:00.09)
+DONE K5 37 100.5 s
+Time: 01:39.72 (Saving: 00:00.09)
+DONE K5 38 99.7 s
+Time: 01:39.70 (Saving: 00:00.11)
+DONE K5 39 99.7 s
+Blender quit
