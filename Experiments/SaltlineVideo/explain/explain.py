@@ -928,7 +928,7 @@ if PART=='K7':        # behind the phone, out of the dark, stand the machines su
         for sm_,s1,h_,t1,dd in TWR:
             u=ease((t-t1)/.9); P_(sm_).inputs['Emission Strength'].default_value=7*min(1,u*4); s1.scale=(1,1,max(.0001,u)); s1.location.z=4+(h_-8)*u/2
             for i_,q in enumerate(dd): q.scale=(1,1,1) if t>t1+.25+.09*i_ else (.0001,)*3
-        d=kf(t,(-.5,48),(5.0,39)); c=V((kf(t,(-.5,-3),(5.0,3)),-d,kf(t,(-.5,7.8),(5.0,5.2)))); look2(c,(0,0,aim(Pc.z,d,860)),50,(c-Pc).length,4.0)
+        d=kf(t,(-.5,52),(5.0,45)); c=V((kf(t,(-.5,-3),(5.0,3)),-d,kf(t,(-.5,7.8),(5.0,5.2)))); look2(c,(0,0,aim(Pc.z,d,860)),50,(c-Pc).length,4.0)
 if PART=='K8':        # the game leaves the screen and the screen is only light; then, far behind the phone, a line of warm light opens along the floor and a dawn comes up behind it
     e,m,t0=phone2(); K_,R1,R2,bg=black(); Pc=V((0,0,10.5)); TG=3.2; TH_=3.9; wall=[o_ for o_ in bpy.data.objects if o_.type=='MESH' and len(o_.data.materials) and o_.data.materials[0]==bg][0]; mp_=[n_ for n_ in bg.node_tree.nodes if n_.type=='VECT_MATH'][0]; bk_=[n_ for n_ in bg.node_tree.nodes if n_.type=='MATH' and n_.operation=='MULTIPLY'][0]
     hz=box('hz',2,.9,.9,(0,262,.5),emi('hz',lin(AMB),16),0)
