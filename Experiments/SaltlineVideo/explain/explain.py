@@ -637,33 +637,33 @@ if PART=='V1':        # the game fills the tall picture; the camera goes back, a
     e,m,t0=phone(); Pc=V((0,0,5.6)); stand(e,Pc,0,0); bg,bk_=studio(); do,de=dots('dots',5); n=300; e0=rg.uniform([-30,-24,0],[30,30,52],(n,3)); ev=rg.normal([.3,-.2,.5],[.3,.25,.3],(n,3))
     def step(f,t):
         hk(t0,'a',f,150); P_(m).inputs['Emission Strength'].default_value=1.0+.4*ease((t-.6)/1.4); u=min(1,max(0,(t-.25)/3.0)); u=1-(1-u)**3; d=9.0+(46-9.0)*u; a_=rad(-20*u+7*ease((t-3.2)/1.6)); stand(e,Pc,kf(t,(.3,0),(4.8,-9)),kf(t,(.3,0),(4.8,-3)))
-        c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+3.6*u)); quads(do,e0+ev*t,np.full(n,.035),np.tile([[.6,.75,1.0]],(n,1))*.5); bk_.inputs[1].default_value=1.0*ease((t-.8)/2.0); look(c+handshake(t,.12*u,1.3),(0,0,Pc.z+1.5*u),50,(c-Pc).length,kf(t,(0,8),(1.4,5.0)))
+        c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+3.6*u)); quads(do,e0+ev*t,np.full(n,.02),np.tile([[.6,.75,1.0]],(n,1))*.4); bk_.inputs[1].default_value=1.0*ease((t-.8)/2.0); look(c+handshake(t,.12*u,1.3),(0,0,Pc.z+1.5*u),50,(c-Pc).length,kf(t,(0,8),(1.4,5.0)))
 if PART=='V2':        # the phone with the game on it, room above it for the number; it turns its back, and under the back the chip lights 23 of its 100 cells
-    e,m,t0=phone(True); Pc=V((0,0,5.6)); CX=1.2; stand(e,Pc,0,0); bg,bk_=studio(); ins=insides(e,CX); dk=mat('celld',(.018,.02,.026),.35,.4); lt=mat('celll',(.02,.02,.03),.3,0,(.30,.66,1.0),16); cells=[]
+    e,m,t0=phone(True); Pc=V((0,0,5.6)); CX=1.2; stand(e,Pc,0,0); bg,bk_=studio(); ins=insides(e,CX); dk=mat('celld',(.018,.02,.026),.35,.4,(.10,.25,.5),.30); lt=mat('celll',(.02,.02,.03),.3,0,(.30,.66,1.0),16); cells=[]
     for j in range(10):
         for i in range(10):
             bpy.ops.mesh.primitive_cube_add(size=1,location=(CX+(i-4.5)*.262,(j-4.5)*.262,-.27)); q=bpy.context.object; q.scale=(.215,.215,.06); q.data.materials.append(dk); q.parent=ins; cells.append(q)
-    cl=light('chl','POINT',(.30,.66,1.0),0,.5,p=ins); cl.location=(CX,0,-1.8); do,de=dots('dots',5); n=260; e0=rg.uniform([-30,-24,0],[30,30,52],(n,3)); ev=rg.normal([.3,-.2,.5],[.3,.25,.3],(n,3))
+    cl=light('chl','POINT',(.30,.66,1.0),0,.5,p=ins); cl.location=(CX,0,-1.8); cl.visible_camera=False; sh=light('sheen','AREA',(.75,.85,1),0,4,(0,-30,24),(0,0,5.6),44); do,de=dots('dots',5); n=260; e0=rg.uniform([-30,-24,0],[30,30,52],(n,3)); ev=rg.normal([.3,-.2,.5],[.3,.25,.3],(n,3))
     def step(f,t):
         hk(t0,'b',f,135); P_(m).inputs['Emission Strength'].default_value=1.35; stand(e,Pc,180*ease((t-3.2)/1.0),kf(t,(0,-4),(3.2,-2),(4.2,0)))
-        d=kf(t,(0,50),(3.2,46),(4.2,30),(7.8,17)); a_=rad(kf(t,(0,9),(3.2,1),(4.2,0),(7.8,-5))); hz=kf(t,(0,1.0),(3.2,1.6),(4.2,.6),(7.8,.2)); az=kf(t,(0,4.4),(3.2,4.8),(4.2,0),(7.8,0)); ax=kf(t,(3.2,0),(4.2,-CX)); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+hz))
-        look(c+handshake(t,.10,1.3),(ax,0,Pc.z+az),50,(c-V((ax,0,Pc.z))).length,kf(t,(0,5.0),(4.2,4.0))); k=int(round(23*min(1,max(0,(t-4.5)/1.7)))); cl.data.energy=1100*k/23; quads(do,e0+ev*t,np.full(n,.035),np.tile([[.6,.75,1.0]],(n,1))*.5)
+        d=kf(t,(0,50),(3.2,46),(4.2,36),(7.8,27)); a_=rad(kf(t,(0,9),(3.2,1),(4.2,0),(7.8,-7))); hz=kf(t,(0,1.0),(3.2,1.6),(4.2,.8),(7.8,.5)); az=kf(t,(0,4.4),(3.2,4.8),(4.2,0),(7.8,0)); ax=kf(t,(3.2,0),(4.2,1.9)); sh.data.energy=4200*ease((t-3.6)/.8); sh.location.x=kf(t,(3.6,-14),(7.8,12)); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+hz))
+        look(c+handshake(t,.10,1.3),(ax,0,Pc.z+az),50,(c-V((ax,0,Pc.z))).length,kf(t,(0,5.0),(4.2,4.0))); k=int(round(23*min(1,max(0,(t-4.5)/1.7)))); cl.data.energy=1100*k/23; quads(do,e0+ev*t,np.full(n,.02),np.tile([[.6,.75,1.0]],(n,1))*.5)
         for i_,q in enumerate(cells): q.material_slots[0].material=lt if i_<k else dk
 if PART=='V3':        # the back of the phone: a warm light inside it turns cool
     e,m,t0=phone(True); Pc=V((0,0,5.6)); CX=1.2; stand(e,Pc,180,0); bg,bk_=studio(); ins=insides(e,CX); ch=mat('chip',(.05,.05,.055),.3,.6,HOT,1); slab('chip',2.6,2.6,.16,.18,ch,.03,ins,-.25).location.x=CX; cl=light('chl','POINT',HOT,0,.5,p=ins); cl.location=(CX,0,-1.7); gl=light('glow','POINT',HOT,0,1.4,p=e); gl.location=(CX,0,-3.4)
     do,de=dots('dots',7); n=240; e0=rg.uniform([-12,-9,1],[12,3,22],(n,3)); ev=rg.normal([0,0,-.9],[.25,.2,.3],(n,3)); sz=rg.uniform(.02,.05,n)
     def step(f,t):
         h=1-ease((t-.8)/2.6); col=lerp3((.14,.50,1.0),(1,.36,.08),h); P_(ch).inputs['Emission Color'].default_value=(*col,1); P_(ch).inputs['Emission Strength'].default_value=5+7*h; cl.data.color=col; cl.data.energy=1300+900*h; gl.data.color=col; gl.data.energy=2400+1600*h; P_(bg).inputs['Emission Color'].default_value=(*lerp3((.06,.20,.62),(.40,.12,.05),h),1)
-        p=e0+ev*t; p[:,2]=1+(p[:,2]-1)%21; quads(do,p,sz*(1-h),np.tile([[.55,.8,1.0]],(n,1))*(.25+.75*(1-h))); d=kf(t,(0,19),(4.8,27)); a_=rad(kf(t,(0,-10),(4.8,8))); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+kf(t,(0,.4),(4.8,1.8)))); look(c+handshake(t,.10,1.3),(-CX*.5,0,Pc.z+.5),50,(c-Pc).length,4.0)
+        p=e0+ev*t; p[:,2]=1+(p[:,2]-1)%21; quads(do,p,sz*(1-h),np.tile([[.55,.8,1.0]],(n,1))*(.25+.75*(1-h))); d=kf(t,(0,22),(4.8,31)); a_=rad(kf(t,(0,-10),(4.8,8))); c=V((math.sin(a_)*d,-math.cos(a_)*d,Pc.z+kf(t,(0,.4),(4.8,1.8)))); look(c+handshake(t,.10,1.3),(-CX*.5,0,Pc.z+.5),50,(c-Pc).length,4.0)
 if PART=='V4':        # the game's files gather in a ringed ball of light over the phone: a place of your own; the phone under it stays light
-    e,m,t0=phone(); Pc=V((0,0,5.0)); stand(e,Pc,0,-6); glowscreen(t0,m,1.5); bg,bk_=studio(); SP=V((0,0,21.5)); wm=emi('wire',(.30,.62,1.0),5); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=4.7,location=SP); sp=bpy.context.object; w_=sp.modifiers.new('w','WIREFRAME'); w_.thickness=.045; sp.data.materials.append(wm); rings=[]
+    e,m,t0=phone(); Pc=V((0,0,5.0)); stand(e,Pc,0,-6); P_(m).inputs['Emission Strength'].default_value=1.3; bg,bk_=studio(); SP=V((0,0,21.5)); wm=emi('wire',(.30,.62,1.0),5); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=4.7,location=SP); sp=bpy.context.object; w_=sp.modifiers.new('w','WIREFRAME'); w_.thickness=.045; sp.data.materials.append(wm); rings=[]
     for r_,tx in((6.1,64),(6.9,-58)): bpy.ops.mesh.primitive_torus_add(major_radius=r_,minor_radius=.05,major_segments=96,minor_segments=8,location=SP); q=bpy.context.object; q.data.materials.append(wm); q.rotation_euler=(rad(tx),0,0); rings.append((q,tx))
-    core=light('core','POINT',(.30,.62,1.0),0,1.2); core.location=SP; bm=emi('beam',(.45,.75,1.0),0); bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=.05,depth=6.6,location=(0,0,13.1)); bpy.context.object.data.materials.append(bm)
+    core=light('core','POINT',(.30,.62,1.0),0,1.2); core.location=SP; bm=emi('beam',(.45,.75,1.0),0); bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=.05,depth=6.6,location=(0,0,13.1)); bo=bpy.context.object; bo.data.materials.append(bm)
     N=170; M=[emi('f0',(.25,.58,1.0),7),emi('f1',(.85,.92,1.0),6),emi('f2',(1,.55,.15),7),mat('f3',(.03,.034,.045),.25,.8,coat=.6)]; cu=[]; rr=np.random.default_rng(9)
     for i in range(N):
         bpy.ops.mesh.primitive_cube_add(size=1); q=bpy.context.object; q.data.materials.append(M[int(rr.choice(4,p=[.4,.2,.1,.3]))]); b=q.modifiers.new('b','BEVEL'); b.width=.05; b.segments=2; an=rr.uniform(0,6.283); ra=rr.uniform(20,38); st=V((math.cos(an)*ra,rr.uniform(-5,9),SP.z+math.sin(an)*ra*1.3-6)); v=rr.normal(size=3); v=v/np.linalg.norm(v)*3.5*rr.random()**(1/3); cu.append((q,st,SP+V(v.tolist()),rr.uniform(.1,3.4),rr.uniform(.34,.6),V(rr.uniform(-3,3,3).tolist())))
     def step(f,t):
-        arr=0
+        arr=0; hk(t0,'b',f,135); bo.hide_render=t<3.85
         for q,st,en,s0,sz_,sp_ in cu:
             u=ease((t-s0)/1.7); arr+=u; p=st.lerp(en,u); w2=math.sin(math.pi*u); p=p+V((math.sin(u*5+s0)*2.4*w2,math.cos(u*4+s0)*1.6*w2,0)); q.location=p; q.scale=(sz_*(1-.35*u),)*3; q.rotation_euler=tuple((sp_*(t*.8+1)).to_tuple())
         arr/=N; core.data.energy=500+5200*arr; P_(bm).inputs['Emission Strength'].default_value=9*ease((t-3.9)/.8)
