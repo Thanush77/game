@@ -1,0 +1,1375 @@
+[
+{
+"voice": "cb_defa1",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "cb_defa1-a.flac",
+"sec": 3.357,
+"heard": "Can you believe what you're looking at right now is running on an iPhone?",
+"words": [
+[
+"Can",
+0.0,
+0.16
+],
+[
+"you",
+0.16,
+0.3
+],
+[
+"believe",
+0.3,
+0.68
+],
+[
+"what",
+0.68,
+0.98
+],
+[
+"you're",
+0.98,
+1.14
+],
+[
+"looking",
+1.14,
+1.34
+],
+[
+"at",
+1.34,
+1.56
+],
+[
+"right",
+1.56,
+1.7
+],
+[
+"now",
+1.7,
+1.98
+],
+[
+"is",
+1.98,
+2.18
+],
+[
+"running",
+2.18,
+2.38
+],
+[
+"on",
+2.38,
+2.56
+],
+[
+"an",
+2.56,
+2.68
+],
+[
+"iPhone?",
+2.68,
+2.96
+]
+],
+"utmos": 4.272
+},
+{
+"voice": "cb_defa1",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "cb_defa1-b.flac",
+"sec": 3.315,
+"heard": "And honestly, the graphics aren't even the most interesting part.",
+"words": [
+[
+"And",
+0.0,
+0.26
+],
+[
+"honestly,",
+0.26,
+0.76
+],
+[
+"the",
+1.06,
+1.16
+],
+[
+"graphics",
+1.16,
+1.46
+],
+[
+"aren't",
+1.46,
+1.82
+],
+[
+"even",
+1.82,
+1.96
+],
+[
+"the",
+1.96,
+2.1
+],
+[
+"most",
+2.1,
+2.26
+],
+[
+"interesting",
+2.26,
+2.62
+],
+[
+"part.",
+2.62,
+2.94
+]
+],
+"utmos": 4.443
+},
+{
+"voice": "cb_defa1",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "cb_defa1-c.flac",
+"sec": 4.953,
+"heard": "This ran at around 120 FPS without using even a quarter of the phone's graphics power.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"ran",
+0.18,
+0.42
+],
+[
+"at",
+0.42,
+0.62
+],
+[
+"around",
+0.62,
+0.86
+],
+[
+"120",
+0.86,
+1.6
+],
+[
+"FPS",
+1.6,
+2.08
+],
+[
+"without",
+2.08,
+2.68
+],
+[
+"using",
+2.68,
+2.98
+],
+[
+"even",
+2.98,
+3.2
+],
+[
+"a",
+3.2,
+3.32
+],
+[
+"quarter",
+3.32,
+3.52
+],
+[
+"of",
+3.52,
+3.74
+],
+[
+"the",
+3.74,
+3.84
+],
+[
+"phone's",
+3.84,
+4.12
+],
+[
+"graphics",
+4.12,
+4.36
+],
+[
+"power.",
+4.36,
+4.68
+]
+],
+"utmos": 4.419
+},
+{
+"voice": "cb_defa1",
+"line": "cx",
+"text": "",
+"file": "cb_defa1-cx.flac",
+"sec": 5.367,
+"heard": "This ran at around 120 frames per second, without using even a quarter of the phone's graphics power.",
+"words": [
+[
+"This",
+0.0,
+0.18
+],
+[
+"ran",
+0.18,
+0.42
+],
+[
+"at",
+0.42,
+0.62
+],
+[
+"around",
+0.62,
+0.84
+],
+[
+"120",
+0.84,
+1.68
+],
+[
+"frames",
+1.68,
+2.0
+],
+[
+"per",
+2.0,
+2.28
+],
+[
+"second,",
+2.28,
+2.62
+],
+[
+"without",
+2.84,
+3.06
+],
+[
+"using",
+3.06,
+3.38
+],
+[
+"even",
+3.38,
+3.62
+],
+[
+"a",
+3.62,
+3.74
+],
+[
+"quarter",
+3.74,
+3.96
+],
+[
+"of",
+3.96,
+4.18
+],
+[
+"the",
+4.18,
+4.3
+],
+[
+"phone's",
+4.3,
+4.56
+],
+[
+"graphics",
+4.56,
+4.78
+],
+[
+"power.",
+4.78,
+5.12
+]
+],
+"utmos": 4.46
+},
+{
+"voice": "cb_defa1",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "cb_defa1-d.flac",
+"sec": 2.159,
+"heard": "And here's something I didn't expect.",
+"words": [
+[
+"And",
+0.0,
+0.4
+],
+[
+"here's",
+0.4,
+0.96
+],
+[
+"something",
+0.96,
+1.12
+],
+[
+"I",
+1.12,
+1.32
+],
+[
+"didn't",
+1.32,
+1.74
+],
+[
+"expect.",
+1.74,
+1.82
+]
+],
+"utmos": 4.048
+},
+{
+"voice": "cb_defa1",
+"line": "e",
+"text": "And the game's files? They're designed to live in your own private cloud space, not fill up your phone.",
+"file": "cb_defa1-e.flac",
+"sec": 2.941,
+"heard": "After 20 minutes of running, the foam was actually cooler than at the start.",
+"words": [
+[
+"After",
+0.0,
+0.2
+],
+[
+"20",
+0.2,
+0.44
+],
+[
+"minutes",
+0.44,
+0.62
+],
+[
+"of",
+0.62,
+0.78
+],
+[
+"running,",
+0.78,
+0.96
+],
+[
+"the",
+1.18,
+1.22
+],
+[
+"foam",
+1.22,
+1.36
+],
+[
+"was",
+1.36,
+1.52
+],
+[
+"actually",
+1.52,
+1.82
+],
+[
+"cooler",
+1.82,
+2.1
+],
+[
+"than",
+2.1,
+2.32
+],
+[
+"at",
+2.32,
+2.44
+],
+[
+"the",
+2.44,
+2.54
+],
+[
+"start.",
+2.54,
+2.74
+]
+],
+"utmos": 4.41
+},
+{
+"voice": "cb_defa1",
+"line": "end",
+"text": "The full video and the hand cam are on my channel.",
+"file": "cb_defa1-end.flac",
+"sec": 2.59,
+"heard": "The full video and the hand cam are on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.32
+],
+[
+"video",
+0.32,
+0.66
+],
+[
+"and",
+0.66,
+0.96
+],
+[
+"the",
+0.96,
+1.08
+],
+[
+"hand",
+1.08,
+1.28
+],
+[
+"cam",
+1.28,
+1.52
+],
+[
+"are",
+1.52,
+1.74
+],
+[
+"on",
+1.74,
+1.88
+],
+[
+"my",
+1.88,
+2.04
+],
+[
+"channel.",
+2.04,
+2.3
+]
+],
+"utmos": 4.451
+},
+{
+"voice": "cb_defa1",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "cb_defa1-f.flac",
+"sec": 4.714,
+"heard": "Even the game files are designed to live in your own private cloud space, instead of filling up your phone.",
+"words": [
+[
+"Even",
+0.0,
+0.22
+],
+[
+"the",
+0.22,
+0.38
+],
+[
+"game",
+0.38,
+0.58
+],
+[
+"files",
+0.58,
+0.84
+],
+[
+"are",
+0.84,
+1.02
+],
+[
+"designed",
+1.02,
+1.32
+],
+[
+"to",
+1.32,
+1.58
+],
+[
+"live",
+1.58,
+1.74
+],
+[
+"in",
+1.74,
+1.94
+],
+[
+"your",
+1.94,
+2.06
+],
+[
+"own",
+2.06,
+2.22
+],
+[
+"private",
+2.22,
+2.52
+],
+[
+"cloud",
+2.52,
+2.74
+],
+[
+"space,",
+2.74,
+3.18
+],
+[
+"instead",
+3.3,
+3.6
+],
+[
+"of",
+3.6,
+3.74
+],
+[
+"filling",
+3.74,
+3.9
+],
+[
+"up",
+3.9,
+4.1
+],
+[
+"your",
+4.1,
+4.24
+],
+[
+"phone.",
+4.24,
+4.46
+]
+],
+"utmos": 4.421
+},
+{
+"voice": "cb_defa1",
+"line": "g",
+"text": "",
+"file": "cb_defa1-g.flac",
+"sec": 2.254,
+"heard": "Now imagine what this could mean for mobile gaming.",
+"words": [
+[
+"Now",
+0.0,
+0.22
+],
+[
+"imagine",
+0.22,
+0.58
+],
+[
+"what",
+0.58,
+0.82
+],
+[
+"this",
+0.82,
+0.96
+],
+[
+"could",
+0.96,
+1.12
+],
+[
+"mean",
+1.12,
+1.28
+],
+[
+"for",
+1.28,
+1.48
+],
+[
+"mobile",
+1.48,
+1.68
+],
+[
+"gaming.",
+1.68,
+1.96
+]
+],
+"utmos": 4.465
+},
+{
+"voice": "cb_defb1",
+"line": "a",
+"text": "This game is running on an iPhone.",
+"file": "cb_defb1-a.flac",
+"sec": 2.906,
+"heard": "Can you believe what you're looking at right now is running on an iPhone?",
+"words": [
+[
+"Can",
+0.0,
+0.14
+],
+[
+"you",
+0.14,
+0.28
+],
+[
+"believe",
+0.28,
+0.56
+],
+[
+"what",
+0.56,
+0.76
+],
+[
+"you're",
+0.76,
+0.92
+],
+[
+"looking",
+0.92,
+1.08
+],
+[
+"at",
+1.08,
+1.3
+],
+[
+"right",
+1.3,
+1.44
+],
+[
+"now",
+1.44,
+1.64
+],
+[
+"is",
+1.64,
+1.78
+],
+[
+"running",
+1.78,
+1.98
+],
+[
+"on",
+1.98,
+2.18
+],
+[
+"an",
+2.18,
+2.28
+],
+[
+"iPhone?",
+2.28,
+2.6
+]
+],
+"utmos": 4.31
+},
+{
+"voice": "cb_defb1",
+"line": "b",
+"text": "At around a hundred and twenty frames a second.",
+"file": "cb_defb1-b.flac",
+"sec": 2.69,
+"heard": "And honestly, the graphics aren't even the most interesting part.",
+"words": [
+[
+"And",
+0.0,
+0.14
+],
+[
+"honestly,",
+0.14,
+0.56
+],
+[
+"the",
+0.7,
+0.8
+],
+[
+"graphics",
+0.8,
+1.08
+],
+[
+"aren't",
+1.08,
+1.38
+],
+[
+"even",
+1.38,
+1.52
+],
+[
+"the",
+1.52,
+1.64
+],
+[
+"most",
+1.64,
+1.8
+],
+[
+"interesting",
+1.8,
+2.12
+],
+[
+"part.",
+2.12,
+2.42
+]
+],
+"utmos": 4.327
+},
+{
+"voice": "cb_defb1",
+"line": "c",
+"text": "And it wasn't even trying hard. It used less than a quarter of its graphics power.",
+"file": "cb_defb1-c.flac",
+"sec": 4.867,
+"heard": "This ran at around 120 fps, without using even a quarter of the phone's graphics power.",
+"words": [
+[
+"This",
+0.0,
+0.16
+],
+[
+"ran",
+0.16,
+0.38
+],
+[
+"at",
+0.38,
+0.56
+],
+[
+"around",
+0.56,
+0.74
+],
+[
+"120",
+0.74,
+1.4
+],
+[
+"fps,",
+1.4,
+1.84
+],
+[
+"without",
+2.42,
+2.58
+],
+[
+"using",
+2.58,
+2.88
+],
+[
+"even",
+2.88,
+3.1
+],
+[
+"a",
+3.1,
+3.22
+],
+[
+"quarter",
+3.22,
+3.44
+],
+[
+"of",
+3.44,
+3.64
+],
+[
+"the",
+3.64,
+3.74
+],
+[
+"phone's",
+3.74,
+4.0
+],
+[
+"graphics",
+4.0,
+4.24
+],
+[
+"power.",
+4.24,
+4.6
+]
+],
+"utmos": 4.364
+},
+{
+"voice": "cb_defb1",
+"line": "cx",
+"text": "",
+"file": "cb_defb1-cx.flac",
+"sec": 5.241,
+"heard": "This ran at around 120 frames per second, without using even a quarter of the phone's graphics power.",
+"words": [
+[
+"This",
+0.0,
+0.16
+],
+[
+"ran",
+0.16,
+0.42
+],
+[
+"at",
+0.42,
+0.62
+],
+[
+"around",
+0.62,
+0.84
+],
+[
+"120",
+0.84,
+1.64
+],
+[
+"frames",
+1.64,
+1.92
+],
+[
+"per",
+1.92,
+2.16
+],
+[
+"second,",
+2.16,
+2.5
+],
+[
+"without",
+2.72,
+2.96
+],
+[
+"using",
+2.96,
+3.28
+],
+[
+"even",
+3.28,
+3.5
+],
+[
+"a",
+3.5,
+3.62
+],
+[
+"quarter",
+3.62,
+3.86
+],
+[
+"of",
+3.86,
+4.1
+],
+[
+"the",
+4.1,
+4.2
+],
+[
+"phone's",
+4.2,
+4.46
+],
+[
+"graphics",
+4.46,
+4.7
+],
+[
+"power.",
+4.7,
+5.04
+]
+],
+"utmos": 4.438
+},
+{
+"voice": "cb_defb1",
+"line": "d",
+"text": "Twenty minutes later, the phone was cooler than when it started.",
+"file": "cb_defb1-d.flac",
+"sec": 2.194,
+"heard": "And here's something I didn't expect.",
+"words": [
+[
+"And",
+0.0,
+0.34
+],
+[
+"here's",
+0.34,
+0.76
+],
+[
+"something",
+0.76,
+0.96
+],
+[
+"I",
+0.96,
+1.2
+],
+[
+"didn't",
+1.2,
+1.52
+],
+[
+"expect.",
+1.52,
+1.84
+]
+],
+"utmos": 4.034
+},
+{
+"voice": "cb_defb1",
+"line": "e",
+"text": "And the game's files? They're designed to live in your own private cloud space, not fill up your phone.",
+"file": "cb_defb1-e.flac",
+"sec": 3.027,
+"heard": "After 20 minutes of running, the phone was actually cooler than at the start.",
+"words": [
+[
+"After",
+0.0,
+0.2
+],
+[
+"20",
+0.2,
+0.44
+],
+[
+"minutes",
+0.44,
+0.62
+],
+[
+"of",
+0.62,
+0.78
+],
+[
+"running,",
+0.78,
+0.94
+],
+[
+"the",
+1.14,
+1.18
+],
+[
+"phone",
+1.18,
+1.32
+],
+[
+"was",
+1.32,
+1.46
+],
+[
+"actually",
+1.46,
+1.74
+],
+[
+"cooler",
+1.74,
+2.1
+],
+[
+"than",
+2.1,
+2.32
+],
+[
+"at",
+2.32,
+2.44
+],
+[
+"the",
+2.44,
+2.54
+],
+[
+"start.",
+2.54,
+2.78
+]
+],
+"utmos": 4.395
+},
+{
+"voice": "cb_defb1",
+"line": "end",
+"text": "The full video and the hand cam are on my channel.",
+"file": "cb_defb1-end.flac",
+"sec": 2.18,
+"heard": "The full video and the handcam are on my channel.",
+"words": [
+[
+"The",
+0.0,
+0.16
+],
+[
+"full",
+0.16,
+0.34
+],
+[
+"video",
+0.34,
+0.62
+],
+[
+"and",
+0.62,
+0.86
+],
+[
+"the",
+0.86,
+0.96
+],
+[
+"handcam",
+0.96,
+1.34
+],
+[
+"are",
+1.34,
+1.48
+],
+[
+"on",
+1.48,
+1.58
+],
+[
+"my",
+1.58,
+1.72
+],
+[
+"channel.",
+1.72,
+1.94
+]
+],
+"utmos": 4.333
+},
+{
+"voice": "cb_defb1",
+"line": "f",
+"text": "If you game on your phone, this one's for you.",
+"file": "cb_defb1-f.flac",
+"sec": 4.244,
+"heard": "Even the game files are designed to live in your own private cloud space instead of filling up your phone.",
+"words": [
+[
+"Even",
+0.0,
+0.22
+],
+[
+"the",
+0.22,
+0.36
+],
+[
+"game",
+0.36,
+0.54
+],
+[
+"files",
+0.54,
+0.8
+],
+[
+"are",
+0.8,
+0.96
+],
+[
+"designed",
+0.96,
+1.22
+],
+[
+"to",
+1.22,
+1.38
+],
+[
+"live",
+1.38,
+1.5
+],
+[
+"in",
+1.5,
+1.66
+],
+[
+"your",
+1.66,
+1.76
+],
+[
+"own",
+1.76,
+1.96
+],
+[
+"private",
+1.96,
+2.3
+],
+[
+"cloud",
+2.3,
+2.52
+],
+[
+"space",
+2.52,
+2.88
+],
+[
+"instead",
+2.88,
+3.24
+],
+[
+"of",
+3.24,
+3.36
+],
+[
+"filling",
+3.36,
+3.5
+],
+[
+"up",
+3.5,
+3.66
+],
+[
+"your",
+3.66,
+3.78
+],
+[
+"phone.",
+3.78,
+4.0
+]
+],
+"utmos": 4.332
+},
+{
+"voice": "cb_defb1",
+"line": "g",
+"text": "",
+"file": "cb_defb1-g.flac",
+"sec": 2.264,
+"heard": "Now imagine what this could mean for mobile gaming.",
+"words": [
+[
+"Now",
+0.0,
+0.2
+],
+[
+"imagine",
+0.2,
+0.5
+],
+[
+"what",
+0.5,
+0.76
+],
+[
+"this",
+0.76,
+0.94
+],
+[
+"could",
+0.94,
+1.1
+],
+[
+"mean",
+1.1,
+1.28
+],
+[
+"for",
+1.28,
+1.52
+],
+[
+"mobile",
+1.52,
+1.74
+],
+[
+"gaming.",
+1.74,
+1.98
+]
+],
+"utmos": 4.299
+}
+]
