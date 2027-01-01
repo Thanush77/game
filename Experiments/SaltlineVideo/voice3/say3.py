@@ -4,9 +4,9 @@
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
 L = [['h', "A phone isn't supposed to do this."], ['a', "This game is running on an iPhone."], ['b', "At around a hundred and twenty frames a second."],
-     ['c', "And it wasn't even trying hard. It used less than a quarter of its graphics power."], ['c2', "And it used less than a quarter of the phone's graphics power."],
-     ['d', "Twenty minutes later, the phone was cooler than when it started."], ['e', "And the game's files? They're designed to live in your own private cloud space, not fill up your phone."],
-     ['f', "If you game on your phone, this one's for you."], ['end', "The full video and the hand cam are on my channel."]]          # 1 Jan, 10:30: new lines (Andrew: the dialogues were not good)
+     ['c', "And it wasn't even trying hard. It used less than a quarter of its graphics power."],
+     ['d', "Twenty minutes later, the phone was cooler than when it started."], ['e', "The game's files are designed to live in your own private cloud space, not fill up your phone."],
+     ['f', "If you game on your phone, this one's for you."], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 11:10: the storage line without a question in it; "both" so that "cam are" cannot be heard as "camera"
 if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
@@ -32,7 +32,7 @@ elif mode == 'orph':
     from orpheus_cpp import OrpheusCpp
     o = OrpheusCpp(verbose=False, lang='en')
     for v in ([sys.argv[3]] if len(sys.argv) > 3 and sys.argv[3] != 'orph' else ['leo', 'dan', 'zac']):
-        for k in (1, 2, 3):          # three readings of every line: this voice says a line differently each time, so the best one is picked after
+        for k in (1, 2, 3, 4, 5, 6):          # three readings of every line: this voice says a line differently each time, so the best one is picked after
             for i, t in L:
                 try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}{k}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
                 except Exception as e: print('orpheus failed', v, i, str(e)[:200])
