@@ -37,11 +37,13 @@ elif mode == 'orph':
                 try: sr, x = o.tts(t, options={'voice_id': v}); x = np.asarray(x).reshape(-1); keep(f'or_{v}{k}', i, x.astype(np.float32) / (32768.0 if x.dtype.kind == 'i' else 1.0), sr)
                 except Exception as e: print('orpheus failed', v, i, str(e)[:200])
 else:
-    import glob, torch, torchaudio
+    import glob, time, torch, torchaudio
     from faster_whisper import WhisperModel
     w = WhisperModel('small.en', device='cpu', compute_type='int8'); T = []; tx = dict(L)
-    try: um = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True)
-    except Exception as e: um = None; print('no UTMOS:', str(e)[:200])
+    um = None
+    for k in range(4):          # the score model comes from GitHub, which sometimes says "too many requests": try again a few times
+        try: um = torch.hub.load('tarepan/SpeechMOS:v1.2.0', 'utmos22_strong', trust_repo=True); break
+        except Exception as e: print('no UTMOS yet:', str(e)[:200], flush=True); time.sleep(20)
     for f in sorted(glob.glob(os.path.join(out, '*.flac'))):
         b = os.path.basename(f)[:-5]; line = b.rsplit('-', 1)[1]; x, sr = sf.read(f, dtype='float32'); r = dict(voice=b.rsplit('-', 1)[0], line=line, text=tx.get(line, ''), file=b + '.flac', sec=round(len(x) / sr, 3))
         x = x.reshape(-1) if x.ndim == 1 else x.mean(1); y = torchaudio.functional.resample(torch.from_numpy(x), sr, 16000).numpy()          # read here, not by Whisper's own file reader (it failed beside Kokoro)
