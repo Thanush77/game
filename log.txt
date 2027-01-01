@@ -1,0 +1,67 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/diffusers/models/lora.py:393: FutureWarning: `LoRACompatibleLinear` is deprecated and will be removed in version 1.0.0. Use of `LoRACompatibleLinear` is deprecated. Please switch to PEFT backend by installing PEFT: `pip install peft`.
+  deprecate("LoRACompatibleLinear", "1.0.0", deprecation_message)
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+`sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
+WARNING:transformers.integrations.sdpa_attention:`sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
+loaded PerthNet (Implicit) at step 250,000
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:30, 10.97it/s]Sampling:   0%|          | 4/1000 [00:00<01:30, 11.02it/s]Sampling:   1%|          | 6/1000 [00:00<01:29, 11.16it/s]Sampling:   1%|          | 8/1000 [00:00<01:28, 11.20it/s]Sampling:   
+said cb_defx5 h 2.6
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:29, 11.13it/s]Sampling:   0%|          | 4/1000 [00:00<01:29, 11.18it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 11.00it/s]Sampling:   1%|          | 8/1000 [00:00<01:30, 11.01it/s]Sampling:   
+said cb_defx5 a 2.53
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:30, 10.99it/s]Sampling:   0%|          | 4/1000 [00:00<01:30, 11.01it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 11.00it/s]Sampling:   1%|          | 8/1000 [00:00<01:31, 10.87it/s]Sampling:   
+said cb_defx5 c 3.31
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:30, 10.98it/s]Sampling:   0%|          | 4/1000 [00:00<01:30, 10.99it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 11.00it/s]Sampling:   1%|          | 8/1000 [00:00<01:30, 11.01it/s]Sampling:   
+said cb_defx5 d 3.58
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:33, 10.65it/s]Sampling:   0%|          | 4/1000 [00:00<01:31, 10.91it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 11.01it/s]Sampling:   1%|          | 8/1000 [00:00<01:29, 11.05it/s]Sampling:   
+said cb_defx5 d2 2.52
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:32, 10.81it/s]Sampling:   0%|          | 4/1000 [00:00<01:31, 10.84it/s]Sampling:   1%|          | 6/1000 [00:00<01:32, 10.71it/s]Sampling:   1%|          | 8/1000 [00:00<01:34, 10.50it/s]Sampling:   
+said cb_defx5 e 3.81
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:29, 11.20it/s]Sampling:   0%|          | 4/1000 [00:00<01:28, 11.21it/s]Sampling:   1%|          | 6/1000 [00:00<01:28, 11.24it/s]Sampling:   1%|          | 8/1000 [00:00<01:28, 11.24it/s]Sampling:   
+said cb_defx5 f 2.34
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:31, 10.94it/s]Sampling:   0%|          | 4/1000 [00:00<01:40,  9.91it/s]Sampling:   0%|          | 5/1000 [00:00<01:42,  9.71it/s]Sampling:   1%|          | 6/1000 [00:00<01:44,  9.52it/s]Sampling:   
+said cb_defx5 end 2.82
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:30, 11.08it/s]Sampling:   0%|          | 4/1000 [00:00<01:29, 11.10it/s]Sampling:   1%|          | 6/1000 [00:00<01:29, 11.14it/s]Sampling:   1%|          | 8/1000 [00:00<01:29, 11.14it/s]Sampling:   
+said cb_defy5 h 2.83
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:30, 11.06it/s]Sampling:   0%|          | 4/1000 [00:00<01:29, 11.10it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 10.92it/s]Sampling:   1%|          | 8/1000 [00:00<01:30, 10.96it/s]Sampling:   
+said cb_defy5 a 2.9
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<01:50,  9.02it/s]Sampling:   0%|          | 3/1000 [00:00<01:36, 10.33it/s]Sampling:   0%|          | 5/1000 [00:00<01:33, 10.66it/s]Sampling:   1%|          | 7/1000 [00:00<01:31, 10.84it/s]Sampling:   
+said cb_defy5 c 3.44
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:30, 11.01it/s]Sampling:   0%|          | 4/1000 [00:00<01:29, 11.07it/s]Sampling:   1%|          | 6/1000 [00:00<01:29, 11.09it/s]Sampling:   1%|          | 8/1000 [00:00<01:30, 10.93it/s]Sampling:   
+said cb_defy5 d 3.3
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:29, 11.10it/s]Sampling:   0%|          | 4/1000 [00:00<01:31, 10.90it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 11.02it/s]Sampling:   1%|          | 8/1000 [00:00<01:29, 11.06it/s]Sampling:   
+said cb_defy5 d2 2.47
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:34, 10.52it/s]Sampling:   0%|          | 4/1000 [00:00<01:32, 10.80it/s]Sampling:   1%|          | 6/1000 [00:00<01:32, 10.74it/s]Sampling:   1%|          | 8/1000 [00:00<01:31, 10.83it/s]Sampling:   
+said cb_defy5 e 3.64
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:29, 11.09it/s]Sampling:   0%|          | 4/1000 [00:00<01:31, 10.89it/s]Sampling:   1%|          | 6/1000 [00:00<01:30, 10.99it/s]Sampling:   1%|          | 8/1000 [00:00<01:30, 11.02it/s]Sampling:   
+said cb_defy5 f 3.05
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 2/1000 [00:00<01:32, 10.79it/s]Sampling:   0%|          | 4/1000 [00:00<01:31, 10.85it/s]Sampling:   1%|          | 6/1000 [00:00<01:31, 10.85it/s]Sampling:   1%|          | 8/1000 [00:00<01:32, 10.69it/s]Sampling:   
+said cb_defy5 end 2.28
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  1%|▏         | 5.12M/392M [00:00<00:07, 53.7MB/s] 17%|█▋        | 67.1M/392M [00:00<00:00, 404MB/s]  35%|███▌      | 139M/392M [00:00<00:00, 560MB/s]  53%|█████▎    | 206M/392M [00:00<00:00, 619MB/s] 70%|███████   | 275M/392M [00:00<00:00, 652MB/s] 
+cb_defx5-a.flac 2.529 4.158 | and it ran this game at around 120 frames a second.
+cb_defx5-c.flac 3.308 4.361 | it barely broke a sweat. It used less than a quarter of its graphics power.
+cb_defx5-d.flac 3.576 4.362 | 20 minutes later, the phone was cooler than when it started. Cooler!
+cb_defx5-d2.flac 2.518 4.344 | Twenty minutes later, the phone was cooler than when it started.
+cb_defx5-e.flac 3.812 4.415 | And the game's files are designed to live in your own private cloud space, not on your phone!
+cb_defx5-end.flac 2.818 4.437 | The full video and the hand cam are both on my channel.
+cb_defx5-f.flac 2.338 4.217 | So if you game on your phone, this one is for you.
+cb_defx5-h.flac 2.6 4.423 | No console, no gaming PC, just an iPhone.
+cb_defy5-a.flac 2.897 4.213 | and it ran this game at around 120 frames a second.
+cb_defy5-c.flac 3.44 4.215 | It barely broke a swatch. It used less than a quarter of its graphics power.
+cb_defy5-d.flac 3.3 3.625 | Twenty minutes later, the phone was cooler than when it started. COOLER!
+cb_defy5-d2.flac 2.473 4.288 | Twenty minutes later, the phone was cooler than when it started.
+cb_defy5-e.flac 3.64 4.351 | and the game's files are designed to live in your own private cloud space, not on your phone.
+cb_defy5-end.flac 2.28 4.214 | The full video and the hand cam are both on my channel.
+cb_defy5-f.flac 3.046 4.396 | So if you game on your phone, this one is for you!
+cb_defy5-h.flac 2.829 4.423 | No console, no gaming PC, just an iPhone.
