@@ -1,0 +1,40 @@
+DONE K0 30 48.9 s
+Time: 00:49.08 (Saving: 00:00.07)
+DONE K0 31 49.1 s
+Time: 00:48.99 (Saving: 00:00.07)
+DONE K0 32 49.0 s
+Time: 00:48.78 (Saving: 00:00.07)
+DONE K0 33 48.8 s
+Time: 00:48.77 (Saving: 00:00.07)
+DONE K0 34 48.8 s
+Time: 00:48.58 (Saving: 00:00.07)
+DONE K0 35 48.6 s
+Time: 00:48.46 (Saving: 00:00.07)
+DONE K0 36 48.5 s
+Time: 00:48.65 (Saving: 00:00.07)
+DONE K0 37 48.7 s
+Time: 00:48.56 (Saving: 00:00.07)
+DONE K0 38 48.6 s
+Time: 00:48.86 (Saving: 00:00.07)
+DONE K0 39 48.9 s
+Time: 00:48.84 (Saving: 00:00.07)
+DONE K0 40 48.8 s
+Time: 00:48.73 (Saving: 00:00.08)
+DONE K0 41 48.7 s
+Time: 00:48.39 (Saving: 00:00.07)
+DONE K0 42 48.4 s
+Time: 00:48.39 (Saving: 00:00.07)
+DONE K0 43 48.4 s
+Time: 00:48.26 (Saving: 00:00.07)
+DONE K0 44 48.3 s
+Time: 00:48.37 (Saving: 00:00.07)
+DONE K0 45 48.4 s
+Time: 00:48.03 (Saving: 00:00.07)
+DONE K0 46 48.0 s
+Time: 00:47.87 (Saving: 00:00.07)
+DONE K0 47 47.9 s
+Time: 00:47.65 (Saving: 00:00.07)
+DONE K0 48 47.7 s
+Time: 00:47.67 (Saving: 00:00.07)
+DONE K0 49 47.7 s
+Blender quit

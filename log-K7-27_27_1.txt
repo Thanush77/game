@@ -1,0 +1,40 @@
+DONE K7 34 90.2 s
+Time: 01:30.31 (Saving: 00:00.09)
+DONE K7 35 90.3 s
+Time: 01:30.37 (Saving: 00:00.09)
+DONE K7 36 90.4 s
+Time: 01:30.26 (Saving: 00:00.09)
+DONE K7 37 90.3 s
+Time: 01:30.16 (Saving: 00:00.09)
+DONE K7 38 90.2 s
+Time: 01:30.47 (Saving: 00:00.09)
+DONE K7 39 90.5 s
+Time: 01:30.19 (Saving: 00:00.09)
+DONE K7 40 90.2 s
+Time: 01:30.34 (Saving: 00:00.09)
+DONE K7 41 90.4 s
+Time: 01:29.66 (Saving: 00:00.09)
+DONE K7 42 89.7 s
+Time: 01:30.16 (Saving: 00:00.09)
+DONE K7 43 90.2 s
+Time: 01:29.82 (Saving: 00:00.09)
+DONE K7 44 89.8 s
+Time: 01:30.26 (Saving: 00:00.09)
+DONE K7 45 90.3 s
+Time: 01:36.15 (Saving: 00:00.09)
+DONE K7 46 96.2 s
+Time: 01:36.40 (Saving: 00:00.09)
+DONE K7 47 96.4 s
+Time: 01:36.06 (Saving: 00:00.11)
+DONE K7 48 96.1 s
+Time: 01:36.03 (Saving: 00:00.09)
+DONE K7 49 96.0 s
+Time: 01:36.14 (Saving: 00:00.09)
+DONE K7 50 96.2 s
+Time: 01:35.86 (Saving: 00:00.09)
+DONE K7 51 95.9 s
+Time: 01:36.11 (Saving: 00:00.09)
+DONE K7 52 96.1 s
+Time: 01:35.76 (Saving: 00:00.11)
+DONE K7 53 95.8 s
+Blender quit
