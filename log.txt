@@ -1,0 +1,69 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+[0;93m2027-01-02 06:28:10.515267321 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not mat
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:197: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+Running model without GPU Acceleration. Please set n_gpu_layers parameters to control the number of layers to offload to GPU.
+said or_zac1 b1 11.54
+said or_zac1 b2 6.71
+said or_zac1 b3 2.98
+said or_zac1 b4 3.14
+said or_zac1 b5 7.74
+said or_zac1 b6 2.0
+said or_zac1 b7 4.05
+said or_zac1 b8 3.33
+said or_zac1 b9 4.42
+said or_zac1 b10 5.28
+said or_zac1 b11 6.44
+said or_zac1 b12 1.64
+said or_zac1 b13 3.7
+said or_zac2 b1 4.88
+said or_zac2 b2 8.62
+said or_zac2 b3 3.75
+said or_zac2 b4 3.04
+said or_zac2 b5 7.25
+said or_zac2 b6 2.78
+said or_zac2 b7 3.84
+said or_zac2 b8 3.21
+said or_zac2 b9 3.51
+said or_zac2 b10 5.39
+said or_zac2 b11 5.13
+said or_zac2 b12 1.96
+said or_zac2 b13 4.66
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  5%|▌         | 20.1M/392M [00:00<00:02, 193MB/s] 13%|█▎        | 50.2M/392M [00:00<00:01, 262MB/s] 20%|██        | 78.5M/392M [00:00<00:01, 277MB/s] 27%|██▋       | 105M/392M [00:00<00:01, 202MB/s]  33%|███▎      | 130M/392M [00:00<00:01, 218MB/s] 4
+or_zac1-b1.flac 11.545 4.42 | What if I told you that you could play a game like this on any iPhone or Android device? What if I told you that you could play a game like this on any iPhone or Android device?
+or_zac1-b10.flac 5.281 4.463 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+or_zac1-b11.flac 6.437 4.418 | This is something new that we invented, and we made it for everyone who ever wished their film could play games like this.
+or_zac1-b12.flac 1.635 4.064 | And this is only the beginning.
+or_zac1-b13.flac 3.701 4.429 | The full video and the handcam are both waiting for you on my channel.
+or_zac1-b2.flac 6.71 4.47 | Imagine it. A game this beautiful usually demands a much bigger, far more powerful system.
+or_zac1-b3.flac 2.975 4.395 | But this one is made fully from mobile, so you don't need any of that.
+or_zac1-b4.flac 3.137 4.403 | Sound fake, right? So what if I told you that it's real?
+or_zac1-b5.flac 7.737 4.514 | It has already been tested and measured on a real iPhone. This is that very phone, filmed by hand. And Android is next.
+or_zac1-b6.flac 1.997 4.37 | And here's the part that will make you smile.
+or_zac1-b7.flac 4.046 4.435 | You get groundbreaking graphics, the kind that make you stop and stare.
+or_zac1-b8.flac 3.328 4.198 | You get play that feels smooth from the very first second.
+or_zac1-b9.flac 4.417 4.406 | and you get to keep playing for hours without your phone heating up.
+or_zac2-b1.flac 4.882 4.413 | What if I told you that you could play a game like this on any iPhone or Android device?
+or_zac2-b10.flac 5.394 4.461 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+or_zac2-b11.flac 5.132 4.369 | This is something new that we invented, and we made it for everyone who ever wished their phone could play games like this.
+or_zac2-b12.flac 1.956 4.409 | And this is only the beginning.
+or_zac2-b13.flac 4.665 4.453 | The full video and the handcam are both waiting for you on my channel.
+or_zac2-b2.flac 8.621 4.512 | imagine it. Again, this beautiful usually demands a much bigger, far more powerful system.
+or_zac2-b3.flac 3.751 4.344 | But this one is made fully for mobile, so you don't need any of that.
+or_zac2-b4.flac 3.04 4.432 | sound fake, right? So what if I told you that it's real?
+or_zac2-b5.flac 7.246 4.491 | It has already been tested and measured on a real iPhone. This is that very phone, filmed by hand. And Android is next.
+or_zac2-b6.flac 2.783 4.427 | And here is the part that will make you smile.
+or_zac2-b7.flac 3.837 4.436 | You get groundbreaking graphics, the kind that make you stop and stare.
+or_zac2-b8.flac 3.205 4.215 | You get play that feels smooth from the very first second.
+or_zac2-b9.flac 3.507 4.39 | and you get to keep playing for hours without your phone heating up.
