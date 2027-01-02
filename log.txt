@@ -1,0 +1,97 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/diffusers/models/lora.py:393: FutureWarning: `LoRACompatibleLinear` is deprecated and will be removed in version 1.0.0. Use of `LoRACompatibleLinear` is deprecated. Please switch to PEFT backend by installing PEFT: `pip install peft`.
+  deprecate("LoRACompatibleLinear", "1.0.0", deprecation_message)
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+`sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
+WARNING:transformers.integrations.sdpa_attention:`sdpa` attention does not support `output_attentions=True`. Please set your attention to `eager` if you want any of these features.
+loaded PerthNet (Implicit) at step 250,000
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:25,  4.87it/s]Sampling:   0%|          | 2/1000 [00:00<03:28,  4.78it/s]Sampling:   0%|          | 3/1000 [00:00<03:26,  4.82it/s]Sampling:   0%|          | 4/1000 [00:00<03:24,  4.86it/s]Sampling:   
+said cb_defn1 b1 4.13
+/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/contextlib.py:105: FutureWarning: `torch.backends.cuda.sdp_kernel()` is deprecated. In the future, this context manager will be removed. Please see `torch.nn.attention.sdpa_kernel()` for the new context manager, with updated signature.
+  self.gen = func(*args, **kwds)
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:27,  4.81it/s]Sampling:   0%|          | 2/1000 [00:00<03:25,  4.86it/s]Sampling:   0%|          | 3/1000 [00:00<03:24,  4.87it/s]Sampling:   0%|          | 4/1000 [00:00<03:26,  4.83it/s]Sampling:   
+said cb_defn1 b2 5.0
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:23,  4.91it/s]Sampling:   0%|          | 2/1000 [00:00<03:22,  4.93it/s]Sampling:   0%|          | 3/1000 [00:00<03:22,  4.92it/s]Sampling:   0%|          | 4/1000 [00:00<03:23,  4.90it/s]Sampling:   
+said cb_defn1 b3 2.77
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:16,  5.09it/s]Sampling:   0%|          | 2/1000 [00:00<03:17,  5.07it/s]Sampling:   0%|          | 3/1000 [00:00<03:14,  5.12it/s]Sampling:   0%|          | 4/1000 [00:00<03:13,  5.15it/s]Sampling:   
+said cb_defn1 b4 2.98
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:19,  5.01it/s]Sampling:   0%|          | 2/1000 [00:00<03:19,  5.00it/s]Sampling:   0%|          | 3/1000 [00:00<03:21,  4.95it/s]Sampling:   0%|          | 4/1000 [00:00<03:23,  4.90it/s]Sampling:   
+said cb_defn1 b5 6.65
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:11,  5.21it/s]Sampling:   0%|          | 2/1000 [00:00<03:19,  5.01it/s]Sampling:   0%|          | 3/1000 [00:00<03:18,  5.03it/s]Sampling:   0%|          | 4/1000 [00:00<03:19,  4.99it/s]Sampling:   
+said cb_defn1 b6 2.4
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:19,  5.02it/s]Sampling:   0%|          | 2/1000 [00:00<03:19,  5.01it/s]Sampling:   0%|          | 3/1000 [00:00<03:21,  4.94it/s]Sampling:   0%|          | 4/1000 [00:00<03:19,  5.00it/s]Sampling:   
+said cb_defn1 b7 3.13
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:50,  4.34it/s]Sampling:   0%|          | 2/1000 [00:00<03:50,  4.33it/s]Sampling:   0%|          | 3/1000 [00:00<03:50,  4.32it/s]Sampling:   0%|          | 4/1000 [00:00<03:50,  4.31it/s]Sampling:   
+said cb_defn1 b8 2.54
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:27,  4.83it/s]Sampling:   0%|          | 2/1000 [00:00<03:22,  4.92it/s]Sampling:   0%|          | 3/1000 [00:00<03:21,  4.95it/s]Sampling:   0%|          | 4/1000 [00:00<03:20,  4.97it/s]Sampling:   
+said cb_defn1 b9 3.02
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:10,  5.24it/s]Sampling:   0%|          | 2/1000 [00:00<03:12,  5.18it/s]Sampling:   0%|          | 3/1000 [00:00<03:12,  5.18it/s]Sampling:   0%|          | 4/1000 [00:00<03:11,  5.20it/s]Sampling:   
+said cb_defn1 b10 4.39
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:17,  5.07it/s]Sampling:   0%|          | 2/1000 [00:00<03:18,  5.03it/s]Sampling:   0%|          | 3/1000 [00:00<03:19,  5.01it/s]Sampling:   0%|          | 4/1000 [00:00<03:22,  4.92it/s]Sampling:   
+said cb_defn1 b11 5.05
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:16,  5.09it/s]Sampling:   0%|          | 2/1000 [00:00<03:17,  5.05it/s]Sampling:   0%|          | 3/1000 [00:00<03:15,  5.10it/s]Sampling:   0%|          | 4/1000 [00:00<03:15,  5.10it/s]Sampling:   
+said cb_defn1 b12 1.63
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:16,  5.08it/s]Sampling:   0%|          | 2/1000 [00:00<03:21,  4.96it/s]Sampling:   0%|          | 3/1000 [00:00<03:18,  5.01it/s]Sampling:   0%|          | 4/1000 [00:00<03:17,  5.06it/s]Sampling:   
+said cb_defn1 b13 3.13
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:16,  5.07it/s]Sampling:   0%|          | 2/1000 [00:00<03:18,  5.03it/s]Sampling:   0%|          | 3/1000 [00:00<03:22,  4.91it/s]Sampling:   0%|          | 4/1000 [00:00<03:20,  4.97it/s]Sampling:   
+said cb_defe1 b1 3.85
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:19,  5.00it/s]Sampling:   0%|          | 2/1000 [00:00<03:18,  5.03it/s]Sampling:   0%|          | 3/1000 [00:00<03:18,  5.02it/s]Sampling:   0%|          | 4/1000 [00:00<03:17,  5.03it/s]Sampling:   
+said cb_defe1 b2 4.4
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:14,  5.13it/s]Sampling:   0%|          | 2/1000 [00:00<03:14,  5.14it/s]Sampling:   0%|          | 3/1000 [00:00<03:15,  5.11it/s]Sampling:   0%|          | 4/1000 [00:00<03:15,  5.10it/s]Sampling:   
+said cb_defe1 b3 2.66
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:22,  4.93it/s]Sampling:   0%|          | 2/1000 [00:00<03:24,  4.87it/s]Sampling:   0%|          | 3/1000 [00:00<03:27,  4.81it/s]Sampling:   0%|          | 4/1000 [00:00<03:28,  4.78it/s]Sampling:   
+said cb_defe1 b4 2.35
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:18,  5.04it/s]Sampling:   0%|          | 2/1000 [00:00<03:15,  5.11it/s]Sampling:   0%|          | 3/1000 [00:00<03:15,  5.09it/s]Sampling:   0%|          | 4/1000 [00:00<03:14,  5.11it/s]Sampling:   
+said cb_defe1 b5 6.23
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:11,  5.22it/s]Sampling:   0%|          | 2/1000 [00:00<03:11,  5.22it/s]Sampling:   0%|          | 3/1000 [00:00<03:10,  5.23it/s]Sampling:   0%|          | 4/1000 [00:00<03:10,  5.22it/s]Sampling:   
+said cb_defe1 b6 2.41
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:20,  4.98it/s]Sampling:   0%|          | 2/1000 [00:00<03:15,  5.10it/s]Sampling:   0%|          | 3/1000 [00:00<03:13,  5.15it/s]Sampling:   0%|          | 4/1000 [00:00<03:13,  5.15it/s]Sampling:   
+said cb_defe1 b7 3.12
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:12,  5.20it/s]Sampling:   0%|          | 2/1000 [00:00<03:11,  5.22it/s]Sampling:   0%|          | 3/1000 [00:00<03:10,  5.24it/s]Sampling:   0%|          | 4/1000 [00:00<03:10,  5.24it/s]Sampling:   
+said cb_defe1 b8 2.57
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:12,  5.20it/s]Sampling:   0%|          | 2/1000 [00:00<03:16,  5.08it/s]Sampling:   0%|          | 3/1000 [00:00<03:12,  5.17it/s]Sampling:   0%|          | 4/1000 [00:00<03:11,  5.19it/s]Sampling:   
+said cb_defe1 b9 2.97
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:16,  5.07it/s]Sampling:   0%|          | 2/1000 [00:00<03:17,  5.05it/s]Sampling:   0%|          | 3/1000 [00:00<03:16,  5.08it/s]Sampling:   0%|          | 4/1000 [00:00<03:15,  5.08it/s]Sampling:   
+said cb_defe1 b10 4.36
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:14,  5.14it/s]Sampling:   0%|          | 2/1000 [00:00<03:15,  5.10it/s]Sampling:   0%|          | 3/1000 [00:00<03:16,  5.07it/s]Sampling:   0%|          | 4/1000 [00:00<03:16,  5.08it/s]Sampling:   
+said cb_defe1 b11 4.42
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:22,  4.94it/s]Sampling:   0%|          | 2/1000 [00:00<03:22,  4.94it/s]Sampling:   0%|          | 3/1000 [00:00<03:24,  4.88it/s]Sampling:   0%|          | 4/1000 [00:00<03:25,  4.84it/s]Sampling:   
+said cb_defe1 b12 1.63
+Sampling:   0%|          | 0/1000 [00:00<?, ?it/s]Sampling:   0%|          | 1/1000 [00:00<03:25,  4.87it/s]Sampling:   0%|          | 2/1000 [00:00<03:27,  4.82it/s]Sampling:   0%|          | 3/1000 [00:00<03:30,  4.75it/s]Sampling:   0%|          | 4/1000 [00:00<03:29,  4.75it/s]Sampling:   
+said cb_defe1 b13 3.23
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  5%|▍         | 19.0M/392M [00:00<00:01, 199MB/s] 10%|▉         | 38.0M/392M [00:00<00:02, 182MB/s] 18%|█▊        | 70.4M/392M [00:00<00:01, 249MB/s] 27%|██▋       | 106M/392M [00:00<00:01, 296MB/s]  34%|███▍      | 135M/392M [00:00<00:01, 254MB/s] 4
+cb_defe1-b1.flac 3.855 4.351 | What if I told you that you could play a game like this on any iPhone or Android device?
+cb_defe1-b10.flac 4.362 4.226 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+cb_defe1-b11.flac 4.424 4.315 | This is something new that we invented, and we made it for everyone who ever wished their phone could play games like this.
+cb_defe1-b12.flac 1.632 4.056 | And this is only the beginning.
+cb_defe1-b13.flac 3.226 4.406 | The full video and the handcam are both waiting for you on my channel.
+cb_defe1-b2.flac 4.401 4.476 | Imagine it, a game this beautiful usually demands a much bigger, far more powerful system.
+cb_defe1-b3.flac 2.658 4.306 | But this one is made fully for mobile, so you don't need any of that.
+cb_defe1-b4.flac 2.345 4.342 | Sounds fake, right? So what if I told you that it's real?
+cb_defe1-b5.flac 6.229 4.434 | it has already been tested and measured on a real iPhone. This is that very phone, filmed by hand, and Android is next.
+cb_defe1-b6.flac 2.41 4.502 | And here is the part that will make you smile.
+cb_defe1-b7.flac 3.125 4.335 | You get groundbreaking graphics, the kind that make you stop and stare.
+cb_defe1-b8.flac 2.57 4.178 | You get played, feel smoothed from the very first second.
+cb_defe1-b9.flac 2.973 4.403 | and you get to keep playing for hours without your phone heating up.
+cb_defn1-b1.flac 4.133 4.413 | What if I told you that you could play a game like this on any iPhone or Android device?
+cb_defn1-b10.flac 4.394 4.377 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+cb_defn1-b11.flac 5.054 4.432 | This is something new that we invented, and we made it for everyone who ever wished their phone could play games like this.
+cb_defn1-b12.flac 1.633 4.299 | And this is only the beginning.
+cb_defn1-b13.flac 3.128 4.442 | The full video and the hand cam are both waiting for you on my channel.
+cb_defn1-b2.flac 5.004 4.532 | Imagine it. A game this beautiful usually demands a much bigger, far more powerful system.
+cb_defn1-b3.flac 2.766 4.363 | but this one is made fully for mobile, so you don't need any of that.
+cb_defn1-b4.flac 2.98 4.449 | sounds fake, right? So what if I told you that it's real?
+cb_defn1-b5.flac 6.65 4.499 | It has already been tested and measured on a real iPhone. This is that very phone filmed by hand. And Android is next.
+cb_defn1-b6.flac 2.397 4.489 | And here is the part that will make you smile.
+cb_defn1-b7.flac 3.128 4.44 | You get groundbreaking graphics, the kind that make you stop and stare.
+cb_defn1-b8.flac 2.542 4.404 | You get play that feels smooth from the very first second.
+cb_defn1-b9.flac 3.016 4.373 | And you get to keep playing for hours without your phone heating up.
