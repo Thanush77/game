@@ -1,0 +1,17 @@
+name: VIDEO sounds 3
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineVideo/shorts/sounds3.py']
+permissions: { contents: write }
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineVideo }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg p7zip-full >/dev/null; python3 Experiments/SaltlineVideo/shorts/sounds3.py ~/out
+      - run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=video -c user.email=video@users.noreply.github.com commit -qm sounds
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/video-sfx3
