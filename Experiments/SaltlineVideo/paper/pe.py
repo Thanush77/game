@@ -116,12 +116,15 @@ def stampspr(s, size=84):
 def stamp(f, c, s, x, y, tau, rot=-8, d=.4, size=84):          # hits the page
     if tau < 0: return
     u = c01(tau / .09); sp = stampspr(s, size); sh = 6 * math.exp(-tau * 14) * math.sin(tau * 70); blit(f, sp.im, mul(cam_m(c, d), trs(x + sh, y, 1.5 - .5 * ease(u), rot, sp.w / 2, sp.h / 2)), u * .92)
-BRAND = dict(gpu_0=[(.505, .36, .635, .495), ('e', .743, .282, .046, .07)], tower_1=[(.385, .355, .80, .396), (.36, .016, .47, .038), (.70, .016, .84, .038)], rack_2=[(.185, .446, .28, .463), (.185, .472, .28, .489), (.185, .552, .28, .568), (.15, .686, .21, .704), (.15, .713, .21, .731), (.45, .760, .54, .787), (.45, .840, .54, .865)])
+BRAND = dict(gpu_0=[(.505, .36, .635, .495), ('e', .743, .282, .046, .07)], tower_1=[(.385, .355, .80, .396), (.36, .016, .47, .038), (.70, .016, .84, .038)], rack_2=[(.185, .446, .28, .463), (.185, .472, .28, .489), (.185, .552, .28, .568), (.15, .686, .21, .704), (.15, .713, .21, .731), (.45, .760, .54, .787), (.45, .840, .54, .865)],
+             gpuhi_0=[(.38, .70, .57, .79)], pc_0=[(.06, .535, .235, .585), (.33, .535, .59, .59), (.255, .225, .385, .335), (.47, .20, .53, .36), (.115, .36, .17, .42)],
+             gpu5090_0=[('e', .23, .20, .054, .078), ('e', .453, .351, .054, .078), ('e', .693, .526, .054, .078), ('p', [(.040, .462), (.062, .408), (.268, .568), (.250, .640)]), ('p', [(.215, .472), (.236, .422), (.440, .584), (.420, .645)])])
 def unbrand(name, im):          # makers' names and logos on the photographed hardware are painted out: the film is not about any company
     if name not in BRAND: return im
     h, w = im.shape[:2]; m = np.zeros((h, w), np.uint8)
     for r in BRAND[name]:
         if r[0] == 'e': cv2.ellipse(m, (int(r[1] * w), int(r[2] * h)), (int(r[3] * w), int(r[4] * h)), 0, 0, 360, 255, -1)
+        elif r[0] == 'p': cv2.fillPoly(m, [np.array([(int(px * w), int(py * h)) for px, py in r[1]], np.int32)], 255)
         else: m[int(r[1] * h):int(r[3] * h), int(r[0] * w):int(r[2] * w)] = 255
     out = im.copy(); out[:, :, :3] = cv2.inpaint(np.ascontiguousarray(im[:, :, :3]), m, 7, cv2.INPAINT_TELEA); return out
 @functools.lru_cache(maxsize=16)
