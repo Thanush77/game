@@ -3,7 +3,7 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['a1', "What if I told you that you can now play a game like this on your iPhone?"], ['a2', "Games like this usually need a much bigger, more powerful machine."],
+L = [['a1', "What if I told you that you can now play a game like this on a smartphone?"], ['a2', "Games like this usually need a much bigger, more powerful machine."],
      ['a3', "Now, you don't need one."], ['a4', "Sounds fake? It's real."], ['a5', "This is the actual phone, filmed by hand. Tested. And measured."],
      ['a6', "You get groundbreaking graphics."], ['a7', "You get smooth play, from the very first second."],
      ['a8', "And your phone isn't even working hard. In our test, it used less than twenty-five percent of its graphics power."],
