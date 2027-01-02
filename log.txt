@@ -1,0 +1,81 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+[0;93m2027-01-02 07:00:56.034801022 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not mat
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:197: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+Running model without GPU Acceleration. Please set n_gpu_layers parameters to control the number of layers to offload to GPU.
+said or_zac3 c1 9.71
+said or_zac3 c1a 4.89
+said or_zac3 c1b 5.73
+said or_zac3 c2 7.14
+said or_zac3 c3 3.19
+said or_zac3 c4 6.6
+said or_zac3 c5 1.76
+said or_zac3 c6 1.71
+said or_zac3 c7 2.27
+said or_zac3 c8 3.93
+said or_zac3 c9 4.97
+said or_zac3 c10 5.58
+said or_zac3 c11 3.72
+said or_zac3 c12 3.73
+said or_zac3 c13 1.91
+said or_zac3 c14 4.79
+said or_zac3 d1 3.1
+said or_zac3 d2 8.17
+said or_zac3 d3 11.1
+said or_zac3 d3a 6.3
+said or_zac3 d3b 7.26
+said or_zac3 d4 1.69
+said or_zac3 d5 5.28
+said or_zac3 d6 6.41
+said or_zac3 d7 2.83
+said or_zac3 d8 9.24
+said or_zac3 d9 4.09
+said or_zac3 d10 5.51
+said or_zac3 d11 8.16
+said or_zac3 d12 3.25
+said or_zac3 d13 1.68
+said or_zac3 d14 3.21
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  3%|▎         | 10.0M/392M [00:00<00:03, 105MB/s] 12%|█▏        | 46.5M/392M [00:00<00:01, 267MB/s] 19%|█▉        | 75.2M/392M [00:00<00:01, 283MB/s] 27%|██▋       | 104M/392M [00:00<00:01, 291MB/s]  34%|███▎      | 132M/392M [00:00<00:00, 276MB/s] 4
+or_zac3-c1.flac 9.705 4.335 | What if I told you that you could play a game like this on any iOS or Android devices with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming?
+or_zac3-c10.flac 5.585 4.467 | Because we designed the game's files to live in your own private cloud space, instead of filling up your phone.
+or_zac3-c11.flac 3.721 4.413 | We made this to remove the biggest problems that mobile players face.
+or_zac3-c12.flac 3.728 4.458 | It is for everyone who ever wished their phone could play games like this.
+or_zac3-c13.flac 1.914 4.307 | And this is only the beginning.
+or_zac3-c14.flac 4.792 4.472 | The full video and the handcam are both waiting for you on my channel.
+or_zac3-c1a.flac 4.89 4.393 | What if I told you that you could play a game like this on any iOS or Android devices?
+or_zac3-c1b.flac 5.727 4.459 | with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming.
+or_zac3-c2.flac 7.144 4.436 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+or_zac3-c3.flac 3.189 4.458 | sound fake, right? So what if I told you that it's real?
+or_zac3-c4.flac 6.602 4.497 | This is me playing the actual game running fully locally on an iPhone, as you can see.
+or_zac3-c5.flac 1.758 4.435 | It has already been tested and measured.
+or_zac3-c6.flac 1.706 4.339 | It is built entirely for mobile.
+or_zac3-c7.flac 2.273 4.143 | And what if I told you that it gets even better?
+or_zac3-c8.flac 3.931 4.472 | You get groundbreaking graphics, the kind that make you stop and stare.
+or_zac3-c9.flac 4.974 4.465 | And you no longer have to worry about storage. Why?
+or_zac3-d1.flac 3.104 4.417 | I always wanted to play games like this, but I never could.
+or_zac3-d10.flac 5.514 4.426 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+or_zac3-d11.flac 8.158 4.518 | For years, big machines, heat and storage stood between players like me and the games we'd dreamed of.
+or_zac3-d12.flac 3.246 4.423 | We built this to clear the way for every mobile player.
+or_zac3-d13.flac 1.683 4.388 | and there is much more to see.
+or_zac3-d14.flac 3.209 4.367 | The full video and the handcam are on my channel.
+or_zac3-d2.flac 8.173 4.415 | These games demanded bigger, more powerful machines than I could ever own. And on a phone, they meant heat, waiting in storage that was always full.
+or_zac3-d3.flac 11.104 4.429 | And now, what if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally?
+or_zac3-d3a.flac 6.298 4.352 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+or_zac3-d3b.flac 7.258 4.491 | with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+or_zac3-d4.flac 1.685 4.347 | You do not have to take my word for it.
+or_zac3-d5.flac 5.284 4.479 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+or_zac3-d6.flac 6.414 4.463 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+or_zac3-d7.flac 2.832 4.484 | and it does not merely run, it runs beautifully.
+or_zac3-d8.flac 9.245 4.45 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+or_zac3-d9.flac 4.086 4.403 | Even storage, the oldest worry in mobile gaming, is taken care of.
