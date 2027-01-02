@@ -31,7 +31,7 @@ jobs:
           mkdir -p ~/out; S=Experiments/SaltlineVideo/voice3/say3.py; J=${{ matrix.job }}
           python -m venv ~/v && ~/v/bin/pip install -q "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu && ~/v/bin/pip install -q soundfile faster-whisper 2>&1 | tail -3
           { case $J in
-              kokoro) ~/v/bin/pip install -q kokoro && ~/v/bin/python $S kokoro ~/out ;;
+              kokoro*) ~/v/bin/pip install -q kokoro && ~/v/bin/python $S kokoro ~/out ${J#kokoro.} ;;
               cb*) ~/v/bin/pip install -q chatterbox-tts 'setuptools<80' && ~/v/bin/python $S cb ~/out ${J#cb} ;;
               re_*) git clone -q --depth 1 -b vs3-${J#re_} https://github.com/${{ github.repository }} ~/o0 && cp ~/o0/*.flac ~/out/ && ls ~/out | wc -l ;;
               orph*) ~/v/bin/pip install -q llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu && ~/v/bin/pip install -q orpheus-cpp && ~/v/bin/python $S orph ~/out ${J#orph_} ;;
