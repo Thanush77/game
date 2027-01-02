@@ -5,7 +5,17 @@ import sys, os, json, math, subprocess, functools, wave, glob, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 W, H, FPS = 1080, 1920, 60
 HERE = '/home/claude/w/paper'; AS = HERE + '/assets/'; FN = HERE + '/fonts/'; OUT = HERE + '/out'; os.makedirs(OUT, exist_ok=True); os.makedirs(HERE + '/tmp', exist_ok=True)
-P = json.load(open('/home/claude/w/shorts3/plan3.json')); DUR = P['_dur']
+# This film has its own timing (Andrew, 2 Jan: "too much pause in between"): the same readings of voice 4, moved closer together. SEG = the pieces of speech, GAP = the silence before each.
+P0 = json.load(open('/home/claude/w/shorts3/plan3.json')); CUT3 = 1.73; OLD3B = 12.9
+SEG = [('p1', 0, 10), ('p2', 0, 13), ('p3', 0, 7), ('p3', 7, 18), ('p4', 0, 8), ('p5', 0, 8), ('p6', 0, 11), ('p7', 0, 18), ('p8', 0, 7), ('p9', 0, 10), ('p10', 0, 11), ('end', 0, 12)]
+GAP = [.35, .55, .55, .75, .85, 1.0, .60, .85, .55, .75, .85, .90]; TAIL = 2.2
+P = {l: dict(words=[list(w) for w in P0[l]['words']]) for l, _, _ in SEG}; MOVE = []; _t = 0.0          # MOVE: (old start of the sound, old end, how far it moves)
+for (l, i0, i1), g in zip(SEG, GAP):
+    ws = P0[l]['words']; sh = _t + g - ws[i0][1]; c0 = P0[l]['t0'] if i0 == 0 else OLD3B; c1 = (P0[l]['t0'] + (CUT3 if l == 'p3' else P0[l]['sec'])) if i0 == 0 else OLD3B + P0[l]['sec'] - CUT3; MOVE.append((c0, c1, sh))
+    for i in range(i0, i1): P[l]['words'][i][1] = ws[i][1] + sh; P[l]['words'][i][2] = ws[i][2] + sh
+    _t = ws[i1 - 1][2] + sh
+DUR = round(_t + TAIL, 2)
+def st(l): return P[l]['words'][0][1]
 CUTS = '/mnt/user-data/uploads/game/Reports/local/saltline-video/cuts/'; HANDCAM = '/mnt/user-data/uploads/a58463e5-20261231_161545.mp4'
 PAPER = (196, 206, 210); INK = (38, 40, 43); RED = (27, 33, 179); DEEP = (40, 36, 160); YEL = (58, 210, 221); DARK = (74, 60, 50); CREAM = (214, 232, 238); GREY = (176, 182, 184); WHITE = (236, 243, 246)
 def ease(x): x = min(1.0, max(0.0, x)); return x * x * (3 - 2 * x)
@@ -183,43 +193,44 @@ def W_(l, idx, big=()): return [(P[l]['words'][i][0], wt(l, i), i in big) for i 
 def sweep(f, t, tc, col, seed):          # a torn sheet crosses the picture and hides the cut
     u = (t - tc + .3) / .6
     if 0 < u < 1: sp = sheet(1500, 2500, col, seed); blit(f, sp.sh, trs(-860 + 2800 * u + 14, H / 2 + 20, 1, 7, sp.w / 2 + sp.p, sp.h / 2 + sp.p), .4); blit(f, sp.im, trs(-860 + 2800 * u, H / 2, 1, 7, sp.w / 2, sp.h / 2))
-SW = [(15.9, CREAM, 61), (wt('p6', 6) - .05, GREY, 62), (30.7, DEEP, 63), (44.7, CREAM, 64)]; TCOOL = SW[1][0]
+A = {1: 0.0, 2: st('p2') - .35, 3: st('p3') - .40, 4: st('p4') - .45, 5: st('p5') - .50, 6: st('p6') - .40, 7: st('p7') - .45, 8: st('p8') - .35, 9: st('p9') - .30, 10: st('p10') - .45, 11: st('end') - .25}; TT = we('p3', 6) + .05; TCOOL = wt('p6', 6) - .05          # where each scene starts; TT: the camera starts down the page
+SW = [(A[4], CREAM, 61), (TCOOL, GREY, 62), (A[7], DEEP, 63), (A[10], CREAM, 64)]
 def s1(t):          # the real phone in a hand, as a print on the page
-    c = camera(t, 0, 5.0, r0=-1.2, r1=.8); f = base(c); put(f, c, sheet(620, 380, DEEP, 71), 900, 250, 1, 14, -.6); put(f, c, sheet(560, 700, CREAM, 72), 190, 1010, 1, -8, -.35)
+    c = camera(t, 0, A[2], r0=-1.2, r1=.8); f = base(c); put(f, c, sheet(620, 380, DEEP, 71), 900, 250, 1, 14, -.6); put(f, c, sheet(560, 700, CREAM, 72), 190, 1010, 1, -8, -.35)
     put(f, c, HC.spr(t, 900), 540, 640, 1, -2.5, 0, land=t + .32); pin(f, c, 540, 398, t - .5); typed(f, c, 'HAND CAM. THE REAL PHONE.', 330, 912, t - .7, 28, -2.5)
     phrase(f, c, [W_('p1', range(0, 5)), W_('p1', range(5, 9)), [('iPhone', wt('p1', 9), True)]], 540, 1075, t, 60); return f
 def s2(t):          # the game, and the machines such games are built for, tied to it with string
-    c = camera(t, 5.0, 9.5, r0=1.0, r1=-.8, dx=-24); f = base(c); a = 5.0; put(f, c, disc(330), 640, 720, 1, 0, -.8); put(f, c, sheet(500, 300, GREY, 73), 120, 1120, 1, 9, -.5)
+    a = A[2]; c = camera(t, a, A[3], r0=1.0, r1=-.8, dx=-24); f = base(c); put(f, c, disc(330), 640, 720, 1, 0, -.8); put(f, c, sheet(500, 300, GREY, 73), 120, 1120, 1, 9, -.5)
     tt, tr = wt('p2', 5) - .1, wt('p2', 7) - .05; put(f, c, cutout('rack_2', 760), 800, 760, 1, 2, -.1, land=t - tr); put(f, c, cutout('tower_1', 640), 470, 860, 1, -3, 0, land=t - tt)
     put(f, c, G1.spr(t - a, 440), 290, 400, 1, -5, .2, land=t - a + .3); string(f, c, (290, 262), (470, 560), ease((t - tt - .35) / .4)); string(f, c, (290, 262), (800, 400), ease((t - tr - .35) / .4)); pin(f, c, 290, 262, t - a - .25); pin(f, c, 470, 560, t - tt - .7); pin(f, c, 800, 400, t - tr - .7)
     typed(f, c, 'BUILT FOR MACHINES LIKE THESE', 700, 1118, t - wt('p2', 8), 26, 2)
     phrase(f, c, [W_('p2', range(0, 5)), W_('p2', range(5, 11)), [('powerful', wt('p2', 11), True)], [('machines.', wt('p2', 12), False)]], 540, 1180, t, 52); return f
 OY = 1700.0
 def s3(t):          # the picture is crossed out; the camera drops down the page to the chip, and the pen goes round it
-    u = ease((t - 12.1) / .8); c = camera(t, 9.5, 15.9, r0=-.8, r1=1.0, z1=1.08); c['y0'] += OY * u; c['y'] += OY * u; f = base(c); n = wt('p3', 4)
+    u = ease((t - TT) / .8); c = camera(t, A[3], A[4], r0=-.8, r1=1.0, z1=1.08); c['y0'] += OY * u; c['y'] += OY * u; f = base(c); n = wt('p3', 4)
     if u < 1:
-        put(f, c, sheet(600, 420, DEEP, 74), 160, 300, 1, -12, -.6); put(f, c, G2.spr(t - 9.5, 880), 540, 650, 1, 2, 0, land=t - 9.5 + .3); pen(f, c, stroke((150, 390), (930, 905), 81), (t - n) / .16, 13); pen(f, c, stroke((930, 390), (150, 905), 82), (t - n - .2) / .16, 13)
+        put(f, c, sheet(600, 420, DEEP, 74), 160, 300, 1, -12, -.6); put(f, c, G2.spr(t - A[3], 880), 540, 650, 1, 2, 0, land=t - A[3] + .3); pen(f, c, stroke((150, 390), (930, 905), 81), (t - n) / .16, 13); pen(f, c, stroke((930, 390), (150, 905), 82), (t - n - .2) / .16, 13)
         phrase(f, c, [W_('p3', range(0, 4)), [('not', n, True)], W_('p3', range(5, 7))], 540, 1060, t, 60)
     if u > 0:
-        put(f, c, sheet(520, 640, CREAM, 75), 880, 360 + OY, 1, 10, -.5); put(f, c, cutout('chip_3', 600), 540, 640 + OY, 1, -8, 0, land=t - 12.55); pen(f, c, ring(540, 640 + OY, 350, 270, 83), (t - wt('p3', 11)) / .4, 11)
+        put(f, c, sheet(520, 640, CREAM, 75), 880, 360 + OY, 1, 10, -.5); put(f, c, cutout('chip_3', 600), 540, 640 + OY, 1, -8, 0, land=t - TT - .45); pen(f, c, ring(540, 640 + OY, 350, 270, 83), (t - wt('p3', 11)) / .4, 11)
         phrase(f, c, [W_('p3', range(7, 10)), [('how', wt('p3', 10), False), ('little', wt('p3', 11), True)], W_('p3', range(12, 15)), W_('p3', range(15, 18))], 540, 1030 + OY, t, 56)
     if 0 < u < 1: put(f, c, sheet(420, 300, GREY, 76), 170, 960 + OY * .5, 1.3, 20, 1.0, shadow=.25); put(f, c, sheet(380, 520, CREAM, 77), 930, 960 + OY * .62, 1.3, -14, 1.0, shadow=.25)
     return f
 def s4(t):          # a sheet lands, its lines type themselves, the number, and a red stamp
-    a = 15.9; c = camera(t, a, 20.9, r0=-.8, r1=1.0); f = base(c); put(f, c, sheet(560, 360, DEEP, 78), 940, 1480, 1, -10, -.5); put(f, c, sheet(880, 1090, CREAM, 79), 540, 820, 1, -1.5, 0, land=t - a + .1)
-    for i, s in enumerate(('TEST RECORD', 'LENGTH ........ 20 MINUTES', 'DEVICE ........ iPHONE')): typeline(f, c, s, 170, 360 + 58 * i, t - a - .45 - .42 * i, 32, rot=-1.5)
+    a = A[4]; c = camera(t, a, A[5], r0=-.8, r1=1.0); f = base(c); put(f, c, sheet(560, 360, DEEP, 78), 940, 1480, 1, -10, -.5); put(f, c, sheet(880, 1090, CREAM, 79), 540, 820, 1, -1.5, 0, land=t - a + .1)
+    for i, s in enumerate(('TEST RECORD', 'LENGTH ........ 20 MINUTES', 'DEVICE ........ iPHONE')): typeline(f, c, s, 170, 360 + 58 * i, t - a - .12 - .26 * i, 32, rot=-1.5, cps=40)
     phrase(f, c, [[('Around', wt('p4', 0), False)], [('120', wt('p4', 1), True)], W_('p4', range(5, 8))], 540, 585, t, 74, d=.1)
     for i, s in enumerate(NOTE): typeline(f, c, s, 168, 1120 + 36 * i, t - wt('p4', 2) - .12 * i, 21, (70, 72, 76), cps=90, rot=-1.5)
-    stamp(f, c, 'MEASURED', 700, 1010, t - we('p4', 7) - .12, -9); return f
+    stamp(f, c, 'MEASURED', 700, 1010, t - wt('p4', 7) - .12, -9); return f
 def s5(t):          # the chip, and a hundred cells on a sheet: the marker fills twenty-three
-    a = 20.9; c = camera(t, a, 25.9, r0=.8, r1=-1.0, dx=-20); f = base(c); put(f, c, disc(250), 300, 470, 1, 0, -.8); put(f, c, cutout('chip_3', 440), 320, 500, 1, -10, .1, land=t - a + .15)
-    sx, sy, sr = 650, 850, 3.0; put(f, c, chipmap(), sx, sy, 1, sr, 0, land=t - a - .25); C = mul(cam_m(c, 0), trs(sx, sy, 1, sr, 0, 0)); k = int(round(23 * c01((t - wt('p5', 2)) / .9)))
-    if t - a - .25 > .5:
+    a = A[5]; c = camera(t, a, A[6], r0=.8, r1=-1.0, dx=-20); f = base(c); put(f, c, disc(250), 300, 470, 1, 0, -.8); put(f, c, cutout('chip_3', 440), 320, 500, 1, -10, .1, land=t - a + .15)
+    sx, sy, sr = 650, 850, 3.0; put(f, c, chipmap(), sx, sy, 1, sr, 0, land=t - a - .05); C = mul(cam_m(c, 0), trs(sx, sy, 1, sr, 0, 0)); k = int(round(23 * c01((t - wt('p5', 2)) / .9)))
+    if t - a - .05 > .45:
         for i in range(k): m = marker(40, 38); gx, gy = i % 10, 9 - i // 10; blit(f, m.im, mul(C, trs(-240 + gx * 48 - 4, -240 + gy * 48 - 3)), .95)
-    string(f, c, (330, 560), (430, 640), ease((t - a - .9) / .35)); pin(f, c, 430, 640, t - a - 1.25); pen(f, c, ring(650, 1035, 300, 100, 84), (t - we('p5', 3) - .35) / .4, 9); typed(f, c, '23 OF 100', 860, 1168, t - wt('p5', 4), 28, 3)
+    string(f, c, (330, 560), (430, 640), ease((t - a - .45) / .3)); pin(f, c, 430, 640, t - a - .72); pen(f, c, ring(650, 1035, 300, 100, 84), (t - we('p5', 3) - .35) / .4, 9); typed(f, c, '23 OF 100', 860, 1168, t - wt('p5', 4), 28, 3)
     phrase(f, c, [W_('p5', range(0, 2)), [('a quarter', wt('p5', 2), True)], W_('p5', range(4, 8))], 540, 1215, t, 56); return f
 def s6(t):          # twenty minutes on the stopwatch; on "cooler" the page turns dark and cool
-    a = 25.9; c = camera(t, a, 30.7, r0=-1.0, r1=.8)
+    a = A[6]; c = camera(t, a, A[7], r0=-1.0, r1=.8)
     if t < TCOOL:
         f = base(c); put(f, c, sheet(520, 700, CREAM, 85), 900, 420, 1, 9, -.5); put(f, c, cutout('stopwatch_0', 640), 540, 610, 1, -6, 0, land=t - a + .15); pen(f, c, ring(690, 742, 62, 52, 86), (t - wt('p6', 2) - .1) / .4, 9)
         phrase(f, c, [W_('p6', range(0, 2)), [('twenty', wt('p6', 2), True)], [('minutes,', wt('p6', 3), False)]], 540, 1060, t, 60)
@@ -228,7 +239,7 @@ def s6(t):          # twenty minutes on the stopwatch; on "cooler" the page turn
         phrase(f, c, [W_('p6', range(4, 6)), [('cooler', wt('p6', 6), True)], W_('p6', range(7, 11))], 540, 1020, t, 60, col=CREAM)
     return f
 def s7(t):          # the files go up red strings into a paper cloud, stamped PRIVATE
-    a = 30.7; c = camera(t, a, 36.9, r0=.8, r1=-.9, z1=1.08); f = base(c); put(f, c, sheet(600, 380, DEEP, 87), 140, 250, 1, -14, -.6); put(f, c, HC.spr(t - a + 5, 540), 540, 940, 1, 2, 0, land=t - a + .1); ts = wt('p7', 2)
+    a = A[7]; c = camera(t, a, A[8], r0=.8, r1=-.9, z1=1.08); f = base(c); put(f, c, sheet(600, 380, DEEP, 87), 140, 250, 1, -14, -.6); put(f, c, HC.spr(t - a + 5, 540), 540, 940, 1, 2, 0, land=t - a + .1); ts = wt('p7', 2)
     for j, (x0, x1) in enumerate(((400, 430), (680, 650))): string(f, c, (x0, 800), (x1, 520), ease((t - ts - .1 * j) / .45), 18); pin(f, c, x0, 800, t - ts - .5)
     for i in range(6):
         v = (t - wt('p7', 5) - .22 * i) / .9
@@ -238,27 +249,27 @@ def s7(t):          # the files go up red strings into a paper cloud, stamped PR
     else: phrase(f, c, [W_('p7', range(13, 15)), W_('p7', range(15, 18))], 540, 1200, t, 64)
     return f
 def s8(t):          # the one game hangs by a string; the string is cut and it drops off the page
-    a = 36.9; c = camera(t, a, 40.6, r0=-1.0, r1=1.0); f = base(c); put(f, c, sheet(560, 700, CREAM, 88), 900, 1000, 1, 12, -.5); k = wt('p8', 5) + .1; tau = max(0.0, t - k); th = .55 * math.exp(-3 * tau) * math.sin(9 * tau) if tau else 0
+    a = A[8]; c = camera(t, a, A[9], r0=-1.0, r1=1.0); f = base(c); put(f, c, sheet(560, 700, CREAM, 88), 900, 1000, 1, 12, -.5); k = wt('p8', 5) + .1; tau = max(0.0, t - k); th = .55 * math.exp(-3 * tau) * math.sin(9 * tau) if tau else 0
     phrase(f, c, [W_('p8', range(0, 2)), [('never', wt('p8', 2), True)], W_('p8', range(3, 7))], 540, 1130, t, 60)
     string(f, c, (540, 300), (540 + 245 * math.sin(th), 300 + 245 * math.cos(th)), 1, 4); put(f, c, G1.spr(t - a + 4, 820), 540 - 40 * tau, 760 + 2600 * tau * tau, 1, -3 - 38 * tau, .1, land=t - a + .3, lift=1.5 + 2 * min(tau, 1)); pin(f, c, 540, 300, t - a + .1); return f
 def s9(t):          # the phone, and a wide torn red strip across it with the words
-    a = 40.6; c = camera(t, a, 44.7, r0=.6, r1=-.8, z1=1.12); f = base(c, True); put(f, c, HC.spr(t - a + 13, 940), 540, 660, 1, -1.5, 0, land=t - a + .2); u = ease((t - a - .08) / .45); sx = -900 + 1440 * u
+    a = A[9]; c = camera(t, a, A[10], r0=.6, r1=-.8, z1=1.12); f = base(c, True); put(f, c, HC.spr(t - a + 13, 940), 540, 660, 1, -1.5, 0, land=t - a + .2); u = ease((t - a - .08) / .45); sx = -900 + 1440 * u
     put(f, c, sheet(1400, 430, DEEP, 89, 'tb'), sx, 1090, 1, -1.5, .5, lift=1.4); phrase(f, c, [W_('p9', range(0, 4)), W_('p9', range(4, 8)), [('can', wt('p9', 8), False), ('become', wt('p9', 9), True)]], sx, 948, t, 54, d=.5, col=CREAM, gap=1.08); return f
 def s10(t):          # a note to the people it is for
-    a = 44.7; c = camera(t, a, 48.6, r0=-.8, r1=.9); f = base(c); put(f, c, disc(260), 930, 300, 1, 0, -.8); put(f, c, sheet(860, 470, CREAM, 91), 540, 600, 1, 1.5, 0, land=t - a + .12); typeline(f, c, 'TO:', 170, 440, t - a - .2, 34, rot=1.5)
+    a = A[10]; c = camera(t, a, A[11], r0=-.8, r1=.9); f = base(c); put(f, c, disc(260), 930, 300, 1, 0, -.8); put(f, c, sheet(860, 470, CREAM, 91), 540, 600, 1, 1.5, 0, land=t - a + .12); typeline(f, c, 'TO:', 170, 440, t - a - .2, 34, rot=1.5)
     phrase(f, c, [W_('p10', range(0, 4)), W_('p10', range(4, 7))], 540, 500, t, 58, d=.1); phrase(f, c, [W_('p10', range(7, 10)), [('yours.', wt('p10', 10), True)]], 540, 960, t, 70); return f
 def s11(t):          # the two videos, pinned up, a string between them
-    a = 48.6; c = camera(t, a, DUR, r0=.8, r1=-.8, z1=1.07); f = base(c); put(f, c, sheet(600, 400, DEEP, 93), 990, 1690, 1, -12, -.6); t1, t2 = wt('end', 1) - .15, wt('end', 5) - .15
+    a = A[11]; c = camera(t, a, DUR, r0=.8, r1=-.8, z1=1.07); f = base(c); put(f, c, sheet(600, 400, DEEP, 93), 990, 1690, 1, -12, -.6); t1, t2 = A[11] - .25, wt('end', 5) - .15          # the first video is already landing at the cut
     put(f, c, thumb('/mnt/user-data/outputs/video/Thumbnail main.jpg', 780), 520, 440, 1, -2.5, 0, land=t - t1); put(f, c, thumb('/mnt/user-data/outputs/video/Thumbnail hand-cam.jpg', 780), 560, 920, 1, 2, .1, land=t - t2)
     string(f, c, (880, 235), (920, 715), ease((t - t2 - .5) / .4), 30); pin(f, c, 880, 235, t - t1 - .45); pin(f, c, 920, 715, t - t2 - .45); typed(f, c, 'FULL VIDEO', 270, 672, t - t1 - .5, 28, -2.5); typed(f, c, 'HAND CAM', 800, 1152, t - t2 - .5, 28, 2)
     phrase(f, c, [W_('end', range(7, 10)), [('my channel', wt('end', 10), True)]], 540, 1260, t, 56); return f
-SC = [(0, s1), (5.0, s2), (9.5, s3), (15.9, s4), (20.9, s5), (25.9, s6), (30.7, s7), (36.9, s8), (40.6, s9), (44.7, s10), (48.6, s11)]
+SC = [(A[i + 1], f_) for i, f_ in enumerate((s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11))]
 def picture(t):
     t = max(0.0, t); f = [s for a, s in SC if t >= a][-1](t)
     for tc, col, seed in SW: sweep(f, t, tc, col, seed)
     return finish(f)
 # where things move fast: those frames are drawn at six moments and averaged (real motion blur)
-ACT = [(0, .3), (4.95, 5.3), (6.3, 6.65), (6.95, 7.3), (9.45, 9.8), (12.05, 12.95), (15.6, 16.5), (20.8, 21.6), (25.8, 26.25), (27.6, 28.4), (30.4, 31.4), (36.85, 37.25), (38.6, 39.6), (40.5, 41.2), (44.4, 45.1), (48.7, 49.15), (49.6, 50.05)]
+ACT = [(0, .3)] + [(A[k] - .08, A[k] + .4) for k in (2, 3, 5, 6, 8, 9, 11)] + [(tc - .32, tc + .5) for tc, _, _ in SW] + [(wt('p2', 5) - .1, wt('p2', 5) + .3), (wt('p2', 7) - .05, wt('p2', 7) + .35), (TT, TT + 1.0), (A[5] + .05, A[5] + .5), (wt('p8', 5) + .1, wt('p8', 5) + 1.2), (wt('end', 5) - .15, wt('end', 5) + .3)]
 def frame(n):
     t = n / FPS
     if any(a <= t <= b for a, b in ACT): return np.mean([picture(t + (i - 2.5) / 6 / FPS * .8).astype(np.float32) for i in range(6)], 0).astype(np.uint8)
@@ -268,15 +279,18 @@ SR = 48000; SFD = ['/home/claude/w/sfx/', '/home/claude/w/shorts/sfx2/']
 def rd(p, af=None): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p] + (['-af', af] if af else []) + ['-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32).astype(np.float64)
 def find(n): c = [x for d in SFD for x in glob.glob(d + '*' + n + '*')]; assert c, n; return sorted(c, key=len)[0]
 def sound():
-    v = rd('/home/claude/w/shorts3/out5/voice_raw.wav', 'highpass=f=75,acompressor=threshold=-22dB:ratio=2.2:attack=6:release=140:makeup=1.5'); n = int(SR * DUR) + 1; v = np.pad(v, (0, max(0, n - len(v))))[:n]; vr = np.sqrt((v[np.abs(v) > .02] ** 2).mean()); F = np.zeros(n); L = []
+    v0 = rd('/home/claude/w/shorts3/out5/voice_raw.wav'); n = int(SR * DUR) + 1; v = np.zeros(n)
+    for c0, c1, sh in MOVE: a_, b_ = int(c0 * SR), int(c1 * SR) + 1; x = v0[a_:b_]; i_ = int(round((c0 + sh) * SR)); v[i_:i_ + len(x)] += x          # each piece of speech, moved as it is
+    with wave.open(OUT + '/voice.wav', 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(v, -1, 1) * 32767).astype('<i2').tobytes())
+    v = rd(OUT + '/voice.wav', 'highpass=f=75,acompressor=threshold=-22dB:ratio=2.2:attack=6:release=140:makeup=1.5'); v = np.pad(v, (0, max(0, n - len(v))))[:n]; vr = np.sqrt((v[np.abs(v) > .02] ** 2).mean()); F = np.zeros(n); L = []
     def put_(t, name, db, af=None):
         x = rd(find(name), af); x = x / (np.abs(x).max() + 1e-9); r = np.sqrt((x[np.abs(x) > .05] ** 2).mean()); g = min(vr * 10 ** (db / 20) / r, np.abs(v).max() * 10 ** (-10 / 20)); i = int(max(0, t) * SR); x = x[:max(0, n - i)] * g; F[i:i + len(x)] += x; L.append((round(t, 2), name, db))
-    tt, tr, t1, t2, ts = wt('p2', 5) - .1, wt('p2', 7) - .05, wt('end', 1) - .15, wt('end', 5) - .15, wt('p7', 2)
-    for i, t in enumerate((0.0, 5.0, tt, tr, 9.5, 12.55, 20.75, 21.15, 25.75, 30.8, 31.0, 36.7, 40.5, 40.68, t1, t2)): put_(t, 'sfx--paper_02' if i % 2 == 0 else 'sfx--paper_01', -17)                      # a print, a cut-out or a sheet lands
+    tt, tr, t1, t2, ts = wt('p2', 5) - .1, wt('p2', 7) - .05, A[11] - .25, wt('end', 5) - .15, wt('p7', 2)
+    for i, t in enumerate((0.0, A[2], tt, tr, A[3], TT + .45, A[5] - .15, A[5] + .05, A[6] - .15, A[7] + .1, A[7] + .3, A[8] - .2, A[9] - .1, A[9] + .08, t1, t2)): put_(t, 'sfx--paper_02' if i % 2 == 0 else 'sfx--paper_01', -17)                      # a print, a cut-out or a sheet lands
     for tc, _, _ in SW: put_(tc - .28, 'sfx--paper_04', -13)                                                                                                                                      # a torn sheet crosses
-    for t in (.5, 5.25, tt + .7, tr + .7, 22.15, ts + .5, ts + .6, 37.0, t1 + .45, t2 + .45): put_(t, 'sfx--plop_01', -16)                                                                       # a pin
+    for t in (.5, A[2] + .25, tt + .7, tr + .7, A[5] + .72, ts + .5, ts + .6, A[8] + .1, t1 + .45, t2 + .45): put_(t, 'sfx--plop_01', -16)                                                                       # a pin
     for t in (wt('p3', 4), wt('p3', 4) + .2, wt('p3', 11), we('p5', 3) + .35, wt('p6', 2) + .1): put_(t, 'sfx100v2_air_03', -18, 'lowpass=f=5000')                                               # the red pen
-    for t in (we('p4', 7) + .12, wt('p7', 10) + .2): put_(t, 'sfx--hit_04', -11)                                                                                                                 # the stamp
+    for t in (wt('p4', 7) + .12, wt('p7', 10) + .2): put_(t, 'sfx--hit_04', -11)                                                                                                                 # the stamp
     for l, i in (('p1', 9), ('p2', 11), ('p3', 4), ('p3', 11), ('p4', 1), ('p5', 2), ('p6', 2), ('p6', 6), ('p7', 10), ('p8', 2), ('p9', 9), ('p10', 10), ('end', 10)): put_(wt(l, i) + .05, 'rollover6', -16)          # one low hit for the big word
     put_(wt('p8', 5) + .1, 'sfx--switch_02', -13)                                                                                                                                                 # the string is cut
     m = np.clip(v + F, -1, 1); st = np.stack([m, m], 1)
