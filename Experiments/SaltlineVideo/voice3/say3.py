@@ -3,13 +3,13 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['p1', "The game on this screen is running on an iPhone."], ['p2', "Games that look like this are normally built for far more powerful machines."],
-     ['p3', "But the picture is not the story. The story is how little the phone needed to draw it."],
-     ['p4', "Around one hundred and twenty frames per second."], ['p5', "Less than a quarter of its graphics power."],
-     ['p6', "And after twenty minutes, a phone cooler than when it started."],
-     ['p7', "The game's files are designed to live in your own private cloud space, rather than fill your phone."],
-     ['p8', "This was never about a single game."], ['p9', "It is about what gaming on a phone can become."],
-     ['p10', "To everyone who plays on their phone: this one is yours."], ['end', "The full video and the hand cam are both on my channel."]]          # 1 Jan, 17:45: Andrew: the chatty lines were "not professional". These are in the register of the film's narration, which he approved: formal, calm, short.
+L = [['a1', "What if I told you that you can now play a game like this on your iPhone?"], ['a2', "Games like this usually need a much bigger, more powerful machine."],
+     ['a3', "Now, you don't need one."], ['a4', "Sounds fake? I'd think so too. But it's real."], ['a5', "This is the actual phone, filmed by hand. Tested. And measured."],
+     ['a6', "You get groundbreaking graphics."], ['a7', "You get smooth play, from the very first second."],
+     ['a8', "And your phone isn't even working hard. In our test, it used less than twenty-five percent of its graphics power."],
+     ['a9', "So you can play for hours, and your phone doesn't heat up."],
+     ['a10', "It doesn't fill up your phone, either. The game's files are designed to stay in your own private cloud space."],
+     ['a11', "This was made for everyone who ever wished their phone could play games like this."], ['a12', "The full video and the hand cam are both on my channel."]]          # 2 Jan, 11:30: the new paper Short. Andrew shaped these on a call: what the viewer gets, plain enough for a ten-year-old, warm, not childish, not rude. Spoken after a 4-second gameplay opening.
 if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
@@ -29,7 +29,7 @@ if mode == 'kokoro':
 elif mode == 'cb':
     import torch; from chatterbox.tts import ChatterboxTTS
     m = ChatterboxTTS.from_pretrained(device='cpu'); s = int(sys.argv[3])
-    for tag, ex, cfg in (('n', .5, .5), ('m', .65, .45)):          # the usual calm reading, and one a little warmer (the excited ones were wrong)
+    for tag, ex, cfg in (('n', .5, .5), ('e', .72, .4)):          # the usual reading, and a livelier one (2 Jan: Andrew wants a bold, confident voice that sounds excited where the words are)
         for i, t in L: torch.manual_seed(s * 137 + 11); keep(f'cb_def{tag}{s}', i, m.generate(t, exaggeration=ex, cfg_weight=cfg, temperature=.7).numpy(), m.sr)
 elif mode == 'orph':
     from orpheus_cpp import OrpheusCpp
