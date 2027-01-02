@@ -1,35 +1,26 @@
 {
- "g5090": [
-  "GeForce RTX 5090"
+ "pc1": [
+  "gaming PC"
+ ],
+ "pc2": [
+  "gaming computer"
+ ],
+ "pc3": [
+  "water cooled computer",
+  "custom PC build"
+ ],
+ "pc4": [
+  "computer case glass side panel",
+  "desktop computer RGB"
  ],
  "g4090": [
-  "GeForce RTX 4090"
+  "RTX 4090"
  ],
- "g3090": [
-  "GeForce RTX 3090"
+ "g5090": [
+  "RTX 5090"
  ],
- "gtop": [
-  "Radeon RX 7900 XTX",
-  "graphics card three fans"
- ],
- "gpc": [
-  "gaming PC tower",
-  "gaming computer case RGB"
- ],
- "gpc2": [
-  "gaming computer tempered glass",
-  "custom built desktop computer"
- ],
- "gsrv": [
-  "GPU server",
-  "Nvidia DGX"
- ],
- "grig": [
-  "GPU mining rig",
-  "graphics cards mining"
- ],
- "dc": [
-  "data center server racks",
-  "server room racks"
+ "g4080": [
+  "RTX 4080",
+  "RTX 5080"
  ]
 }
