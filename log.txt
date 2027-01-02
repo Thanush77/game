@@ -1,0 +1,182 @@
+said kk_onyx d1 3.13
+said kk_onyx d2 7.54
+said kk_onyx d3 11.25
+said kk_onyx d3a 5.12
+said kk_onyx d3b 6.28
+said kk_onyx d4 1.97
+said kk_onyx d5 5.05
+said kk_onyx d6 4.81
+said kk_onyx d7 2.63
+said kk_onyx d8 8.28
+said kk_onyx d9 3.76
+said kk_onyx d10 5.75
+said kk_onyx d11 5.31
+said kk_onyx d12 2.93
+said kk_onyx d13 1.68
+said kk_onyx d14 2.8
+said kk_onyxf c1 9.28
+said kk_onyxf c1a 4.4
+said kk_onyxf c1b 4.98
+said kk_onyxf c2 5.54
+said kk_onyxf c3 2.73
+said kk_onyxf c4 4.39
+said kk_onyxf c5 2.19
+said kk_onyxf c6 2.02
+said kk_onyxf c7 2.25
+said kk_onyxf c8 3.38
+said kk_onyxf c9 2.61
+said kk_onyxf c10 5.29
+said kk_onyxf c11 3.29
+said kk_onyxf c12 3.3
+said kk_onyxf c13 1.67
+said kk_onyxf c14 3.53
+said kk_onyxf d1 3.03
+said kk_onyxf d2 7.26
+said kk_onyxf d3 10.64
+said kk_onyxf d3a 4.9
+said kk_onyxf d3b 6.02
+said kk_onyxf d4 1.95
+said kk_onyxf d5 4.74
+said kk_onyxf d6 4.59
+said kk_onyxf d7 2.5
+said kk_onyxf d8 7.75
+said kk_onyxf d9 3.62
+said kk_onyxf d10 5.38
+said kk_onyxf d11 5.08
+said kk_onyxf d12 2.87
+said kk_onyxf d13 1.59
+said kk_onyxf d14 2.79
+said kk_onyxg c1 9.06
+said kk_onyxg c1a 4.27
+said kk_onyxg c1b 4.7
+said kk_onyxg c2 5.3
+said kk_onyxg c3 2.65
+said kk_onyxg c4 4.28
+said kk_onyxg c5 2.1
+said kk_onyxg c6 1.93
+said kk_onyxg c7 2.19
+said kk_onyxg c8 3.21
+said kk_onyxg c9 2.56
+said kk_onyxg c10 4.88
+said kk_onyxg c11 3.19
+said kk_onyxg c12 3.13
+said kk_onyxg c13 1.58
+said kk_onyxg c14 3.44
+said kk_onyxg d1 3.0
+said kk_onyxg d2 6.9
+said kk_onyxg d3 10.33
+said kk_onyxg d3a 4.68
+said kk_onyxg d3b 5.7
+said kk_onyxg d4 1.88
+said kk_onyxg d5 4.51
+said kk_onyxg d6 4.44
+said kk_onyxg d7 2.45
+said kk_onyxg d8 7.41
+said kk_onyxg d9 3.51
+said kk_onyxg d10 5.24
+said kk_onyxg d11 4.89
+said kk_onyxg d12 2.78
+said kk_onyxg d13 1.52
+said kk_onyxg d14 2.63
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  3%|▎         | 11.5M/392M [00:00<00:03, 120MB/s]  9%|▉         | 34.6M/392M [00:00<00:02, 127MB/s] 12%|█▏        | 46.8M/392M [00:00<00:02, 124MB/s] 23%|██▎       | 91.0M/392M [00:00<00:01, 237MB/s] 30%|███       | 119M/392M [00:00<00:01, 255MB/s]  
+kk_onyx-c1.flac 9.652 4.281 | What if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming?
+kk_onyx-c10.flac 5.498 4.328 | because we design the game's files to live in your own private cloud space, instead of filling up your phone.
+kk_onyx-c11.flac 3.505 4.335 | We made this to remove the biggest problems that mobile players face.
+kk_onyx-c12.flac 3.494 3.865 | It is for everyone who ever wished their phone could play games like this.
+kk_onyx-c13.flac 1.729 4.334 | And this is only the beginning.
+kk_onyx-c14.flac 3.689 4.249 | The full video and the hand cam are both waiting for you on my channel.
+kk_onyx-c1a.flac 4.669 4.187 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_onyx-c1b.flac 5.185 4.387 | With no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming.
+kk_onyx-c2.flac 5.79 4.344 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_onyx-c3.flac 2.88 4.343 | Sounds fake, right? So what if I told you that it's real?
+kk_onyx-c4.flac 4.618 4.353 | This is me playing the actual game, running fully locally on an iPhone as you can see.
+kk_onyx-c5.flac 2.267 4.294 | It has already been tested and measured.
+kk_onyx-c6.flac 2.124 4.371 | It is built entirely for mobile.
+kk_onyx-c7.flac 2.333 4.277 | And what if I told you that it gets even better?
+kk_onyx-c8.flac 3.588 4.349 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_onyx-c9.flac 2.765 4.347 | and you no longer have to worry about storage. Why?
+kk_onyx-d1.flac 3.128 4.346 | I always wanted to play games like this, but I never could.
+kk_onyx-d10.flac 5.754 4.304 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_onyx-d11.flac 5.306 4.322 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_onyx-d12.flac 2.93 4.264 | We built this to clear the way for every mobile player.
+kk_onyx-d13.flac 1.678 4.379 | and there is much more to see.
+kk_onyx-d14.flac 2.797 4.249 | The full video and the hand cam are on my channel.
+kk_onyx-d2.flac 7.543 4.367 | These games demanded bigger, more powerful machines than I could ever own, and on a phone they meant heat, waiting, and storage that was always full.
+kk_onyx-d3.flac 11.252 4.283 | And now, what if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally?
+kk_onyx-d3a.flac 5.121 4.119 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_onyx-d3b.flac 6.281 4.381 | With no bigger system, no rented GPUs, no hardware running somewhere else and no cloud streaming fully locally.
+kk_onyx-d4.flac 1.965 4.361 | You do not have to take my word for it.
+kk_onyx-d5.flac 5.048 4.376 | What you are watching is a real handcam recording of the game, running entirely on an iPhone.
+kk_onyx-d6.flac 4.808 4.347 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_onyx-d7.flac 2.627 4.396 | and it does not merely run, it runs beautifully.
+kk_onyx-d8.flac 8.278 4.357 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_onyx-d9.flac 3.76 4.31 | Even storage, the oldest worry in mobile gaming, is taken care of.
+kk_onyxf-c1.flac 9.284 4.238 | What if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming?
+kk_onyxf-c10.flac 5.287 4.285 | because we designed the game's files to live in your own private cloud space instead of filling up your phone.
+kk_onyxf-c11.flac 3.291 4.318 | We made this to remove the biggest problems that mobile players face.
+kk_onyxf-c12.flac 3.298 3.888 | It is for everyone who ever wished their phone could play games like this.
+kk_onyxf-c13.flac 1.675 4.332 | And this is only the beginning.
+kk_onyxf-c14.flac 3.535 4.246 | The full video and the hand cam are both waiting for you on my channel.
+kk_onyxf-c1a.flac 4.405 4.148 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_onyxf-c1b.flac 4.979 4.362 | With no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming.
+kk_onyxf-c2.flac 5.538 4.327 | and that it runs fully locally on your mobile devices smoothly, without heating up, even after hours of play.
+kk_onyxf-c3.flac 2.733 4.325 | Sounds fake, right, so what if I told you that it's real?
+kk_onyxf-c4.flac 4.395 4.309 | This is me playing the actual game, running fully locally on an iPhone as you can see.
+kk_onyxf-c5.flac 2.186 4.361 | It has already been tested and measured.
+kk_onyxf-c6.flac 2.018 4.356 | It is built entirely for mobile.
+kk_onyxf-c7.flac 2.252 4.276 | And what if I told you that it gets even better?
+kk_onyxf-c8.flac 3.38 4.294 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_onyxf-c9.flac 2.612 4.284 | and you no longer have to worry about storage. Why?
+kk_onyxf-d1.flac 3.028 4.312 | I always wanted to play games like this, but I never could.
+kk_onyxf-d10.flac 5.384 4.308 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_onyxf-d11.flac 5.078 4.281 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_onyxf-d12.flac 2.873 4.263 | We built this to clear the way for every mobile player.
+kk_onyxf-d13.flac 1.591 4.356 | and there is much more to see.
+kk_onyxf-d14.flac 2.787 4.208 | The full video and the hand cam are on my channel.
+kk_onyxf-d2.flac 7.261 4.347 | These games demanded bigger, more powerful machines than I could ever own, and on a phone they meant heat, waiting, and storage that was always full.
+kk_onyxf-d3.flac 10.637 4.239 | And now, what if I told you that you could play a game like this on any iOS or Android devices with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally?
+kk_onyxf-d3a.flac 4.9 4.145 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_onyxf-d3b.flac 6.021 4.358 | With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_onyxf-d4.flac 1.947 4.355 | You do not have to take my word for it.
+kk_onyxf-d5.flac 4.735 4.361 | What you are watching is a real handcam recording of the game, running entirely on an iPhone.
+kk_onyxf-d6.flac 4.592 4.352 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_onyxf-d7.flac 2.496 4.391 | and it does not merely run, it runs beautifully.
+kk_onyxf-d8.flac 7.753 4.345 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_onyxf-d9.flac 3.619 4.333 | Even storage, the oldest worry in mobile gaming, is taken care of.
+kk_onyxg-c1.flac 9.058 4.23 | What if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming?
+kk_onyxg-c10.flac 4.879 4.296 | because we designed the game's files to live in your own private cloud space instead of filling up your phone.
+kk_onyxg-c11.flac 3.191 4.296 | We made this to remove the biggest problems that mobile players face.
+kk_onyxg-c12.flac 3.13 3.883 | It is for everyone who ever wished their phone could play games like this.
+kk_onyxg-c13.flac 1.583 4.31 | And this is only the beginning.
+kk_onyxg-c14.flac 3.437 4.215 | The full video and the hand cam are both waiting for you on my channel.
+kk_onyxg-c1a.flac 4.269 4.011 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_onyxg-c1b.flac 4.705 4.35 | with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming.
+kk_onyxg-c2.flac 5.296 4.316 | and that it runs fully locally on your mobile devices smoothly without heating up even after hours of play.
+kk_onyxg-c3.flac 2.648 4.301 | Sounds fake, right, so what if I told you that it's real?
+kk_onyxg-c4.flac 4.285 4.297 | This is me playing the actual game, running fully locally on an iPhone as you can see.
+kk_onyxg-c5.flac 2.097 4.328 | It has already been tested and measured.
+kk_onyxg-c6.flac 1.927 4.344 | It is built entirely for mobile.
+kk_onyxg-c7.flac 2.185 4.268 | And what if I told you that it gets even better?
+kk_onyxg-c8.flac 3.212 4.295 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_onyxg-c9.flac 2.558 4.304 | and you no longer have to worry about storage. Why?
+kk_onyxg-d1.flac 3.002 4.315 | I always wanted to play games like this, but I never could.
+kk_onyxg-d10.flac 5.237 4.297 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_onyxg-d11.flac 4.888 4.291 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_onyxg-d12.flac 2.783 4.274 | We built this to clear the way for every mobile player.
+kk_onyxg-d13.flac 1.522 4.34 | and there is much more to see.
+kk_onyxg-d14.flac 2.633 4.155 | The full video and the hand cam are on my channel.
+kk_onyxg-d2.flac 6.9 4.343 | These games demanded bigger, more powerful machines than I could ever own, and on a phone they meant heat, waiting, and storage that was always full.
+kk_onyxg-d3.flac 10.331 4.233 | And now, what if I told you that you could play a game like this on any iOS or Android devices with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally?
+kk_onyxg-d3a.flac 4.678 4.127 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_onyxg-d3b.flac 5.703 4.321 | With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_onyxg-d4.flac 1.878 4.312 | You do not have to take my word for it.
+kk_onyxg-d5.flac 4.511 4.332 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+kk_onyxg-d6.flac 4.436 4.324 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_onyxg-d7.flac 2.453 4.373 | and it does not merely run, it runs beautifully.
+kk_onyxg-d8.flac 7.41 4.337 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_onyxg-d9.flac 3.511 4.312 | Even storage, the oldest worry in mobile gaming, is taken care of.
