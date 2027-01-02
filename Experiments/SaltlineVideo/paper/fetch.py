@@ -3,7 +3,7 @@
 import json, os, re, sys, html, io, urllib.request, urllib.parse
 from PIL import Image
 UA = {'User-Agent': 'SaltlineVideo/1.0 (https://github.com/Thanush77/game; photo credits kept) python-urllib'}; API = 'https://commons.wikimedia.org/w/api.php?'
-WANT = json.load(open(sys.argv[1])); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); K = 4
+WANT = json.load(open(sys.argv[1])); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); K = 5
 OK = re.compile(r'^(cc0|public domain|pd\b|cc by(-sa)? [0-9.]+)', re.I)
 def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90).read()
 def info(**q): j = json.loads(get(API + urllib.parse.urlencode(dict(action='query', format='json', prop='imageinfo', iiprop='url|size|mime|extmetadata', iiurlwidth=2200, **q)))); return list(j.get('query', {}).get('pages', {}).values())

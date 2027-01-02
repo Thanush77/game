@@ -1,8 +1,35 @@
-{"stopwatch": ["File:Stopwatch, 1810201155, ako.jpg", "vintage stopwatch"],
- "tower": ["File:ATX computer case - left - 2018-05-18.jpg", "desktop computer tower case", "gaming computer tower"],
- "rack": ["server rack data center", "supercomputer"],
- "gpu": ["graphics card", "video card computer"],
- "chip": ["microprocessor chip macro", "integrated circuit chip"],
- "padlock": ["padlock", "brass padlock"],
- "cloud": ["cumulus cloud blue sky", "cumulus humilis"],
- "phone": ["smartphone front black screen", "hand holding smartphone", "iPhone front"]}
+{
+ "g5090": [
+  "GeForce RTX 5090"
+ ],
+ "g4090": [
+  "GeForce RTX 4090"
+ ],
+ "g3090": [
+  "GeForce RTX 3090"
+ ],
+ "gtop": [
+  "Radeon RX 7900 XTX",
+  "graphics card three fans"
+ ],
+ "gpc": [
+  "gaming PC tower",
+  "gaming computer case RGB"
+ ],
+ "gpc2": [
+  "gaming computer tempered glass",
+  "custom built desktop computer"
+ ],
+ "gsrv": [
+  "GPU server",
+  "Nvidia DGX"
+ ],
+ "grig": [
+  "GPU mining rig",
+  "graphics cards mining"
+ ],
+ "dc": [
+  "data center server racks",
+  "server room racks"
+ ]
+}
