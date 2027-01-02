@@ -1,0 +1,23 @@
+[0;93m2027-01-02 09:34:48.020009323 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because
+Downloading data from 'https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx' to file '/home/runner/.rembg/models/isnet-general-use/isnet-general-use.onnx'.
+pc1_0 CC BY-SA 2.0 | File:Gaming PC-Setup - Astaroth- The Completed System.jpg
+pc1_1 CC BY 4.0 | File:Das Innenleben eines Gaming-PCs aus 2021 20211126 HOF08245 RAW-Export 20220714004137.png
+pc1_2 CC BY 4.0 | File:Das Innenleben eines Gaming-PCs aus 2021 20211126 HOF08246 RAW-Export 20220714004138.png
+pc1_3 CC BY 4.0 | File:Das Innenleben eines Gaming-PCs aus 2021 20211126 HOF08240 RAW-Export 20220714004132.png
+pc1_4 CC BY 4.0 | File:Das Innenleben eines Gaming-PCs aus 2021 20211126 HOF08249 RAW-Export 20220714004140.png
+pc2_0 CC BY 2.0 | File:Gaming computers (1).jpg
+pc2_1 CC BY 2.0 | File:Gaming computer with bat decals.jpg
+pc2_2 CC BY 4.0 | File:Das Innenleben eines Gaming-PCs aus 2021 20211126 HOF08248 RAW-Export 20220714004139.png
+pc2_3 CC BY 4.0 | File:Das Innenleben eines Gaming-PCs aus 2021 20211126 HOF08241 RAW-Export 20220714004133.png
+pc2_4 CC BY-SA 2.0 | File:Astaroth- Build in Progress.jpg
+pc3_0 CC BY-SA 2.0 | File:Water Cooled PC.jpg
+pc3_1 CC BY-SA 2.0 | File:Sunon dust proof and water proof cooling fan 20140606.jpg
+pc3_2 CC BY-SA 4.0 | File:Water cooling setup.jpg
+pc3_3 CC BY-SA 4.0 | File:Refrigeración líquida en un computador.jpg
+pc3_4 CC BY 2.0 | File:Keeping it Cool (8762280823).jpg
+g5090_0 CC BY 4.0 | File:Palit GeForce RTX 5090 Gamerock 20250530 HOF4166 RAW-Export.png
+g5090_1 CC BY 4.0 | File:Palit GeForce RTX 5090 Gamerock 20250530 HOF3873 RAW-Export cens.png
+g5090_2 CC BY 3.0 | File:RTX 50系显卡来了！NV有哪些干货？ (2160p 60fps VP9-128kbit AAC)-00.00.12.703.png
+g5090_3 CC BY 4.0 | File:Palit GeForce RTX 5090 Gamerock 20250530 HOF3884-HDR RAW-Export.png
+g5090_4 CC BY 4.0 | File:Palit GeForce RTX 5090 Gamerock 20250530 HOF3926-HDR RAW-Export.png
+  0%|                                               | 0.00/179M [00:00<?, ?B/s]  3%|▉                                     | 4.54M/179M [00:00<00:03, 45.4MB/s] 10%|███▊                                  | 17.9M/179M [00:00<00:01, 97.5MB/s]
