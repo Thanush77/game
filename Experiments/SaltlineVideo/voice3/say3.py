@@ -3,13 +3,19 @@
 # say3.py kokoro OUT | cb OUT SEED | orph OUT | hear OUT (-> takes.json: what Whisper heard, word times, and UTMOS, a model's guess at how natural it sounds, 1 to 5)
 import sys, json, os, numpy as np, soundfile as sf
 mode, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
-L = [['a1', "What if I told you that you can now play a game like this on your iPhone?"], ['a2', "Games like this usually need a much bigger, more powerful machine."],
-     ['a3', "Now, you don't need one."], ['a4', "Sounds fake? It's real."], ['a5', "This is the actual phone, filmed by hand. Tested. And measured."],
-     ['a6', "You get groundbreaking graphics."], ['a7', "You get smooth play, from the very first second."],
-     ['a8', "And your phone isn't even working hard. In our test, it used less than twenty-five percent of its graphics power."],
-     ['a9', "So you can play for hours, and your phone doesn't heat up."],
-     ['a10', "It doesn't fill up your phone, either. The game's files are designed to stay in your own private cloud space."],
-     ['a11', "This was made for everyone who ever wished their phone could play games like this."], ['a12', "The full video and the hand cam are both on my channel."]]          # 2 Jan, 11:30: the new paper Short. Andrew shaped these on a call: what the viewer gets, plain enough for a ten-year-old, warm, not childish, not rude. Spoken after a 4-second gameplay opening.
+L = [['b1', "What if I told you that you could play a game like this on any iPhone or Android device?"],
+     ['b2', "Imagine it. A game this beautiful usually demands a much bigger, far more powerful system."],
+     ['b3', "But this one is made fully for mobile, so you don't need any of that."],
+     ['b4', "Sounds fake, right? So what if I told you that it's real?"],
+     ['b5', "It has already been tested and measured on a real iPhone. This is that very phone, filmed by hand. And Android is next!"],
+     ['b6', "And here is the part that will make you smile."],
+     ['b7', "You get groundbreaking graphics, the kind that make you stop and stare."],
+     ['b8', "You get play that feels smooth from the very first second."],
+     ['b9', "And you get to keep playing for hours, without your phone heating up."],
+     ['b10', "You even get to keep your storage, because the game's files are designed to stay in your own private cloud space."],
+     ['b11', "This is something new that we invented, and we made it for everyone who ever wished their phone could play games like this."],
+     ['b12', "And this is only the beginning."],
+     ['b13', "The full video and the hand cam are both waiting for you on my channel."]]          # 2 Jan, 11:56: the new paper Short, rebuilt from everything Andrew set on the call: what the viewer gets, plain, full sentences, exciting. Spoken after a 4-second gameplay opening.
 if os.environ.get('OLDLINES'): L = []
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
