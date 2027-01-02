@@ -1,0 +1,49 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/torch/nn/modules/rnn.py:123: UserWarning: dropout option adds dropout after all but last recurrent layer, so non-zero dropout expects num_layers greater than 1, but got dropout=0.2 and num_layers=1
+  warnings.warn(
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Collecting en-core-web-sm==3.8.0
+  Downloading https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 98.3 MB/s eta 0:00:00
+Installing collected packages: en-core-web-sm
+Successfully installed en-core-web-sm-3.8.0
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+WARNING: Defaulting repo_id to hexgrad/Kokoro-82M. Pass repo_id='hexgrad/Kokoro-82M' to suppress this warning.
+[38;5;2m✔ Download and installation successful[0m
+You can now load the package via spacy.load('en_core_web_sm')
+said kk_lionyxb c3a 1.32
+said kk_lionyxb c3b 2.17
+said kk_lionyxb c9a 2.36
+said kk_lionyxb c9b 0.64
+said kk_lionyxbf c3a 1.28
+said kk_lionyxbf c3b 1.93
+said kk_lionyxbf c9a 2.28
+said kk_lionyxbf c9b 0.54
+said kk_lionyxbg c3a 1.24
+said kk_lionyxbg c3b 1.89
+said kk_lionyxbg c9a 2.21
+said kk_lionyxbg c9b 0.52
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s] 11%|█         | 43.2M/392M [00:00<00:00, 453MB/s] 25%|██▍       | 96.9M/392M [00:00<00:00, 517MB/s] 37%|███▋      | 146M/392M [00:00<00:00, 516MB/s]  50%|█████     | 198M/392M [00:00<00:00, 525MB/s] 64%|██████▍   | 252M/392M [00:00<00:00, 539MB/s] 78
+kk_lionyxb-c3a.flac 1.324 4.377 | Sounds fake, right?
+kk_lionyxb-c3b.flac 2.169 4.455 | So what if I told you that it's real?
+kk_lionyxb-c9a.flac 2.357 4.451 | and you no longer have to worry about storage.
+kk_lionyxb-c9b.flac 0.643 3.554 | Why?
+kk_lionyxbf-c3a.flac 1.282 4.41 | Sounds fake, right?
+kk_lionyxbf-c3b.flac 1.931 4.437 | So what if I told you that it's real?
+kk_lionyxbf-c9a.flac 2.281 4.437 | and you no longer have to worry about storage.
+kk_lionyxbf-c9b.flac 0.544 3.451 | Why the
+kk_lionyxbg-c3a.flac 1.236 4.375 | Sounds fake, right?
+kk_lionyxbg-c3b.flac 1.889 4.44 | So what if I told you that it's real?
+kk_lionyxbg-c9a.flac 2.211 4.419 | and you no longer have to worry about storage.
+kk_lionyxbg-c9b.flac 0.524 3.128 | Why the
