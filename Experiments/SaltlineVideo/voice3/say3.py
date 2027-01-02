@@ -7,6 +7,7 @@ L = [['c1', "What if I told you that you could play a game like this on any iOS 
      ['c1a', "What if I told you that you could play a game like this on any iOS or Android devices,"], ['c1b', "with no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming?"],
      ['c2', "And that it runs fully locally on your mobile devices, smoothly, without heating up, even after hours of play?"],
      ['c3', "Sounds fake, right? So what if I told you that it's real?"],
+     ['c3a', "Sounds fake, right?"], ['c3b', "So what if I told you that it's real?"], ['c9a', "And you no longer have to worry about storage."], ['c9b', "Why?"],          # the same locked words, read as separate sentences so a real pause can stand between them
      ['c4', "This is me, playing the actual game, running fully locally on an iPhone, as you can see."], ['c5', "It has already been tested and measured."],
      ['c6', "It is built entirely for mobile."], ['c7', "And what if I told you that it gets even better?"],
      ['c8', "You get groundbreaking graphics, the kind that make you stop and stare."],
@@ -30,6 +31,7 @@ L = [['c1', "What if I told you that you could play a game like this on any iOS 
      ['d12', "We built this to clear the way, for every mobile player."], ['d13', "And there is much more to see."],
      ['d14', "The full video and the hand cam are on my channel."]]          # 2 Jan, 12:27: Andrew said start. c = Short 1 (after a 4-second gameplay opening), d = Short 2 (the same facts told as a player's story). Both scripts were shaped line by line with him on a call and locked.
 if os.environ.get('OLDLINES'): L = []
+_lf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'LINES'); _only = set(open(_lf).read().split()) if os.path.exists(_lf) else set(); L = [x for x in L if not _only or x[0] in _only]          # file LINES: read only these lines (empty or missing: all)
 def trim(x, sr):
     e = np.convolve(np.abs(x), np.ones(int(sr * .01)) / int(sr * .01), 'same'); k = np.where(e > .006)[0]
     return x[max(0, k[0] - int(.03 * sr)):k[-1] + int(.10 * sr)] if len(k) else x
@@ -38,7 +40,7 @@ if mode == 'kokoro':
     from kokoro import KPipeline
     VO = dict(michael=('a', {'am_michael': 1}), fenrir=('a', {'am_fenrir': 1}), puck=('a', {'am_puck': 1}), echo=('a', {'am_echo': 1}), eric=('a', {'am_eric': 1}), liam=('a', {'am_liam': 1}), onyx=('a', {'am_onyx': 1}), adam=('a', {'am_adam': 1}),
               george=('b', {'bm_george': 1}), fable=('b', {'bm_fable': 1}), daniel=('b', {'bm_daniel': 1}), lewis=('b', {'bm_lewis': 1}), mifen=('a', {'am_michael': .5, 'am_fenrir': .5}), mipuck=('a', {'am_michael': .5, 'am_puck': .5}), feonyx=('a', {'am_fenrir': .6, 'am_onyx': .4}), heart=('a', {'af_heart': 1}))
-    VO.update(lionyx=('a', {'am_liam': .7, 'am_onyx': .3}), lionyx2=('a', {'am_liam': .55, 'am_onyx': .45}), limich=('a', {'am_liam': .5, 'am_michael': .5})); ONLY = sys.argv[3] if len(sys.argv) > 3 else ''; VO = {ONLY: VO[ONLY]} if ONLY in VO else VO          # one voice per job: a job that read every voice took too long
+    VO.update(lionyx=('a', {'am_liam': .7, 'am_onyx': .3}), lionyxb=('a', {'am_liam': .7, 'am_onyx': .3}), lionyx2=('a', {'am_liam': .55, 'am_onyx': .45}), limich=('a', {'am_liam': .5, 'am_michael': .5})); ONLY = sys.argv[3] if len(sys.argv) > 3 else ''; VO = {ONLY: VO[ONLY]} if ONLY in VO else VO          # one voice per job: a job that read every voice took too long
     P = {}
     for name, (c, w) in VO.items():
         try:
