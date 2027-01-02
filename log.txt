@@ -1,0 +1,182 @@
+said kk_michael d1 3.43
+said kk_michael d2 9.42
+said kk_michael d3 14.82
+said kk_michael d3a 6.46
+said kk_michael d3b 7.88
+said kk_michael d4 2.11
+said kk_michael d5 5.74
+said kk_michael d6 5.49
+said kk_michael d7 2.95
+said kk_michael d8 10.08
+said kk_michael d9 4.27
+said kk_michael d10 6.91
+said kk_michael d11 6.55
+said kk_michael d12 3.33
+said kk_michael d13 1.5
+said kk_michael d14 2.98
+said kk_michaelf c1 11.76
+said kk_michaelf c1a 5.47
+said kk_michaelf c1b 5.74
+said kk_michaelf c2 6.66
+said kk_michaelf c3 3.14
+said kk_michaelf c4 5.32
+said kk_michaelf c5 2.16
+said kk_michaelf c6 1.89
+said kk_michaelf c7 2.34
+said kk_michaelf c8 3.77
+said kk_michaelf c9 2.88
+said kk_michaelf c10 5.97
+said kk_michaelf c11 3.95
+said kk_michaelf c12 3.71
+said kk_michaelf c13 1.61
+said kk_michaelf c14 3.81
+said kk_michaelf d1 3.28
+said kk_michaelf d2 8.72
+said kk_michaelf d3 14.14
+said kk_michaelf d3a 6.17
+said kk_michaelf d3b 7.44
+said kk_michaelf d4 1.94
+said kk_michaelf d5 5.48
+said kk_michaelf d6 5.2
+said kk_michaelf d7 2.77
+said kk_michaelf d8 9.68
+said kk_michaelf d9 4.05
+said kk_michaelf d10 6.42
+said kk_michaelf d11 6.2
+said kk_michaelf d12 3.1
+said kk_michaelf d13 1.41
+said kk_michaelf d14 2.73
+said kk_michaelg c1 11.25
+said kk_michaelg c1a 5.15
+said kk_michaelg c1b 5.55
+said kk_michaelg c2 6.25
+said kk_michaelg c3 2.93
+said kk_michaelg c4 4.98
+said kk_michaelg c5 2.0
+said kk_michaelg c6 1.8
+said kk_michaelg c7 2.28
+said kk_michaelg c8 3.52
+said kk_michaelg c9 2.75
+said kk_michaelg c10 5.74
+said kk_michaelg c11 3.63
+said kk_michaelg c12 3.62
+said kk_michaelg c13 1.55
+said kk_michaelg c14 3.7
+said kk_michaelg d1 3.19
+said kk_michaelg d2 8.49
+said kk_michaelg d3 13.45
+said kk_michaelg d3a 5.83
+said kk_michaelg d3b 7.03
+said kk_michaelg d4 1.85
+said kk_michaelg d5 5.19
+said kk_michaelg d6 4.97
+said kk_michaelg d7 2.73
+said kk_michaelg d8 9.24
+said kk_michaelg d9 3.92
+said kk_michaelg d10 6.16
+said kk_michaelg d11 6.0
+said kk_michaelg d12 3.01
+said kk_michaelg d13 1.36
+said kk_michaelg d14 2.65
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  7%|▋         | 27.4M/392M [00:00<00:01, 285MB/s] 14%|█▍        | 54.6M/392M [00:00<00:01, 271MB/s] 21%|██        | 80.5M/392M [00:00<00:01, 255MB/s] 27%|██▋       | 107M/392M [00:00<00:01, 263MB/s]  35%|███▍      | 135M/392M [00:00<00:00, 275MB/s] 4
+kk_michael-c1.flac 12.322 4.301 | What if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no expensive hardware, no rented GPUs and no cloud streaming?
+kk_michael-c10.flac 6.323 4.335 | because we designed the game's files to live in your own private cloud space instead of filling up your phone.
+kk_michael-c11.flac 4.09 4.331 | We made this to remove the biggest problems that mobile players face.
+kk_michael-c12.flac 3.935 4.313 | It is for everyone who ever wished their phone could play games like this.
+kk_michael-c13.flac 1.675 4.063 | And this is only the beginning.
+kk_michael-c14.flac 4.176 4.334 | The full video and the hand cam are both waiting for you on my channel.
+kk_michael-c1a.flac 5.744 4.231 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_michael-c1b.flac 6.055 4.393 | with no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_michael-c2.flac 6.997 4.375 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_michael-c3.flac 3.255 4.363 | Sounds fake, right? So what if I told you that it's real?
+kk_michael-c4.flac 5.728 4.38 | This is me, playing the actual game, running fully locally on an iPhone as you can see.
+kk_michael-c5.flac 2.191 4.105 | It has already been tested and measured.
+kk_michael-c6.flac 1.945 4.291 | It is built entirely for mobile.
+kk_michael-c7.flac 2.451 4.162 | And what if I told you that it gets even better?
+kk_michael-c8.flac 3.993 4.292 | you get groundbreaking graphics, the kind that make you stop and stare.
+kk_michael-c9.flac 3.017 4.326 | and you no longer have to worry about storage. Why?
+kk_michael-d1.flac 3.429 4.34 | I always wanted to play games like this, but I never could.
+kk_michael-d10.flac 6.911 4.363 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_michael-d11.flac 6.554 4.386 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_michael-d12.flac 3.333 4.226 | We built this to clear the way for every mobile player.
+kk_michael-d13.flac 1.497 4.266 | and there is much more to see.
+kk_michael-d14.flac 2.977 4.239 | The full video and the hand cam are on my channel.
+kk_michael-d2.flac 9.419 4.386 | These games demanded bigger, more powerful machines than I could ever own. And on a phone, they meant heat, waiting in storage that was always full.
+kk_michael-d3.flac 14.819 4.377 | And now, what if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally?
+kk_michael-d3a.flac 6.458 4.306 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_michael-d3b.flac 7.881 4.397 | with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_michael-d4.flac 2.112 4.289 | You do not have to take my word for it.
+kk_michael-d5.flac 5.737 4.382 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+kk_michael-d6.flac 5.489 4.381 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_michael-d7.flac 2.951 4.37 | and it does not merely run, it runs beautifully.
+kk_michael-d8.flac 10.084 4.433 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_michael-d9.flac 4.267 4.313 | Even storage, the oldest worry in mobile gaming, is taken care of.
+kk_michaelf-c1.flac 11.763 4.341 | What if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no expensive hardware, no rented GPUs and no cloud streaming?
+kk_michaelf-c10.flac 5.967 4.299 | because we designed the game's files to live in your own private cloud space instead of filling up your phone.
+kk_michaelf-c11.flac 3.95 4.29 | We made this to remove the biggest problems that mobile players face.
+kk_michaelf-c12.flac 3.712 4.26 | It is for everyone who ever wished their phone could play games like this.
+kk_michaelf-c13.flac 1.613 4.121 | And this is only the beginning.
+kk_michaelf-c14.flac 3.807 4.305 | The full video and the hand cam are both waiting for you on my channel.
+kk_michaelf-c1a.flac 5.465 4.041 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_michaelf-c1b.flac 5.736 4.393 | with no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_michaelf-c2.flac 6.655 4.366 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_michaelf-c3.flac 3.143 4.309 | Sounds fake, right? So what if I told you that it's real?
+kk_michaelf-c4.flac 5.324 4.38 | This is me, playing the actual game, running fully locally on an iPhone as you can see.
+kk_michaelf-c5.flac 2.161 4.119 | It has already been tested and measured.
+kk_michaelf-c6.flac 1.891 4.314 | It is built entirely for mobile.
+kk_michaelf-c7.flac 2.34 4.081 | And what if I told you that it gets even better?
+kk_michaelf-c8.flac 3.767 4.286 | you get groundbreaking graphics, the kind that make you stop and stare.
+kk_michaelf-c9.flac 2.882 4.229 | and you no longer have to worry about storage. Why?
+kk_michaelf-d1.flac 3.281 4.296 | I always wanted to play games like this, but I never could.
+kk_michaelf-d10.flac 6.419 4.343 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_michaelf-d11.flac 6.196 4.298 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_michaelf-d12.flac 3.097 4.233 | We built this to clear the way for every mobile player.
+kk_michaelf-d13.flac 1.409 4.288 | and there is much more to see.
+kk_michaelf-d14.flac 2.729 4.146 | The full video and the hand cam are on my channel.
+kk_michaelf-d2.flac 8.72 4.374 | These games demanded bigger, more powerful machines than I could ever own. And on a phone, they meant heat, waiting, and storage that was always full.
+kk_michaelf-d3.flac 14.139 4.385 | And now, what if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally?
+kk_michaelf-d3a.flac 6.168 4.287 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_michaelf-d3b.flac 7.439 4.395 | with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_michaelf-d4.flac 1.942 4.264 | You do not have to take my word for it.
+kk_michaelf-d5.flac 5.475 4.354 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+kk_michaelf-d6.flac 5.205 4.326 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_michaelf-d7.flac 2.766 4.319 | and it does not merely run, it runs beautifully.
+kk_michaelf-d8.flac 9.681 4.419 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_michaelf-d9.flac 4.053 4.313 | Even storage, the oldest worry in mobile gaming, is taken care of.
+kk_michaelg-c1.flac 11.25 4.329 | What if I told you that you could play a game like this on any iOS or Android devices, with no bigger system, no expensive hardware, no rented GPUs and no cloud streaming?
+kk_michaelg-c10.flac 5.737 4.305 | because we designed the game's files to live in your own private cloud space, instead of filling up your phone.
+kk_michaelg-c11.flac 3.633 4.262 | We made this to remove the biggest problems that mobile players face.
+kk_michaelg-c12.flac 3.623 4.291 | It is for everyone who ever wished their phone could play games like this.
+kk_michaelg-c13.flac 1.545 3.998 | and this is only the beginning.
+kk_michaelg-c14.flac 3.702 4.294 | The full video and the hand cam are both waiting for you on my channel.
+kk_michaelg-c1a.flac 5.153 4.103 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_michaelg-c1b.flac 5.554 4.39 | with no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_michaelg-c2.flac 6.254 4.34 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_michaelg-c3.flac 2.934 4.289 | Sounds fake, right? So what if I told you that it's real?
+kk_michaelg-c4.flac 4.977 4.357 | This is me, playing the actual game, running fully locally on an iPhone as you can see.
+kk_michaelg-c5.flac 1.998 4.038 | It has already been tested and measured.
+kk_michaelg-c6.flac 1.805 4.246 | It is built entirely for mobile.
+kk_michaelg-c7.flac 2.279 4.126 | And what if I told you that it gets even better?
+kk_michaelg-c8.flac 3.519 4.298 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_michaelg-c9.flac 2.748 4.256 | and you no longer have to worry about storage. Why?
+kk_michaelg-d1.flac 3.194 4.282 | I always wanted to play games like this, but I never could.
+kk_michaelg-d10.flac 6.163 4.331 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_michaelg-d11.flac 6.001 4.3 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_michaelg-d12.flac 3.011 4.205 | We built this to clear the way for every mobile player.
+kk_michaelg-d13.flac 1.36 4.261 | and there is much more to see.
+kk_michaelg-d14.flac 2.649 4.132 | The full video and the hand cam are on my channel.
+kk_michaelg-d2.flac 8.488 4.372 | These games demanded bigger, more powerful machines than I could ever own. And on a phone, they meant heat, waiting, and storage that was always full.
+kk_michaelg-d3.flac 13.453 4.372 | And now, what if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_michaelg-d3a.flac 5.832 4.198 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_michaelg-d3b.flac 7.026 4.359 | with no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_michaelg-d4.flac 1.851 4.292 | You do not have to take my word for it.
+kk_michaelg-d5.flac 5.195 4.369 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+kk_michaelg-d6.flac 4.973 4.337 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_michaelg-d7.flac 2.728 4.273 | and it does not merely run, it runs beautifully.
+kk_michaelg-d8.flac 9.244 4.418 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_michaelg-d9.flac 3.924 4.316 | Even storage, the oldest worry in mobile gaming, is taken care of.
