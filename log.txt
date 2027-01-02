@@ -1,0 +1,68 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:197: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+Running model without GPU Acceleration. Please set n_gpu_layers parameters to control the number of layers to offload to GPU.
+said or_leo1 b1 4.41
+said or_leo1 b2 5.88
+said or_leo1 b3 3.77
+said or_leo1 b4 2.98
+said or_leo1 b5 7.79
+said or_leo1 b6 1.92
+said or_leo1 b7 3.65
+said or_leo1 b8 3.03
+said or_leo1 b9 3.57
+said or_leo1 b10 5.36
+said or_leo1 b11 6.3
+said or_leo1 b12 1.53
+said or_leo1 b13 3.47
+said or_leo2 b1 5.07
+said or_leo2 b2 5.21
+said or_leo2 b3 3.86
+said or_leo2 b4 3.91
+said or_leo2 b5 7.08
+said or_leo2 b6 2.24
+said or_leo2 b7 3.63
+said or_leo2 b8 3.1
+said or_leo2 b9 3.27
+said or_leo2 b10 5.4
+said or_leo2 b11 6.41
+said or_leo2 b12 1.23
+said or_leo2 b13 3.32
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  5%|▌         | 20.1M/392M [00:00<00:02, 168MB/s] 10%|█         | 40.1M/392M [00:00<00:01, 189MB/s] 15%|█▌        | 60.1M/392M [00:00<00:01, 179MB/s] 22%|██▏       | 84.9M/392M [00:00<00:01, 208MB/s] 28%|██▊       | 108M/392M [00:00<00:01, 221MB/s]  
+or_leo1-b1.flac 4.414 4.236 | What if I told you that you could play a game like this on any iPhone or Android device?
+or_leo1-b10.flac 5.36 4.214 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+or_leo1-b11.flac 6.299 4.152 | This is something new that we invented, and we made it for everyone who ever wished their phone could play games like this.
+or_leo1-b12.flac 1.531 4.266 | And this is only the beginning.
+or_leo1-b13.flac 3.474 4.128 | The full video and the ham cam are both waiting for you on my channel.
+or_leo1-b2.flac 5.878 4.307 | Imagine, a game this beautiful usually demands a much bigger, far more powerful system.
+or_leo1-b3.flac 3.768 4.116 | But this one is made fully for mobile, so you don't need any of that.
+or_leo1-b4.flac 2.978 3.889 | sound fake, right? So what if I told you that it's real?
+or_leo1-b5.flac 7.788 4.392 | It has already been tested and measured on a real iPhone. This is that very phone filmed by hand. And Android is next!
+or_leo1-b6.flac 1.921 4.284 | And here is the part that will make you smile.
+or_leo1-b7.flac 3.645 4.073 | You get groundbreaking graphics, the kind that make you stop and stare.
+or_leo1-b8.flac 3.026 3.862 | You get play that feels smooth from the very first second.
+or_leo1-b9.flac 3.567 4.136 | and you get to keep playing for hours without your phone heating up.
+or_leo2-b1.flac 5.069 4.168 | What if I told you that you could play a game like this on any iPhone or Android device?
+or_leo2-b10.flac 5.401 4.159 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+or_leo2-b11.flac 6.413 4.198 | This is something new that we invented, and we made it for everyone who ever wished their phone could play games like this.
+or_leo2-b12.flac 1.229 3.816 | And this is only the beginning.
+or_leo2-b13.flac 3.32 4.138 | Full video and the handcam are both of you on my channel.
+or_leo2-b2.flac 5.213 4.299 | Imagine it. A game this beautiful usually demands a much bigger, far more powerful system.
+or_leo2-b3.flac 3.862 3.951 | But this one is made fully for mobile, so you don't need any of that.
+or_leo2-b4.flac 3.912 4.246 | sound fake, right? So what if I told you that it's real?
+or_leo2-b5.flac 7.079 4.392 | It has already been tested and measured on a real iPhone. This is that very phone filmed by HAMP, and Android is next.
+or_leo2-b6.flac 2.239 3.565 | And here's the part that will make you smile.
+or_leo2-b7.flac 3.632 4.082 | You get groundbreaking graphics, the kind that make you stop and stare.
+or_leo2-b8.flac 3.098 3.936 | You get play that feels smooth from the very first second.
+or_leo2-b9.flac 3.275 3.518 | and you have to keep playing for hours without your phone heating up.
