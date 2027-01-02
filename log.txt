@@ -1,0 +1,182 @@
+said kk_liam d1 3.3
+said kk_liam d2 7.25
+said kk_liam d3 11.1
+said kk_liam d3a 5.07
+said kk_liam d3b 5.96
+said kk_liam d4 2.07
+said kk_liam d5 4.89
+said kk_liam d6 4.68
+said kk_liam d7 2.68
+said kk_liam d8 8.2
+said kk_liam d9 3.52
+said kk_liam d10 5.74
+said kk_liam d11 5.06
+said kk_liam d12 2.94
+said kk_liam d13 1.68
+said kk_liam d14 2.68
+said kk_liamf c1 9.16
+said kk_liamf c1a 4.29
+said kk_liamf c1b 4.51
+said kk_liamf c2 5.35
+said kk_liamf c3 2.66
+said kk_liamf c4 4.29
+said kk_liamf c5 2.1
+said kk_liamf c6 1.91
+said kk_liamf c7 2.2
+said kk_liamf c8 3.37
+said kk_liamf c9 2.74
+said kk_liamf c10 5.14
+said kk_liamf c11 3.36
+said kk_liamf c12 3.34
+said kk_liamf c13 1.71
+said kk_liamf c14 3.38
+said kk_liamf d1 3.17
+said kk_liamf d2 6.94
+said kk_liamf d3 10.59
+said kk_liamf d3a 4.8
+said kk_liamf d3b 5.75
+said kk_liamf d4 2.0
+said kk_liamf d5 4.7
+said kk_liamf d6 4.38
+said kk_liamf d7 2.58
+said kk_liamf d8 7.73
+said kk_liamf d9 3.45
+said kk_liamf d10 5.43
+said kk_liamf d11 4.78
+said kk_liamf d12 2.76
+said kk_liamf d13 1.59
+said kk_liamf d14 2.58
+said kk_liamg c1 8.76
+said kk_liamg c1a 4.12
+said kk_liamg c1b 4.35
+said kk_liamg c2 5.1
+said kk_liamg c3 2.52
+said kk_liamg c4 4.13
+said kk_liamg c5 2.07
+said kk_liamg c6 1.88
+said kk_liamg c7 2.11
+said kk_liamg c8 3.24
+said kk_liamg c9 2.63
+said kk_liamg c10 5.01
+said kk_liamg c11 3.31
+said kk_liamg c12 3.31
+said kk_liamg c13 1.62
+said kk_liamg c14 3.19
+said kk_liamg d1 3.01
+said kk_liamg d2 6.65
+said kk_liamg d3 10.33
+said kk_liamg d3a 4.58
+said kk_liamg d3b 5.46
+said kk_liamg d4 1.95
+said kk_liamg d5 4.43
+said kk_liamg d6 4.11
+said kk_liamg d7 2.46
+said kk_liamg d8 7.37
+said kk_liamg d9 3.21
+said kk_liamg d10 5.24
+said kk_liamg d11 4.61
+said kk_liamg d12 2.73
+said kk_liamg d13 1.53
+said kk_liamg d14 2.41
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s]  8%|▊         | 32.8M/392M [00:00<00:01, 343MB/s] 18%|█▊        | 70.1M/392M [00:00<00:00, 338MB/s] 28%|██▊       | 110M/392M [00:00<00:00, 360MB/s]  37%|███▋      | 144M/392M [00:00<00:00, 359MB/s] 46%|████▌     | 180M/392M [00:00<00:00, 364MB/s] 55
+kk_liam-c1.flac 9.535 4.406 | What if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_liam-c10.flac 5.36 4.426 | Because we designed the game's files to live in your own private cloud space, instead of filling up your phone.
+kk_liam-c11.flac 3.464 4.432 | We made this to remove the biggest problems that mobile players face.
+kk_liam-c12.flac 3.443 4.425 | It is for everyone who ever wished their phone could play games like this.
+kk_liam-c13.flac 1.762 4.386 | And this is only the beginning.
+kk_liam-c14.flac 3.54 4.428 | The full video and the hand cam are both waiting for you on my channel.
+kk_liam-c1a.flac 4.467 4.263 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_liam-c1b.flac 4.678 4.446 | With no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_liam-c2.flac 5.577 4.435 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_liam-c3.flac 2.758 4.429 | Sounds fake, right? So what if I told you that it's real?
+kk_liam-c4.flac 4.427 4.435 | This is me playing the actual game, running fully locally on an iPhone as you can see.
+kk_liam-c5.flac 2.207 4.393 | It has already been tested and measured.
+kk_liam-c6.flac 1.978 4.44 | It is built entirely for mobile.
+kk_liam-c7.flac 2.217 4.317 | And what if I told you that it gets even better?
+kk_liam-c8.flac 3.557 4.442 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_liam-c9.flac 2.897 4.41 | and you no longer have to worry about storage. Why?
+kk_liam-d1.flac 3.302 4.428 | I always wanted to play games like this, but I never could.
+kk_liam-d10.flac 5.741 4.426 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_liam-d11.flac 5.063 4.435 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_liam-d12.flac 2.937 4.382 | We built this to clear the way for every mobile player.
+kk_liam-d13.flac 1.679 4.455 | and there is much more to see.
+kk_liam-d14.flac 2.678 4.397 | The full video and the hand cam are on my channel.
+kk_liam-d2.flac 7.25 4.443 | These games demanded bigger, more powerful machines than I could ever own, and on a phone they meant heat, waiting, and storage that was always full.
+kk_liam-d3.flac 11.101 4.31 | And now, what if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_liam-d3a.flac 5.072 4.378 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_liam-d3b.flac 5.956 4.416 | With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_liam-d4.flac 2.072 4.435 | You do not have to take my word for it.
+kk_liam-d5.flac 4.887 4.439 | What you are watching is a real handcam recording of the game, running entirely on an iPhone.
+kk_liam-d6.flac 4.676 4.418 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_liam-d7.flac 2.677 4.454 | And it does not merely run, it runs beautifully.
+kk_liam-d8.flac 8.202 4.449 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_liam-d9.flac 3.519 4.436 | Even storage, the oldest worry in mobile gaming, is taken care of.
+kk_liamf-c1.flac 9.157 4.257 | What if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_liamf-c10.flac 5.141 4.398 | Because we designed the game's files to live in your own private cloud space, instead of filling up your phone.
+kk_liamf-c11.flac 3.359 4.428 | We made this to remove the biggest problems that mobile players face.
+kk_liamf-c12.flac 3.341 4.397 | It is for everyone who ever wished their phone could play games like this.
+kk_liamf-c13.flac 1.705 4.406 | And this is only the beginning.
+kk_liamf-c14.flac 3.377 4.414 | The full video and the hand cam are both waiting for you on my channel.
+kk_liamf-c1a.flac 4.289 4.205 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_liamf-c1b.flac 4.507 4.441 | With no bigger system, no expensive hardware, no rented GPUs and no cloud streaming.
+kk_liamf-c2.flac 5.349 4.42 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_liamf-c3.flac 2.655 4.415 | Sounds fake, right? So what if I told you that it's real?
+kk_liamf-c4.flac 4.292 4.416 | This is me playing the actual game, running fully locally on an iPhone as you can see.
+kk_liamf-c5.flac 2.097 4.369 | It has already been tested and measured.
+kk_liamf-c6.flac 1.906 4.412 | It is built entirely for mobile.
+kk_liamf-c7.flac 2.199 4.335 | And what if I told you that it gets even better?
+kk_liamf-c8.flac 3.37 4.426 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_liamf-c9.flac 2.742 4.371 | and you no longer have to worry about storage. Why?
+kk_liamf-d1.flac 3.174 4.415 | I always wanted to play games like this, but I never could.
+kk_liamf-d10.flac 5.433 4.405 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_liamf-d11.flac 4.776 4.415 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_liamf-d12.flac 2.757 4.387 | We built this to clear the way for every mobile player.
+kk_liamf-d13.flac 1.589 4.454 | And there is much more to see.
+kk_liamf-d14.flac 2.578 4.357 | The full video and the hand cam are on my channel.
+kk_liamf-d2.flac 6.939 4.449 | These games demanded bigger, more powerful machines than I could ever own. And on a phone, they meant heat, waiting, and storage that was always full.
+kk_liamf-d3.flac 10.586 4.385 | And now, what if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_liamf-d3a.flac 4.804 4.335 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_liamf-d3b.flac 5.749 4.417 | With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_liamf-d4.flac 2.002 4.417 | You do not have to take my word for it.
+kk_liamf-d5.flac 4.695 4.436 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+kk_liamf-d6.flac 4.378 4.394 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_liamf-d7.flac 2.578 4.46 | And it does not merely run, it runs beautifully.
+kk_liamf-d8.flac 7.733 4.439 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_liamf-d9.flac 3.45 4.422 | Even storage, the oldest worry in mobile gaming, is taken care of.
+kk_liamg-c1.flac 8.764 4.279 | What if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming.
+kk_liamg-c10.flac 5.008 4.404 | Because we designed the game's files to live in your own private cloud space, instead of filling up your phone.
+kk_liamg-c11.flac 3.312 4.409 | We made this to remove the biggest problems that mobile players face.
+kk_liamg-c12.flac 3.313 4.403 | It is for everyone who ever wished their phone could play games like this.
+kk_liamg-c13.flac 1.616 4.41 | And this is only the beginning.
+kk_liamg-c14.flac 3.187 4.398 | The full video and the hand cam are both waiting for you on my channel.
+kk_liamg-c1a.flac 4.117 4.084 | What if I told you that you could play a game like this on any iOS or Android devices?
+kk_liamg-c1b.flac 4.349 4.421 | With no bigger system, no expensive hardware, no rented GPUs, and no cloud streaming.
+kk_liamg-c2.flac 5.103 4.386 | and that it runs fully locally on your mobile devices smoothly without heating up, even after hours of play.
+kk_liamg-c3.flac 2.515 4.385 | Sounds fake, right? So what if I told you that it's real?
+kk_liamg-c4.flac 4.129 4.388 | This is me playing the actual game, running fully locally on an iPhone as you can see.
+kk_liamg-c5.flac 2.069 4.383 | It has already been tested and measured.
+kk_liamg-c6.flac 1.878 4.426 | It is built entirely for mobile.
+kk_liamg-c7.flac 2.109 4.277 | And what if I told you that it gets even better?
+kk_liamg-c8.flac 3.242 4.427 | You get groundbreaking graphics, the kind that make you stop and stare.
+kk_liamg-c9.flac 2.626 4.372 | and you no longer have to worry about storage. Why?
+kk_liamg-d1.flac 3.013 4.389 | I always wanted to play games like this, but I never could.
+kk_liamg-d10.flac 5.236 4.383 | The game's files are designed to rest in a private cloud space, leaving the phone's own storage for everything else.
+kk_liamg-d11.flac 4.615 4.407 | For years, big machines, heat and storage stood between players like me and the games we dreamed of.
+kk_liamg-d12.flac 2.725 4.375 | We built this to clear the way for every mobile player.
+kk_liamg-d13.flac 1.535 4.455 | And there is much more to see.
+kk_liamg-d14.flac 2.414 4.333 | The full video and the hand cam are on my channel.
+kk_liamg-d2.flac 6.652 4.432 | These games demanded bigger, more powerful machines than I could ever own. And on a phone, they meant heat, waiting, and storage that was always full.
+kk_liamg-d3.flac 10.334 4.36 | And now, what if I told you that you could play a game like this on any iOS or Android devices? With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_liamg-d3a.flac 4.58 4.317 | And now, what if I told you that you could play a game like this on any iOS or Android devices?
+kk_liamg-d3b.flac 5.462 4.394 | With no bigger system, no rented GPUs, no hardware running somewhere else, and no cloud streaming fully locally.
+kk_liamg-d4.flac 1.955 4.437 | You do not have to take my word for it.
+kk_liamg-d5.flac 4.431 4.418 | What you are watching is a real hand cam recording of the game, running entirely on an iPhone.
+kk_liamg-d6.flac 4.111 4.39 | Nothing is hidden, nothing is assisting it, and every result has been tested and measured.
+kk_liamg-d7.flac 2.462 4.436 | And it does not merely run, it runs beautifully.
+kk_liamg-d8.flac 7.371 4.423 | The picture is rich in detail, the motion is smooth, and it is built so efficiently that the phone is never pushed to its limit, even after hours of play.
+kk_liamg-d9.flac 3.21 4.396 | Even storage, the oldest worry in mobile gaming, is taken care of.
