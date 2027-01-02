@@ -1,0 +1,69 @@
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: python -m pip install --upgrade pip
+[0;93m2027-01-02 06:27:59.651326679 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not mat
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/home/runner/v/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:197: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+Running model without GPU Acceleration. Please set n_gpu_layers parameters to control the number of layers to offload to GPU.
+said or_dan1 b1 5.39
+said or_dan1 b2 6.43
+said or_dan1 b3 4.2
+said or_dan1 b4 3.79
+said or_dan1 b5 10.53
+said or_dan1 b6 2.36
+said or_dan1 b7 4.29
+said or_dan1 b8 3.55
+said or_dan1 b9 4.72
+said or_dan1 b10 6.85
+said or_dan1 b11 7.39
+said or_dan1 b12 2.18
+said or_dan1 b13 4.36
+said or_dan2 b1 5.41
+said or_dan2 b2 6.2
+said or_dan2 b3 4.93
+said or_dan2 b4 3.89
+said or_dan2 b5 10.83
+said or_dan2 b6 2.71
+said or_dan2 b7 4.77
+said or_dan2 b8 4.26
+said or_dan2 b9 4.98
+said or_dan2 b10 6.36
+said or_dan2 b11 7.72
+said or_dan2 b12 1.31
+said or_dan2 b13 4.05
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading: "https://github.com/tarepan/SpeechMOS/zipball/v1.2.0" to /home/runner/.cache/torch/hub/v1.2.0.zip
+/home/runner/v/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+Downloading: "https://github.com/tarepan/SpeechMOS/releases/download/v1.0.0/utmos22_strong_step7459_v1.pt" to /home/runner/.cache/torch/hub/checkpoints/utmos22_strong_step7459_v1.pt
+  0%|          | 0.00/392M [00:00<?, ?B/s] 13%|█▎        | 50.6M/392M [00:00<00:00, 530MB/s] 30%|███       | 119M/392M [00:00<00:00, 638MB/s]  50%|█████     | 197M/392M [00:00<00:00, 720MB/s] 70%|███████   | 275M/392M [00:00<00:00, 759MB/s] 89%|████████▉ | 350M/392M [00:00<00:00, 767MB/s]100%
+or_dan1-b1.flac 5.39 3.697 | What if I told you that you could play a game like this on any iPhone or Android device?
+or_dan1-b10.flac 6.854 4.17 | You even get to keep your storage, because the game's files are designed to stay in your own private cloud space.
+or_dan1-b11.flac 7.387 4.296 | This is something new that we invented and we made it for everyone who ever wished their phone could play games like this.
+or_dan1-b12.flac 2.183 3.587 | And this is only the beginning.
+or_dan1-b13.flac 4.362 4.303 | The full video and the handcam are both waiting for you on my channel.
+or_dan1-b2.flac 6.426 4.415 | Imagine it. Again, this beautiful usually demands a much bigger, far more powerful system.
+or_dan1-b3.flac 4.201 4.15 | But this one is made fully for mobile, so you don't need any of that.
+or_dan1-b4.flac 3.792 3.845 | Sound fake, right? So what if I told you that it's real?
+or_dan1-b5.flac 10.527 4.297 | It has already been tested and measured on a real iPhone. This is that very phone, filmed by hand. And Android is next.
+or_dan1-b6.flac 2.363 4.41 | And here is the part that will make you smile.
+or_dan1-b7.flac 4.292 4.154 | You get groundbreaking graphics, the kind that make you stop and stare.
+or_dan1-b8.flac 3.552 4.009 | You get play that feels smooth from the very first second.
+or_dan1-b9.flac 4.72 4.294 | and you get to keep playing for hours without your phone heating up.
+or_dan2-b1.flac 5.406 3.76 | What if I told you that you could play a game like this on any iPhone or Android device?
+or_dan2-b10.flac 6.357 4.14 | You even get to keep your storage, because the games files are designed to stay in your own private cloud space.
+or_dan2-b11.flac 7.724 4.252 | This is something new that we invented and we made it for everyone who ever wished their phone could play games like this.
+or_dan2-b12.flac 1.31 3.915 | is only the beginning.
+or_dan2-b13.flac 4.053 4.146 | The full video and the handcam are both waiting for you on my channel.
+or_dan2-b2.flac 6.198 4.411 | Imagine it, a game this beautiful usually demands a much bigger, far more powerful system.
+or_dan2-b3.flac 4.932 3.685 | But this one is made fully for mobile, so you don't need any of that.
+or_dan2-b4.flac 3.892 3.985 | Sound fake, right? So what if I told you that it's real?
+or_dan2-b5.flac 10.827 4.303 | It has already been tested and measured on a real iPhone. This is that very phone filmed by hand and Android is next.
+or_dan2-b6.flac 2.713 4.362 | And here is the part that will make you smile.
+or_dan2-b7.flac 4.773 4.306 | You get groundbreaking graphics, the client that make you stop and stare.
+or_dan2-b8.flac 4.265 4.131 | you get play that feels smooth from the very first second.
+or_dan2-b9.flac 4.983 4.211 | and you get to keep playing for hours without your phone heating up.
